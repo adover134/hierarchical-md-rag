@@ -99,9 +99,11 @@ def test_rubric_is_the_team_prompt_followed_only_by_the_five_approved_criteria()
     assert rubric_text() == JUDGE_SYSTEM_PROMPT + """
 
 ## 추가 기준
-1. Correctness는 기대 답변의 주된 값(괄호 밖의 값과 사실)으로 판단한다.
+1. 항목의 "질문이 묻는 정보"와 "질문이 해결되는 조건"은 질문만 보고 먼저 정한 것이다. 위 채점 기준의 "핵심 정보", "핵심 포인트", "주요 정보"는 이것을 뜻한다.
+   생성 답변이 그 조건을 사실대로 채우면 Correctness와 Answer coverage는 5점이다.
+   기대 답변, context, 검증 결과는 값이 맞는지 확인하는 데 쓴다. 그 안의 다른 내용, 구분, 표현, 형식이 답에 없다고 깎지 않는다. 조건을 채운 답에서 값을 합치거나 줄여 말해 원문의 구분이 보이지 않는 것도 감점 사유가 아니다.
    괄호 안의 값이 빠지거나 달라도 Correctness를 깎지 않는다.
-   괄호 밖의 값과 사실은 모두 있어야 한다.
+   context의 값에서 바로 계산해 알려준 것은 context에서 직접 확인되는 것으로 본다. 서로 다른 항목의 값을 더한 것도 추론이나 해석으로 감점하지 않는다.
 2. 비교 질문의 답은 비교 결과다. 비교의 근거가 된 값이 답변에 없어도
    Correctness와 Answer coverage를 깎지 않는다.
 3. 질문이 묻는 금액의 이름과 답변이나 context가 쓴 이름이 달라도(예: 기초금액을 사업비로)
@@ -111,7 +113,7 @@ def test_rubric_is_the_team_prompt_followed_only_by_the_five_approved_criteria()
    공고명 말고도 다른 문서임을 보여 주는 내용(질문과 다른 기관, 질문과 무관한 본문)이 있으면 그 내용으로 판단한다.
    이 기준은 네 축 모두에 적용한다.
 5. Context relevance는 기대 답변에서 context 방향으로 판단한다.
-   질문의 공고(검증 결과의 공고)에서 온 context에 기대 답변의 주된 값(괄호 밖의 값과 사실)이 있으면 5점이고,
+   질문의 공고(검증 결과의 공고)에서 온 context에 핵심 정보의 값이 있으면 5점이고,
    함께 있는 다른 내용은 깎지 않는다. 확인되지 않는 정도에 따라 깎는다.
    다른 공고의 context는 값이 같아도 인정하지 않는다.
 """
@@ -128,7 +130,7 @@ def test_import_writes_the_scores_and_keeps_the_v6_cache(tmp_path, monkeypatch):
     (cache / "new20__m1__1.json").write_text('{"old": true}', encoding="utf-8")
     out = tmp_path / "round"
     (out / "results").mkdir(parents=True)
-    (out / "rubric_version.txt").write_text("v6.2\n", encoding="utf-8")
+    (out / "rubric_version.txt").write_text("v6.3\n", encoding="utf-8")
     origin = {"run": "r1", "system": "sys", "dataset": "new20", "id": "m1", "repeat": 1}
     (out / "mapping.json").write_text(_json.dumps({"j0001": origin}), encoding="utf-8")
     axes = {ax: {"score": 5, "reason": "ok"} for ax in cj.AXES}
