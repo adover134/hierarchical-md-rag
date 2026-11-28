@@ -1,0 +1,182 @@
+{
+ "j0021": {
+  "correctness": {
+   "score": 5,
+   "reason": "사업예산 55,800,000원을 정확히 제시했으며 괄호 안의 부가세 포함 여부는 감점 대상이 아니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심인 55,800,000원을 빠짐없이 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 금액이 context의 '사업비: 약 5,580만 원 (55,800,000원)'에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 울산광역시사회복지협의회 공고의 context에 핵심 금액 55,800,000원이 있다."
+  }
+ },
+ "j0022": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 228,081,000원을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 금액을 빠짐없이 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 금액이 context의 사업비 228,081,000원과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 여수시 상하수도사업단 화정면 상화도 공고의 context에 핵심 금액이 있다."
+  }
+ },
+ "j0023": {
+  "correctness": {
+   "score": 5,
+   "reason": "240kW 파워뱅크 2기와 디스펜서 5기를 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 두 항목을 모두 포함했다."
+  },
+  "faithfulness": {
+   "score": 4,
+   "reason": "설치대수는 context에 근거하지만 '총 7기'라는 합산은 context에 없는 추론이다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 엘에스이링크㈜ 온양교통 공고의 context에 설치대수가 명시되어 있다."
+  }
+ },
+ "j0024": {
+  "correctness": {
+   "score": 5,
+   "reason": "사업예산 99,000,000원을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 금액을 빠짐없이 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 금액이 context의 사업비 99,000,000원과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 선문대학교 반도체소재공학과 공고의 context에 핵심 금액이 있다."
+  }
+ },
+ "j0025": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 50,000,000원을 정확히 제시했으며 괄호 안의 추정가격과 부가세는 감점 대상이 아니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 금액 50,000,000원을 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 금액이 context의 사업비 50,000,000원과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 전주사랑의집 공고(남자생활실 타일공사)의 context에 핵심 금액이 있다."
+  }
+ },
+ "j0026": {
+  "correctness": {
+   "score": 5,
+   "reason": "예산 608,881,900원을 정확히 제시해 기대 답변의 한글 금액과 같은 값이다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 금액을 빠짐없이 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 금액이 context의 사업비 608,881,900원과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 두산에너빌리티 영남영농조합법인 히트펌프 공고의 context에 핵심 금액이 있다."
+  }
+ },
+ "j0027": {
+  "correctness": {
+   "score": 5,
+   "reason": "계약기간 '계약체결일로부터 420일'을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 정보를 빠짐없이 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변이 context의 '계약기간: 계약체결일로부터 420일'에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 주식회사 에스알 SRT 팬터그래프 집전판 공고의 context에 계약기간이 명시되어 있다."
+  }
+ },
+ "j0028": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 50,000,000원을 정확히 제시했으며 괄호 안의 세부 금액은 감점 대상이 아니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 금액을 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 금액이 context의 사업비 50,000,000원과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 전북대학교 산학협력단 GPU그래픽카드 공고의 context에 핵심 금액이 있다."
+  }
+ },
+ "j0029": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 33,690,000원을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 금액을 빠짐없이 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 금액이 context의 사업비 33,690,000원과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 충청북도 영동군 양안이골소하천 공고의 context에 핵심 금액이 있다."
+  }
+ },
+ "j0030": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 228,081,000원을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 금액을 빠짐없이 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 금액이 context의 사업비 228,081,000원과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 여수시 상하수도사업단 화정면 상화도 공고의 context에 핵심 금액이 있다."
+  }
+ }
+}

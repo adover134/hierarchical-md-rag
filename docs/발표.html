@@ -89,14 +89,14 @@ nav button{font:inherit;color:var(--fg);background:var(--card);border:1px solid 
 </section>
 
 <section class="slide">
-  <h2>현재 결과 (eval_20261128)</h2>
+  <h2>현재 결과 (eval_20261129)</h2>
   <table>
     <tr><th>방식</th><th>Correctness</th><th>Answer coverage</th><th>40문항 시간</th><th>1,000문항 환산 요금</th></tr>
-    <tr><td>two_stage</td><td class="n">4.975</td><td class="n">4.725</td><td class="n">1,575.2초</td><td class="n">$0.46</td></tr>
-    <tr><td>multi_agent</td><td class="n">4.975</td><td class="n">4.775</td><td class="n">1,223.9초</td><td class="n">$0.30</td></tr>
+    <tr><td>two_stage</td><td class="n">4.900</td><td class="n">4.625</td><td class="n">1,547.6초</td><td class="n">$0.45</td></tr>
+    <tr><td>multi_agent</td><td class="n">4.975</td><td class="n">4.825</td><td class="n">1,223.9초</td><td class="n">$0.30</td></tr>
   </table>
-  <p>점수 차이는 구분되지 않았고, <span class="ok">multi_agent가 시간과 요금이 적었다</span>.</p>
-  <p class="sub">답 2026-11-28(채점 2026-11-29), 40문항 한 번, 단축 경로 켬, 심사: Claude(격리 호출), 팀 rubric + 추가 기준 5개 + 원본 검증, 점수는 5점 만점. 시간은 GPU 메모리 8GB 환경, 요금은 Groq 단가로 환산한 추정값.</p>
+  <p>Correctness 차이는 n16, n17 두 문항에서 나왔고, <span class="ok">multi_agent가 시간과 요금이 적었다</span>.</p>
+  <p class="sub">답 two_stage 2026-11-29, multi_agent 2026-11-28(채점 2026-11-29), 40문항 한 번, 단축 경로 켬, 심사: Claude(격리 호출), 팀 rubric + 추가 기준 5개 + 원본 검증, 점수는 5점 만점. 시간은 GPU 메모리 8GB 환경, 요금은 Groq 단가로 환산한 추정값.</p>
 </section>
 
 <section class="slide">
