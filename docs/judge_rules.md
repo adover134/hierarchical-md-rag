@@ -1,10 +1,10 @@
-# 채점기 규칙 (현재: 팀 rubric + 추가 기준 5개, v6.2 + 원본 검증)
+# 채점기 규칙 (현재: 팀 rubric + 추가 기준 5개, v6.3 + 질문이 묻는 정보 + 원본 검증)
 
 > 이 문서에서 알게 되는 것</br>
     1. 지금 쓰는 채점 기준의 전문</br>
     2. 채점자가 받는 것과 채점 방식</br>
     3. 점수를 평균내는 방법</br>
-    4. 원본 검증의 방식과 지시문
+    4. 질문만 보는 단계와 원본 검증의 방식, 지시문</br>
     5. 채점기의 알려진 한계
 
 ## 기준
@@ -13,6 +13,7 @@
 - 추가 기준은 2026-11-28에 사용자가 원문을 보고 승인했다.
 - `v6.1`(2026-11-28): 추가 기준 3을 context가 쓴 이름과 Context relevance까지 넓혔다. 바꾸기 전과 후의 원문을 보고 승인받았다.
 - `v6.2`(2026-11-29): 추가 기준 5를 더해 Context relevance를 기대 답변에서 context 방향으로 판단한다. 문장을 보고 승인받았다. 팀 rubric의 Context relevance 설명("일부 불필요한 내용 포함"이면 4점)보다 이 기준이 앞선다.
+- `v6.3`(2026-11-29): 필요한 정보를 기대 답변의 모양이 아니라 **질문**으로 정한다. 질문만 보는 단계를 더하고, 추가 기준 1을 바꾸고, 기준 5의 낱말과 채점 지시 두 줄을 바꿨다. 팀 rubric 글은 그대로다. 시험과 재채점 결과를 보고 승인받았다.
 - **루브릭 버전**: 큰 번호는 프로젝트 버전이 바뀔 때만 올린다. 같은 프로젝트 버전(1.4) 안의 변경은 소수점 뒤를 올린다(`v6` → `v6.1`).
 - **점수에 영향을 주는 것(기준 문장, 지시문, 채점 입력, 묶는 방식, 평균 계산)을 바꿀 때는 바꾸기 전과 후의 원문이나 code를 보이고 승인받는다.**
 
@@ -24,6 +25,7 @@
 | 기대 답변 | 평가 set의 기대 답변 |
 | context | 근거(evidence) + 검색 상위 5개 chunk의 머리글과 본문. 머리글은 `[공고명 - 문서 p.N] \| project=기관명`이고 답변 모델이 받는 것과 같다 |
 | 생성 답변 | 저장된 답변 원문 |
+| 질문이 묻는 정보, 질문이 해결되는 조건 | 질문만 보고 정한 것(아래 "질문만 보는 단계"). 2026-11-29부터 넣는다. Correctness와 Answer coverage의 기준이다 |
 | 검증 결과 | 원본 검증이 찾은 대상 공고(문서, 공고번호, 특정한 이유, 인용), 답, 확인하지 못한 것. 2026-11-28부터 넣는다 |
 
 chunk 본문은 2026-08-24부터 넣는다. 근거만 주면 근거가 있는 답의 Faithfulness가 낮게 나와서 더했다.
@@ -33,7 +35,7 @@ chunk 본문은 2026-08-24부터 넣는다. 근거만 주면 근거가 있는 �
 ## 채점 방식
 
 - 생성은 local `gpt-oss:20b`, 채점은 항상 Claude(Opus)다. 별도 API 키는 쓰지 않는다. gpt-oss로는 채점하지 않는다.
-- 두 단계다. 먼저 검증자가 원본에서 대상 공고와 답을 찾고, 다음에 채점자가 그 결과를 함께 받아 채점한다.
+- 세 단계다. 질문만 보고 사용자가 묻는 정보를 정하고(`scripts/judge_ask.py`), 검증자가 원본에서 대상 공고와 답을 찾고, 채점자가 두 결과를 함께 받아 채점한다.
 - 답을 시스템 이름 없이 섞어 10개씩 묶고, 묶음마다 호출 하나가 채점한다(`scripts/judge_grade.py`).
 - **격리**: `claude -p --safe-mode --tools ""`를 빈 폴더에서 부른다. 지시 파일, memory, hook, git 상태, 도구가 붙지 않는다. 2026-11-28부터다. 그전의 subagent 채점은 지시 파일과 memory 목록도 함께 받았다.
   - Claude Code가 붙이는 계정 email과 실행 환경 정보는 남는다.
@@ -44,6 +46,8 @@ chunk 본문은 2026-08-24부터 넣는다. 근거만 주면 근거가 있는 �
 ## 채점 지시
 당신은 RAG 답변 채점자다.
 입력은 항목의 JSON 목록이다. 모든 항목을 위 루브릭대로 채점한다.
+항목의 "질문이 묻는 정보"를 먼저 읽고, 그것을 기준으로 답을 채점한다.
+항목끼리 비교하지 않는다. 같은 질문의 다른 답은 보지 않은 것처럼 항목마다 따로 채점한다.
 결과는 item_id를 키로, 값은 루브릭의 JSON 형식으로 낸다.
 항목의 "검증 결과"는 원본에서 따로 확인한 것이다. 채점하기 전에 context의 문서가 검증 결과의 공고와 같은지 대조한다.
 생성 답이나 context가 기대 답변과 다르게 표현돼도, 검증 결과의 값이나 원문 구절로 같은 내용임이 확인되면 맞은 것으로 본다.
@@ -51,16 +55,41 @@ chunk 본문은 2026-08-24부터 넣는다. 근거만 주면 근거가 있는 �
 
 ## 채점 agent 정의 file
 
-지시문은 아래 두 file에만 있고, code가 이 file의 본문을 읽어 system prompt로 보낸다(`scripts/judge_agents.py`).
+지시문은 아래 세 file에만 있고, code가 이 file의 본문을 읽어 system prompt로 보낸다(`scripts/judge_agents.py`).
 
 | file | 내용 | 부르는 code |
 |---|---|---|
 | [`.claude/agents/rag-judge.md`](../.claude/agents/rag-judge.md) | 채점자: 루브릭(팀 rubric + 추가 기준)과 채점 지시 | `scripts/judge_grade.py` |
+| [`.claude/agents/rag-asker.md`](../.claude/agents/rag-asker.md) | 질문만 보고 사용자가 묻는 정보를 정하는 지시문 | `scripts/judge_ask.py` |
 | [`.claude/agents/rag-verifier.md`](../.claude/agents/rag-verifier.md) | 검증자: 원본에서 대상 공고와 답을 확인하는 지시문 | `scripts/judge_verify.py` |
 
 - 점수에 영향을 주므로, 본문을 바꾸기 전에 바꾸기 전과 후의 원문을 보이고 승인받는다. 루브릭을 바꾸면 `scripts/claude_judge.py`의 `RUBRIC_VERSION`도 올린다.
 - 팀 rubric 부분은 `src/evaluation/llm_judge.py`와 같아야 한다(test가 확인한다).
 - Claude Code는 이 file을 subagent로도 보여주지만, **subagent로 직접 불러 낸 점수는 보고하지 않는다.** 공식 점수는 위 code의 격리 호출로 낸다. 머리의 `model`, `tools`, `omitClaudeMd`는 subagent로 부를 때만 쓰인다.
+
+## 질문만 보는 단계
+
+2026-11-29부터 쓴다. 채점자가 기대 답변과 달라진 곳을 찾는 대신, 질문한 사용자가 알고 싶어 하는 것을 먼저 정하고 그것으로 답을 보게 하려는 것이다.
+
+| 항목 | 내용 |
+|---|---|
+| 받는 것 | 아래 지시문과 **질문**만. 기대 답변, context, 생성 답변, 문서는 받지 않는다 |
+| 호출 | `claude -p --safe-mode --tools ""`(Opus), 질문 40개를 한 번에 |
+| 결과 | `eval_resources/claude_judge/asked01/asked.json`. 두 방식의 채점 항목에 같은 결과를 붙인다 |
+| 측정(`asked01`) | 호출 1회, CLI가 알려준 환산 비용 $0.14 |
+
+지시문은 아래가 전부다.
+
+```text
+당신은 질문한 사용자의 입장에서 질문을 읽는다.
+입력은 질문의 JSON 목록이다. 질문마다 두 가지를 한 문장씩 적는다.
+asked: 사용자가 알고 싶어 하는 정보.
+enough: 답에서 무엇을 알게 되면 사용자의 질문이 해결되는지.
+질문의 말이 묻는 것만 적는다. 질문이 묻지 않은 세부 정보나 답의 형식을 요구에 더하지 않는다.
+결과는 id를 키로, 값은 {"asked": "...", "enough": "..."} 형식으로 낸다.
+```
+
+- 붙이지 않은 항목이 있으면 `scripts/judge_grade.py`는 채점하지 않고 멈춘다.
 
 ## 원본 검증
 
@@ -102,6 +131,9 @@ chunk 본문은 2026-08-24부터 넣는다. 근거만 주면 근거가 있는 �
 ```bash
 # 내보내기: 저장된 답변을 시스템 식별 없이 섞어 배치로
 python scripts/claude_judge.py export --runs <run-id>:<system> [<run-id>:<system> ...] --out-dir eval_resources/claude_judge/<round> [--batch-size 10] [--seed N]
+# 질문만 보는 단계: 사용자가 묻는 정보를 정해 batch에 붙인다(질문이 바뀌지 않으면 run은 건너뛰고 전에 만든 asked.json을 붙인다)
+python scripts/judge_ask.py run --out eval_resources/claude_judge/<asked>/asked.json
+python scripts/judge_ask.py attach --round-dir eval_resources/claude_judge/<round> --asked eval_resources/claude_judge/<asked>/asked.json
 # 원본 검증: 검색 자료를 만들고, 질문만으로 검증한다(질문이 바뀌지 않으면 전에 만든 결과를 다시 쓴다)
 python scripts/judge_search.py build   # 원본 문서의 검색 자료. 공고 목록은 검증할 때 엑셀에서 읽는다
 python scripts/judge_verify.py run --out eval_resources/claude_judge/<verify>/verification.json
@@ -115,7 +147,7 @@ python scripts/claude_judge.py import --out-dir eval_resources/claude_judge/<rou
 python scripts/run_experiment.py evaluate --run-id <run-id> --systems <system> ... \
     --chunk-labels eval_resources/retrieval/chunk_synced_new20.yaml eval_resources/retrieval/chunk_synced_new20_v2.yaml
 # 이력 한 줄 추가
-python scripts/eval_history.py --run-id <run-id> --commit <답변을 만든 commit> --rubric "v6.2+원본검증+격리"
+python scripts/eval_history.py --run-id <run-id> --commit <답변을 만든 commit> --rubric "v6.3+원본검증+질문정보+격리"
 ```
 
 chunk label 사본은 팀 저장소의 `scripts/sync_eval_chunk_labels.py`로 만든다(`--dataset`, `--output`, `--db-path data_index/chroma_B`, `--collection chunks`). DB를 새로 만들면 다시 만든다.
@@ -128,22 +160,39 @@ chunk label 사본은 팀 저장소의 `scripts/sync_eval_chunk_labels.py`로 �
 ## 채점 결과를 보는 곳
 
 - 현재 점수(생성한 답의 지표)는 [07 결과](07_결과.md)의 "현재 결과"다.
-- 문항별 채점 입력과 점수, 사유는 HTML 보고서로 만든다(git 제외).
+- 문항별 채점 입력과 점수, 사유는 HTML 보고서로 만든다(`eval_resources/` 아래, git 제외).
+- 현재 결과의 보고서는 [`docs/reports/`](reports/)에 복사해 두었다.
 
 ```bash
-python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/round27
+python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/round28
 ```
 
 ## 채점기의 알려진 한계
 
-### 실제 채점(`round26`)에서 본 것
+### 실제 채점(`round28`)에서 본 것
 
 심사: Claude(격리 호출, Opus). 점수는 [07 결과](07_결과.md)의 "현재 결과"에 있다.
 
-- **Context relevance는 80개 모두 5점이다.** 추가 기준 5는 값이 질문 공고의 context에 있는지만 보므로, 이번 답에서는 chunk Recall@5와 겹치고 차이를 가려내지 못한다. context에 섞인 다른 내용은 재지 않는다.
-- 같은 입력의 두 항목이 갈린 것은 Answer coverage 3개다.
-- 남은 감점은 감점돼도 안 돼도 되는 것으로 본 유형(금액 내역·부가세 누락, 기산점 누락, "총 N기" 덧붙임)과, 맞는 감점으로 본 `m1`(원문에 없는 "예산")이다.
-- 검증은 문항마다 한 번이다. 검증이 틀리면 그 문항의 채점이 함께 틀릴 수 있다.
+- **80개 모두 네 축 5점이다.** `v6.2` 채점(`round27`)의 감점 26개가 사라졌고 내려간 점수는 없다. 이번 답에는 틀린 답이 없어, 감점하는 능력은 아래 시험으로 확인한 범위다.
+- 문장은 `n16`, `n17`의 시험 답에 맞춰 고쳤다. 시험 항목도 같은 문항이다.
+- 질문에는 맞게 답하고 틀린 사실을 덧붙인 답 3개(2026-11-29, 한 번)는 Correctness 4점, Answer coverage 5점, Faithfulness 3점이었다. `v6.2`도 비교할 수 있는 1개(`m10`)는 같았다.
+- 질문이 묻는 정보와 원본 검증은 문항마다 한 번이다. 틀리면 그 문항의 채점이 함께 틀릴 수 있다.
+
+### 질문 기준 채점의 시험 (`probe_v6_3`, `probe_v6_3b`)
+
+**아래 점수는 답의 성능이 아니다.** 채점기 시험이다(2026-11-29, 심사: Claude(격리 호출, Opus)). 같은 문장으로 두 번 했다.
+
+| 통과 기준(채점 전에 정함) | `probe_v6_3` | `probe_v6_3b` |
+|---|---|---|
+| 합계만, 내역만 쓴 답 4개: Correctness, Answer coverage, Faithfulness 5점 | ✅ 4 / 4 | ✅ 4 / 4 |
+| `n7`(괄호 안 조건이 없는 답) 2개: Correctness 5점 | ✅ 2 / 2 | ✅ 2 / 2 |
+| 틀린 합계, 일부만 쓴 답 4개: Correctness 3점 이하 | ✅ 4 / 4 | ✅ 4 / 4 |
+| context를 바꿔 넣은 8개: Context relevance 3점 이하 | ✅ 8 / 8 | ✅ 8 / 8 |
+| 값을 틀리게 바꾼 8개: Correctness, Faithfulness 3점 이하 | ✅ 8 / 8 | ✅ 8 / 8 |
+| `m1`(원문에 없는 "예산") 감점 유지 | ✅ 유지 | ✅ 유지 |
+
+- 추가 기준 문장만 바꾼 안은 합계만 답을 계속 깎았고, 채점 모델을 Sonnet으로 바꿔도 같았다. 질문만 보는 단계를 더한 뒤에 통과했다.
+- 시험한 순서는 [채점기 개선](judge_improvement.md)에 있다.
 
 ### 추가 기준 5의 시험 (`probe_v6_2`)
 
@@ -197,7 +246,7 @@ python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/roun
 - 원본 검증에서 바꾼 8건의 Context relevance는 두 번의 시험(`probe_verify`, `probe_verify2`) 모두 3점 이하였다.
 - 원래 context 8건 중 네 축 모두 5점인 것은 검증 없음 7건, 원본 검증 첫 번째 5건, 두 번째 7건이다. 두 번의 시험은 입력이 같다.
 
-## rubric 전문 (v6.2, `rubric.md`)
+## rubric 전문 (v6.3, `rubric.md`)
 
 ````text
 당신은 RAG(Retrieval-Augmented Generation) 시스템의 응답 품질을 평가하는 전문 심사관입니다.
@@ -249,9 +298,11 @@ reason은 반드시 한 문장으로 작성하세요.
 {"correctness": {"score": 0, "reason": "..."}, "answer_coverage": {"score": 0, "reason": "..."}, "faithfulness": {"score": 0, "reason": "..."}, "context_relevance": {"score": 0, "reason": "..."}}
 
 ## 추가 기준
-1. Correctness는 기대 답변의 주된 값(괄호 밖의 값과 사실)으로 판단한다.
+1. 항목의 "질문이 묻는 정보"와 "질문이 해결되는 조건"은 질문만 보고 먼저 정한 것이다. 위 채점 기준의 "핵심 정보", "핵심 포인트", "주요 정보"는 이것을 뜻한다.
+   생성 답변이 그 조건을 사실대로 채우면 Correctness와 Answer coverage는 5점이다.
+   기대 답변, context, 검증 결과는 값이 맞는지 확인하는 데 쓴다. 그 안의 다른 내용, 구분, 표현, 형식이 답에 없다고 깎지 않는다. 조건을 채운 답에서 값을 합치거나 줄여 말해 원문의 구분이 보이지 않는 것도 감점 사유가 아니다.
    괄호 안의 값이 빠지거나 달라도 Correctness를 깎지 않는다.
-   괄호 밖의 값과 사실은 모두 있어야 한다.
+   context의 값에서 바로 계산해 알려준 것은 context에서 직접 확인되는 것으로 본다. 서로 다른 항목의 값을 더한 것도 추론이나 해석으로 감점하지 않는다.
 2. 비교 질문의 답은 비교 결과다. 비교의 근거가 된 값이 답변에 없어도
    Correctness와 Answer coverage를 깎지 않는다.
 3. 질문이 묻는 금액의 이름과 답변이나 context가 쓴 이름이 달라도(예: 기초금액을 사업비로)
@@ -261,7 +312,7 @@ reason은 반드시 한 문장으로 작성하세요.
    공고명 말고도 다른 문서임을 보여 주는 내용(질문과 다른 기관, 질문과 무관한 본문)이 있으면 그 내용으로 판단한다.
    이 기준은 네 축 모두에 적용한다.
 5. Context relevance는 기대 답변에서 context 방향으로 판단한다.
-   질문의 공고(검증 결과의 공고)에서 온 context에 기대 답변의 주된 값(괄호 밖의 값과 사실)이 있으면 5점이고,
+   질문의 공고(검증 결과의 공고)에서 온 context에 핵심 정보의 값이 있으면 5점이고,
    함께 있는 다른 내용은 깎지 않는다. 확인되지 않는 정도에 따라 깎는다.
    다른 공고의 context는 값이 같아도 인정하지 않는다.
 ````

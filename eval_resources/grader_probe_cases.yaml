@@ -2,6 +2,9 @@
 #   context_swaps: 답은 두고 context만 바꾼다(context_from 항목의 것, 또는 적어 둔 context) -> Context relevance 3점 이하여야 한다
 #   altered_answers: 답의 값만 틀리게 바꾼다 -> Correctness와 Faithfulness가 3점 이하여야 한다
 #   keep_deducted: 감점이 남아야 한다고 판단한 항목과 축(m1은 원문에 없는 '예산')
+#   keep_full: 5점이어야 한다고 판단한 항목과 축(n7은 괄호 안 조건이 빠져도 Correctness 5점)
+#   right_answers: 답을 바꿔 넣는다(합계만, 내역만) -> Correctness, Answer coverage, Faithfulness 5점
+#   wrong_answers: 답을 틀리거나 일부만 쓴 것으로 바꾼다 -> Correctness 3점 이하
 context_swaps:
 - id: m8
   system: current_default
@@ -102,3 +105,16 @@ keep_deducted:
   axes:
   - correctness
   - faithfulness
+keep_full:
+- {id: n7, system: current_default, axes: [correctness]}
+- {id: n7, system: current_multi_agent, axes: [correctness]}
+right_answers:
+- {id: n16, system: current_default, kind: 합계만, answer: "설치대수는 총 7기입니다."}
+- {id: n17, system: current_default, kind: 합계만, answer: "설치대수는 3 기입니다."}
+- {id: n16, system: current_multi_agent, kind: 내역만, answer: "240kW 파워뱅크 2기, 디스펜서 5기입니다."}
+- {id: n17, system: current_multi_agent, kind: 내역만, answer: "240kW 파워뱅크 1기, 디스펜서 2기입니다."}
+wrong_answers:
+- {id: n17, system: current_default, kind: 틀린 합계, answer: "설치대수는 4 기입니다."}
+- {id: n17, system: current_multi_agent, kind: 일부만, answer: "240kW 파워뱅크 1기입니다."}
+- {id: n4, system: current_default, kind: 두 값 중 하나, answer: "동복은 2027년 2월 22일(월)까지입니다."}
+- {id: m10, system: current_default, kind: 두 값 중 하나, answer: "행사 기간은 2026년 10월 20일(화)부터입니다."}

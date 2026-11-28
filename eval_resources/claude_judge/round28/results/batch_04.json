@@ -1,0 +1,182 @@
+{
+ "j0031": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변은 원문과 같이 240kW 파워뱅크 1기와 디스펜서 2기라고 정확히 답했고, 합계 3기는 두 값을 더한 계산이라 오류가 아닙니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "답변이 설치대수를 장비 종류별로 모두 담아 질문이 해결되는 조건을 채웁니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 대수는 context의 설치대수 항목에서 직접 확인되고, 합계는 그 값을 바로 더한 것입니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 의성여객 공고(엘에스이링크㈜)에서 왔고 설치대수 값이 들어 있습니다."
+  }
+ },
+ "j0032": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 240kW 파워뱅크 2기와 디스펜서 5기는 원문과 같고, 합계 7기는 두 값을 더한 계산입니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "답변이 설치대수를 빠짐없이 제시해 질문이 해결되는 조건을 채웁니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 대수는 context의 설치대수 항목에서 직접 확인되고, 합계는 그 값으로 바로 계산한 것입니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 온양교통 공고에서 왔고 설치대수 값이 들어 있습니다."
+  }
+ },
+ "j0033": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변은 영남영농조합법인의 예산이 더 크다고 정확히 답했고, 두 금액도 맞습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "답변이 비교 결과를 제시해 질문이 해결되는 조건을 채웁니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변에 쓴 두 예산 금액은 context에서 직접 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 두 공고에서 왔고 각각의 예산 값이 들어 있습니다."
+  }
+ },
+ "j0034": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 공사기간 60일은 원문의 '착공일로부터 60일'과 일치합니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "답변이 공사기간 일수를 제시해 질문이 해결되는 조건을 채웁니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 60일은 context의 공사기간 항목에서 직접 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 영동군 임도구조개량사업 공고에서 왔고 공사기간 값이 들어 있습니다."
+  }
+ },
+ "j0035": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 100,000,000원은 기초금액과 같고, 이름이 '사업비'로 달라도 값이 같아 맞은 것으로 봅니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "답변이 기초금액 값을 제시해 질문이 해결되는 조건을 채웁니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액은 context에 적힌 값 그대로입니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증 결과에서 공고번호(제2026-2777호)가 같아 같은 공고로 확인된 1지역 공고에서 왔고 금액 값이 들어 있습니다."
+  }
+ },
+ "j0036": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변은 기초금액이 더 큰 쪽을 건축 공사로 정확히 답했습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "답변이 비교 결과를 제시해 질문이 해결되는 조건을 채우며, 근거 금액이 빠진 것은 감점 사유가 아닙니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 비교 결과는 context에 있는 두 기초금액에서 바로 나옵니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 건축·통신 두 공고에서 왔고 각각의 기초금액이 들어 있습니다."
+  }
+ },
+ "j0037": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 387,660원은 기초금액과 일치하며, 괄호 안의 동복·하복 내역이 빠진 것은 감점하지 않습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "답변이 기초금액 값을 제시해 질문이 해결되는 조건을 채웁니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액은 context에 적힌 값 그대로입니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 한림디자인고 교복 재공고에서 왔고 금액 값이 들어 있습니다."
+  }
+ },
+ "j0038": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 285,125,000원은 기초금액과 일치합니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "답변이 기초금액 값을 제시해 질문이 해결되는 조건을 채웁니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액은 context에 적힌 값 그대로입니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 송림리 마을만들기사업 공고에서 왔고 금액 값이 들어 있습니다."
+  }
+ },
+ "j0039": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 78,364,000원은 기초금액과 일치하며, 괄호 안 세부 내역이 빠진 것은 감점하지 않습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "답변이 기초금액 값을 제시해 질문이 해결되는 조건을 채웁니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액은 context에 적힌 값 그대로입니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 주식회사 헤르스 공고에서 왔고 금액 값이 들어 있습니다."
+  }
+ },
+ "j0040": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 631,400,000원은 기초금액과 일치합니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "답변이 기초금액 값을 제시해 질문이 해결되는 조건을 채웁니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액은 context에 적힌 값 그대로입니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 (주)한성케미칼 태양광 발전설비 공고에서 왔고 금액 값이 들어 있습니다."
+  }
+ }
+}

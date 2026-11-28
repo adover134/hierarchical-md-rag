@@ -66,6 +66,32 @@ def test_build_refuses_a_replacement_that_changes_nothing_or_appears_in_the_cont
             build_probe(source, VERIFICATION, cases, tmp_path / f"p{new}")
 
 
+def test_full_score_right_and_wrong_answer_cases_are_built_and_judged(tmp_path):
+    cases = {"keep_full": [{"id": "m2", "system": "s", "axes": ["correctness"]}],
+             "right_answers": [{"id": "m1", "system": "s", "answer": "맞게 바꾼 답"}],
+             "wrong_answers": [{"id": "m3", "system": "s", "answer": "틀리게 바꾼 답"}]}
+    asked = {f"new20/m{n}": {"question": f"질문 {n}", "asked": f"{n} 묻는 것", "enough": f"{n} 해결"} for n in (1, 2, 3)}
+    out = tmp_path / "probe"
+    build_probe(_source(tmp_path), VERIFICATION, cases, out, asked=asked)
+    items = {i["item_id"]: i for f in sorted((out / "batches").glob("*.json")) for i in json.loads(f.read_text(encoding="utf-8"))}
+    mapping = json.loads((out / "mapping.json").read_text(encoding="utf-8"))
+    kinds = {o["kind"]: i for i, o in mapping.items()}
+    assert set(kinds) == {"만점 유지", "맞는 답", "틀린 답"}  # m2는 원본에서 감점됐지만 "만점 유지"로 본다
+    assert items[kinds["맞는 답"]]["generated_answer"] == "맞게 바꾼 답"
+    assert all(i["질문이 묻는 정보"].endswith("묻는 것") and i["질문이 해결되는 조건"] for i in items.values())
+
+    def report(scores):
+        (out / "results" / "batch_01.json").write_text(json.dumps(scores), encoding="utf-8")
+        return {r["name"]: r["passed"] for r in check_probe(out)}
+
+    good = {kinds["만점 유지"]: _scores(answer_coverage=4), kinds["맞는 답"]: _scores(context_relevance=4),
+            kinds["틀린 답"]: _scores(correctness=3)}
+    assert report(good) == {"만점 유지": 1, "맞는 답": 1, "틀린 답": 1}
+    bad = {kinds["만점 유지"]: _scores(correctness=4), kinds["맞는 답"]: _scores(answer_coverage=4),
+           kinds["틀린 답"]: _scores(correctness=4)}
+    assert report(bad) == {"만점 유지": 0, "맞는 답": 0, "틀린 답": 0}
+
+
 def test_a_swap_case_may_carry_the_other_context_itself(tmp_path):
     cases = {"context_swaps": [{"id": "m1", "system": "s", "context": "문항에 없는 공고의 근거", "kind": "다른 지역"}]}
     build_probe(_source(tmp_path), VERIFICATION, cases, tmp_path / "probe")

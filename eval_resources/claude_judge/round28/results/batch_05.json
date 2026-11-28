@@ -1,0 +1,182 @@
+{
+ "j0041": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives the budget as 608,881,900원, which matches the expected answer and the verified amount."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It states the budget the question asks for, and leaving out the VAT note in brackets does not cost points."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount 608,881,900원 appears directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the verified notice (R26BK01672805-000) and contains the budget figure."
+  }
+ },
+ "j0042": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives the service period as 365 days, which matches the expected answer."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It gives the number of days the question asks for."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The context states the period directly as '착수일로부터 365일' (365 days from the start date)."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the verified Yeongdong County notice and includes the service period."
+  }
+ },
+ "j0043": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives the contract period as 420 days, which matches the expected answer."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It gives the contract period the question asks for."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The context states directly '계약기간: 계약체결일로부터 420일' (420 days from the contract signing date)."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the verified SR Corporation pantograph contact strip notice and includes the contract period."
+  }
+ },
+ "j0044": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer labels the amount '사업비' (project cost), but the value 78,364,000원 is the same as the verified base price (기초금액)."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It gives the base price the question asks for, and leaving out the breakdown in brackets does not cost points."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount 78,364,000원 appears directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the verified Hers Co. notice and contains the amount."
+  }
+ },
+ "j0045": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 50,000,000원, which is the same as the verified base price."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It gives the base price the question asks for."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount 50,000,000원 appears directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the verified Jeonju Sarangui-jip notice and contains the amount."
+  }
+ },
+ "j0046": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer of 3 units is the power bank (1) and the dispensers (2) added together, which states the installed count accurately."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It gives the installed unit count the question asks for, and merging the equipment types into one total does not cost points."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The answer is a simple sum of the 1 power bank and 2 dispensers listed in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the verified LS e-Link Uiseong Yeogaek notice and includes the installed unit count."
+  }
+ },
+ "j0047": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 390,000원, which is the same as the verified base price."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It gives the base price the question asks for."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount 390,000원 appears directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the verified Deokjeok High School notice and contains the amount."
+  }
+ },
+ "j0048": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 99,000,000원, which is the same as the verified project budget."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It gives the project budget the question asks for."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount 99,000,000원 appears directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the verified Sun Moon University notice for the Department of Semiconductor Materials Engineering and contains the amount."
+  }
+ },
+ "j0049": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives the minimum winning-bid rate as 86.245%, which matches the expected answer."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It gives the minimum winning-bid rate the question asks for."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The context states directly '낙찰하한율: 86.245%' (minimum winning-bid rate: 86.245%)."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the verified Korea Disease Control and Prevention Agency (Capital Region Center) notice and includes the minimum winning-bid rate."
+  }
+ },
+ "j0050": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer covers the 82.495% floor, the lowest-price-first eligibility review, and the 85-point threshold, matching the expected answer."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It includes every key element of the winning-bidder selection criteria."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "Section 8, '낙찰자 결정' (winning-bidder selection), of the context states this content directly."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the verified SR Corporation reduction-gear motor pinion gear notice and includes the selection criteria."
+  }
+ }
+}
