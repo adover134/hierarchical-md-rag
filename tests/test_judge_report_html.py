@@ -65,6 +65,17 @@ def test_html_shows_ndcg_in_place_of_mrr(tmp_path):
     assert "MRR" not in page
 
 
+def test_html_shows_what_the_question_asks_when_the_grader_received_it(tmp_path):
+    rd, runs, dataset = _fixture(tmp_path)
+    assert "질문만 보고 정한 것" not in build_html(build_results(rd, "r1", "s", dataset, runs))
+    path = rd / "batches" / "batch_01.json"
+    items = json.loads(path.read_text(encoding="utf-8"))
+    items[0].update({"질문이 묻는 정보": "<설치대수>", "질문이 해결되는 조건": "몇 기인지 알면 해결"})
+    path.write_text(json.dumps(items), encoding="utf-8")
+    page = build_html(build_results(rd, "r1", "s", dataset, runs))
+    assert "채점 입력: 질문만 보고 정한 것" in page and "&lt;설치대수&gt;" in page and "몇 기인지 알면 해결" in page
+
+
 def test_html_shows_the_verification_result_that_the_grader_received(tmp_path):
     rd, runs, dataset = _fixture(tmp_path)
     assert "원본 검증 결과" not in build_html(build_results(rd, "r1", "s", dataset, runs))

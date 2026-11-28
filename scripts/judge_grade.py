@@ -25,11 +25,22 @@ from claude_judge import AXES, validate_results  # noqa: E402
 from judge_agents import judge_sections  # noqa: E402
 
 BASE_INSTRUCTION = judge_sections()[1]  # .claude/agents/rag-judge.md
+ASKED_KEY = "질문이 묻는 정보"  # judge_ask.KEY와 같다(judge_ask가 이 module을 import하므로 여기서 가져오지 않는다)
 
 
 def system_prompt(round_dir: Path) -> str:
     rubric = (round_dir / "rubric.md").read_text(encoding="utf-8").rstrip("\n")
     return f"{rubric}\n\n## 채점 지시\n{(round_dir / 'instruction.txt').read_text(encoding='utf-8')}"
+
+
+def require_asked(round_dir: Path) -> None:
+    """채점 지시가 "질문이 묻는 정보"를 쓰는데 붙지 않은 항목이 있으면 채점하지 않는다(judge_ask.py attach)."""
+    if f'"{ASKED_KEY}"' not in (round_dir / "instruction.txt").read_text(encoding="utf-8"):
+        return
+    missing = [item["item_id"] for path in sorted((round_dir / "batches").glob("batch_*.json"))
+               for item in json.loads(path.read_text(encoding="utf-8")) if not str(item.get(ASKED_KEY, "")).strip()]
+    if missing:
+        raise RuntimeError(f"'{ASKED_KEY}'가 없는 항목 {len(missing)}개: {missing[:5]}")
 
 
 def batch_schema(item_ids: list[str]) -> dict:
@@ -64,6 +75,7 @@ def grade_round(round_dir: Path, ask: Callable[[str, str, dict], dict], workers:
     results = round_dir / "results"
     results.mkdir(exist_ok=True)
     system = system_prompt(round_dir)
+    require_asked(round_dir)
     todo = [p for p in sorted((round_dir / "batches").glob("batch_*.json")) if not (results / p.name).exists()]
     failed: list[str] = []
     lock = threading.Lock()

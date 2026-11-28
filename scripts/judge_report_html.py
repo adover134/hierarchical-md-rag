@@ -56,6 +56,7 @@ def build_results(round_dir: Path, run: str, system: str, dataset: dict, runs_di
             "expected_answer": item["expected_answer"], "generated_answer": item["generated_answer"],
             "judge_context": item["context"],
             **({"verification": item["검증 결과"]} if "검증 결과" in item else {}),
+            **({"asked": {"asked": item["질문이 묻는 정보"], "enough": item.get("질문이 해결되는 조건", "")}} if "질문이 묻는 정보" in item else {}),
             **{ax: scores[item_id][ax] for ax in AXES},
             "hit_position": row.get("source_hit_position"), "recall_at_k": row.get("source_recall"), "ndcg": row.get("source_ndcg"),
             "recall_at_k_chunk": row.get("chunk_recall"), "num_retrieved": len(sources),

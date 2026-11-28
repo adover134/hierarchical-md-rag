@@ -19,7 +19,7 @@ def _round(tmp_path, batches=(("j0001", "j0002"), ("j0003",))):
     (tmp_path / "rubric.md").write_text("루브릭 전문", encoding="utf-8")
     (tmp_path / "instruction.txt").write_text(BASE_INSTRUCTION + "\n검증 지시\n", encoding="utf-8")
     for n, ids in enumerate(batches, 1):
-        items = [{"item_id": i, "question": f"질문 {i}"} for i in ids]
+        items = [{"item_id": i, "question": f"질문 {i}", "질문이 묻는 정보": "값"} for i in ids]
         (tmp_path / "batches" / f"batch_{n:02d}.json").write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
     return tmp_path
 
@@ -62,6 +62,23 @@ def test_finished_batches_are_kept_and_invalid_replies_are_not_written(tmp_path)
         grade_round(rd, lambda system, message, schema: {}, workers=1)
     assert (rd / "results" / "batch_01.json").read_text(encoding="utf-8") == '{"kept": 1}'
     assert not (rd / "results" / "batch_02.json").exists()
+
+
+def test_grading_stops_when_an_item_lacks_what_the_question_asks(tmp_path):
+    rd, sent = _round(tmp_path), []
+    path = rd / "batches" / "batch_02.json"
+    path.write_text(json.dumps([{"item_id": "j0003", "question": "q"}]), encoding="utf-8")
+    with pytest.raises(RuntimeError, match="j0003"):
+        grade_round(rd, lambda *a: sent.append(a), workers=1)
+    assert sent == []  # 한 batch도 보내지 않는다
+
+
+def test_a_round_whose_instruction_does_not_use_the_field_is_graded_without_it(tmp_path):
+    rd = _round(tmp_path, batches=(("j0001",),))
+    (rd / "instruction.txt").write_text("예전 지시문\n", encoding="utf-8")
+    (rd / "batches" / "batch_01.json").write_text(json.dumps([{"item_id": "j0001", "question": "q"}]), encoding="utf-8")
+    grade_round(rd, lambda system, message, schema: _scores(json.loads(message)), workers=1)
+    assert (rd / "results" / "batch_01.json").exists()
 
 
 def test_the_grader_call_has_no_instruction_files_no_tools_and_an_empty_folder(monkeypatch):
