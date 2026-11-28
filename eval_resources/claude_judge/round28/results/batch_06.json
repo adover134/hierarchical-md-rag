@@ -1,0 +1,182 @@
+{
+ "j0051": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 390,000원을 정확히 제시했으며 사업비라는 명칭 차이는 감점 사유가 아니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 기초금액 값을 빠짐없이 제시했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액이 context의 '사업비: 약 39만 원 (390,000원)'과 그대로 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 덕적고등학교 공고 문서의 context에 금액 390,000원이 있다."
+  }
+ },
+ "j0052": {
+  "correctness": {
+   "score": 5,
+   "reason": "납품기한 2026년 12월 31일을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 납품기한을 빠짐없이 답했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '납품기한 : 2026. 12. 31.'에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 대전광역시립요양원 공고 context에 납품기한이 명시되어 있다."
+  }
+ },
+ "j0053": {
+  "correctness": {
+   "score": 5,
+   "reason": "행사 기간 2026년 10월 20일~22일, 3일간을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "행사의 시작일과 종료일을 모두 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '행 사 기 간' 항목과 그대로 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 한국불교종단협의회 공고 context에 행사 기간이 명시되어 있다."
+  }
+ },
+ "j0054": {
+  "correctness": {
+   "score": 5,
+   "reason": "공사기간 90일을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 공사기간 일수를 빠짐없이 답했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '공사 기간: 90일'에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 옥천군 농업기술센터 공고 context에 공사기간이 있다."
+  }
+ },
+ "j0055": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 47,820,800원을 정확히 제시했으며 괄호 안 세부 금액이 빠진 것은 감점 사유가 아니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 기초금액 값을 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '사업비: 약 4,782만 원 (47,820,800원)'과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 울산광역시 중구 공고 문서의 context에 금액이 있다."
+  }
+ },
+ "j0056": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액이 더 큰 쪽을 (건축) 공사로 정확히 답했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "비교 결과를 제시했으므로 근거 금액이 없어도 질문 조건을 충족한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 두 기초금액(368,467,000원, 24,867,000원)으로 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 두 공고의 context에 각 기초금액이 모두 있다."
+  }
+ },
+ "j0057": {
+  "correctness": {
+   "score": 5,
+   "reason": "사업예산 55,800,000원을 정확히 제시했으며 부가세 포함이라는 괄호 정보가 빠진 것은 감점 사유가 아니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 사업예산 값을 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '사업비: 약 5,580만 원 (55,800,000원)'과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 울산광역시사회복지협의회 공고 문서의 context에 금액이 있다."
+  }
+ },
+ "j0058": {
+  "correctness": {
+   "score": 5,
+   "reason": "공사기간 90일을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 공사기간 일수를 빠짐없이 답했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '공사 기간: 90일'에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 옥천군 농업기술센터 공고 context에 공사기간이 있다."
+  }
+ },
+ "j0059": {
+  "correctness": {
+   "score": 5,
+   "reason": "예정가격 82.495% 이상, 최저가 순 적격심사, 종합평점 85점 이상이라는 기준을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "낙찰자 결정 기준의 핵심 요소를 모두 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '8. 낙찰자 결정 가.' 항목과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 에스알 공고 context에 낙찰자 결정 기준이 명시되어 있다."
+  }
+ },
+ "j0060": {
+  "correctness": {
+   "score": 5,
+   "reason": "납품기한 2026년 12월 31일을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "언제까지 납품해야 하는지를 빠짐없이 답했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '납품기한 : 2026. 12. 31.'에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 대전광역시립요양원 공고 context에 납품기한이 명시되어 있다."
+  }
+ }
+}

@@ -35,7 +35,7 @@ RUNS_DIR = REPO_ROOT / "eval_resources" / "experiment_runs"
 DATASETS = ("eval_resources/eval_dataset_new20.yaml", "eval_resources/eval_dataset_new20_v2.yaml")
 AXES = ("correctness", "answer_coverage", "faithfulness", "context_relevance")
 # 큰 번호는 프로젝트 버전이 바뀔 때만 올리고, 같은 프로젝트 버전 안의 변경은 소수점 뒤를 올린다.
-RUBRIC_VERSION = "v6.2"
+RUBRIC_VERSION = "v6.3"
 
 
 def rubric_text() -> str:

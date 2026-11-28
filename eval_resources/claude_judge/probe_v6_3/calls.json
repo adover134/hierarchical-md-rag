@@ -1,0 +1,107 @@
+[
+ {
+  "cost_usd": 0.078576,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-5"
+  ],
+  "usage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 21392,
+    "outputTokens": 472,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 3307,
+    "cacheReadInputTokens": 27464,
+    "cacheCreationInputTokens": 570
+   }
+  }
+ },
+ {
+  "cost_usd": 0.3332469,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-5"
+  ],
+  "usage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 31178,
+    "outputTokens": 313,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 3142,
+    "cacheReadInputTokens": 4543,
+    "cacheCreationInputTokens": 33277
+   }
+  }
+ },
+ {
+  "cost_usd": 0.3111012,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-5"
+  ],
+  "usage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 27731,
+    "outputTokens": 295,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 3432,
+    "cacheReadInputTokens": 4543,
+    "cacheCreationInputTokens": 29828
+   }
+  }
+ },
+ {
+  "cost_usd": 0.2738643,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-5"
+  ],
+  "usage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 22987,
+    "outputTokens": 26,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 3495,
+    "cacheReadInputTokens": 4543,
+    "cacheCreationInputTokens": 25092
+   }
+  }
+ },
+ {
+  "cost_usd": 0.2350488,
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-5"
+  ],
+  "usage": {
+   "claude-haiku-5-5": {
+    "inputTokens": 21692,
+    "outputTokens": 438,
+    "cacheReadInputTokens": 0,
+    "cacheCreationInputTokens": 0
+   },
+   "claude-opus-5-5": {
+    "inputTokens": 2,
+    "outputTokens": 2079,
+    "cacheReadInputTokens": 3723,
+    "cacheCreationInputTokens": 23791
+   }
+  }
+ }
+]

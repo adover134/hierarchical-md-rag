@@ -95,11 +95,19 @@ def build_html(results: dict) -> str:
         return ('<div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div>'
                 f'<div class="box-content">{_esc(chr(10).join(lines))}</div></div>')
 
+    def _asked_box(q: dict) -> str:
+        found = q.get("asked")
+        if not found:
+            return ""
+        lines = [f"묻는 정보: {found.get('asked', '')}", f"해결되는 조건: {found.get('enough', '')}"]
+        return ('<div class="answer-box context-box"><div class="box-label">채점 입력: 질문만 보고 정한 것</div>'
+                f'<div class="box-content">{_esc(chr(10).join(lines))}</div></div>')
+
     meta = results.get("meta", {})
     # 채점자가 함께 받은 것(기준, 지시문 등). meta에 있을 때만 보여준다.
     _grading_info = "".join(
         f'<details class="grading-info"><summary>{title}</summary><pre>{_esc(meta[key])}</pre></details>'
-        for key, title in (("rubric", "채점 입력: 채점 기준(rubric.md) 전문"), ("instruction", "채점 입력: subagent 지시문"),
+        for key, title in (("rubric", "채점 입력: 채점 기준(rubric.md) 전문"), ("instruction", "채점 입력: 채점 지시문"),
                            ("grader_note", "채점 입력: 지시문 밖에서 채점자에게 전달된 것"))
         if meta.get(key)
     )
@@ -213,6 +221,7 @@ def build_html(results: dict) -> str:
             <div class="box-content">{generated}</div>
           </div>
         </div>
+        {_asked_box(q)}
         {_verification_box(q)}
         {_context_box(q)}
         <div class="judge-grid">

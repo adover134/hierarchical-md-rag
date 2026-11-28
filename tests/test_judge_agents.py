@@ -11,7 +11,7 @@ from judge_agents import AGENTS_DIR, agent_body, agent_fields  # noqa: E402
 
 
 def test_each_agent_file_has_the_required_fields_and_skips_the_instruction_files():
-    for name in ("rag-judge", "rag-verifier"):
+    for name in ("rag-judge", "rag-verifier", "rag-asker"):
         fields = agent_fields(name)
         assert fields["name"] == name and fields["description"] and fields["model"] == "opus"
         assert fields["omitClaudeMd"] == "true" and AGENTS_DIR == ROOT / ".claude" / "agents"
