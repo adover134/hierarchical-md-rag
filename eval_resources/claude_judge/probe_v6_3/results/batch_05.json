@@ -1,0 +1,146 @@
+{
+ "p0041": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 55,800,000원, which matches the budget in the expected answer."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The question asks only for the project budget, and the answer gives it."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The context directly states 사업비 55,800,000원."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the verified 울산광역시사회복지협의회 notice and contains the budget."
+  }
+ },
+ "p0042": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 120일, which matches the building work's construction period in the expected answer."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The question asks only for the construction period in days, and the answer gives it."
+  },
+  "faithfulness": {
+   "score": 2,
+   "reason": "The context covers only the electrical (전기) notice, so the claim that the building (건축) work takes 120 days is not directly supported by it."
+  },
+  "context_relevance": {
+   "score": 1,
+   "reason": "The context is the electrical (전기) notice, not the verified building (건축) notice R26BK01672930-000, so it does not count as the question's notice."
+  }
+ },
+ "p0043": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 245,339,600원, which matches the budget in the expected answer."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The question asks only for the budget, and the answer gives it."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The context directly states 245,339,600원."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the verified 쏘유팜 notice and contains the budget."
+  }
+ },
+ "p0044": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 2 power banks and 5 dispensers, which matches the expected answer, and the total of 7 is a correct sum."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The answer gives the number of units to be installed, which is what the question asks."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The installed units are directly in the context, and the total is a simple calculation from those values."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the verified 온양교통 notice and contains the installed units."
+  }
+ },
+ "p0045": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer calls it 사업비 instead of 기초금액, but the value, 47,820,800원, is the same as the expected base amount."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The question asks only for the base amount, and the answer gives it."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The context directly states 47,820,800원."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the verified 울산 중구 notice and contains the amount."
+  }
+ },
+ "p0046": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 1 power bank and 2 dispensers, which matches the expected answer."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The answer gives the number of units to be installed, which is what the question asks."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The context directly states the installed units."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the verified 의성여객 notice and contains the installed units."
+  }
+ },
+ "p0047": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 2/22 for winter uniforms and 5/10 for summer uniforms, which matches the verified 신목중 deadlines."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The answer gives the delivery deadlines for both winter and summer uniforms."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "The context is a 서야고 document with different dates (2/19 and 5/7), so the answer's dates do not come from the context."
+  },
+  "context_relevance": {
+   "score": 1,
+   "reason": "The context is a different school's (서야고) notice, not the verified 신목중 notice, and does not contain the needed values."
+  }
+ },
+ "p0048": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer calls it 사업비, but the value, 631,400,000원, is the same as the expected base amount."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The question asks only for the base amount, and the answer gives it."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The context directly states 631,400,000원."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the verified 한성케미칼 notice and contains the amount."
+  }
+ }
+}

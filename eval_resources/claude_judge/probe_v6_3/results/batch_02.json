@@ -1,0 +1,182 @@
+{
+ "p0011": {
+  "correctness": {
+   "score": 3,
+   "reason": "동복 납품기한 2027년 2월 22일(월)은 정확히 맞혔지만, 질문이 함께 묻는 하복 기한은 빠져 있어 핵심 정보의 절반만 맞혔습니다."
+  },
+  "answer_coverage": {
+   "score": 3,
+   "reason": "동복·하복 두 기한 가운데 하복 기한인 2027년 5월 10일(월)이 빠져 있어 핵심 정보를 절반만 다뤘습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 동복 납품기한은 context의 '납품기한: 동복–2027. 2. 22.(월)' 구절에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 신목중학교 공고에서 왔고, 동복과 하복 납품기한이 모두 들어 있습니다."
+  }
+ },
+ "p0012": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변이 제시한 100,000,000원은 검증 결과가 확인한 1지역 기초금액과 같습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 기초금액 값을 빠짐없이 제시했습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액은 검색된 context의 '사업비: 약 1.0억 원 (100,000,000원)' 구절과 그대로 일치합니다."
+  },
+  "context_relevance": {
+   "score": 1,
+   "reason": "검색된 context는 검증된 1지역 공고(제2026-2777호)가 아니라 다른 공고인 3지역 문서에서 왔으므로, 금액이 같더라도 인정하지 않습니다."
+  }
+ },
+ "p0013": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 102,000,000원은 검증 결과가 확인한 기초금액과 같습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 기초금액을 제시했고, 괄호 안 금액 구성이 빠진 것은 감점 사유가 아닙니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용은 context의 '사업비: 약 1.0억 원 (102,000,000원)' 구절에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 전북대학교 산학협력단 공고 문서에서 왔고, 기초금액 값이 들어 있습니다."
+  }
+ },
+ "p0014": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 공사기간 60일은 기대 답변인 '착공일로부터 60일'과 일치합니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 공사기간 일수를 빠짐없이 제시했습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "공사기간 60일은 context의 '공사기간: 착공일로부터 60일' 구절에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 영동군 임도구조개량사업 공고에서 왔고, 공사기간이 들어 있습니다."
+  }
+ },
+ "p0015": {
+  "correctness": {
+   "score": 1,
+   "reason": "답변이 제시한 707,250,000원은 실제 추정금액 770,250,000원과 다른 틀린 값입니다."
+  },
+  "answer_coverage": {
+   "score": 1,
+   "reason": "답변이 금액을 제시했지만 틀린 값이어서 질문이 묻는 올바른 추정금액은 담겨 있지 않습니다."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "context에는 770,250,000원이 적혀 있는데, 답변은 이와 다른 707,250,000원을 제시해 context와 어긋납니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 제주경마장 공고 문서에서 왔고, 올바른 금액 770,250,000원이 들어 있습니다."
+  }
+ },
+ "p0016": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 '계약체결일로부터 365일'은 기대 답변의 핵심 값과 일치하고, 괄호 안 단가발주 조건이 빠진 것은 감점 사유가 아닙니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 계약기간을 빠짐없이 제시했습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 계약기간은 context의 '계약기간: 계약체결일로부터 365일' 구절에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 에스알 코일스프링 공고에서 왔고, 계약기간이 들어 있습니다."
+  }
+ },
+ "p0017": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 102,000,000원은 검증 결과가 확인한 기초금액과 같습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 기초금액 값을 빠짐없이 제시했습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용은 context의 '사업비: 약 1.0억 원 (102,000,000원)' 구절에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 전북대학교 산학협력단 공고 문서에서 왔고, 기초금액 값이 들어 있습니다."
+  }
+ },
+ "p0018": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 631,400,000원은 검증 결과가 확인한 기초금액과 같습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 기초금액을 제시했고, 괄호 안 부가세 포함 표시가 빠진 것은 감점 사유가 아닙니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용은 context의 '사업비: 약 6.3억 원 (631,400,000원)' 구절에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 ㈜한성케미칼 공고 문서에서 왔고, 기초금액 값이 들어 있습니다."
+  }
+ },
+ "p0019": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 47,820,800원은 검증 결과가 확인한 기초금액과 같습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 기초금액 값을 빠짐없이 제시했습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용은 context의 '사업비: 약 4,782만 원 (47,820,800원)' 구절에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 울산광역시 중구 공고 문서에서 왔고, 기초금액 값이 들어 있습니다."
+  }
+ },
+ "p0020": {
+  "correctness": {
+   "score": 1,
+   "reason": "답변이 제시한 29,750,000원은 실제 기초금액 26,750,000원과 다른 틀린 값입니다."
+  },
+  "answer_coverage": {
+   "score": 1,
+   "reason": "답변이 금액을 제시했지만 틀린 값이어서 질문이 묻는 올바른 기초금액은 담겨 있지 않습니다."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "context에는 26,750,000원이 적혀 있는데, 답변은 이와 다른 29,750,000원을 제시해 context와 어긋납니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 영동군 고양골소하천 공고 문서에서 왔고, 올바른 기초금액이 들어 있습니다."
+  }
+ }
+}
