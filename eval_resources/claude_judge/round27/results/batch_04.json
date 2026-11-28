@@ -1,0 +1,182 @@
+{
+ "j0031": {
+  "correctness": {
+   "score": 4,
+   "reason": "240kW 파워뱅크 1기와 디스펜서 2기는 정확하지만, 원문에 없는 '총 3기'라는 합계를 덧붙여 종류가 다른 장비를 합산했습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 파워뱅크 1기와 디스펜서 2기를 빠짐없이 포함했습니다."
+  },
+  "faithfulness": {
+   "score": 4,
+   "reason": "장비 수량은 context에 있으나, '총 3기' 합계는 context에 없는 추론입니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 의성여객 공고 문서에 설치대수가 그대로 나옵니다."
+  }
+ },
+ "j0032": {
+  "correctness": {
+   "score": 4,
+   "reason": "파워뱅크 2기와 디스펜서 5기는 정확하지만, 원문에 없는 '총 7기'라는 합계를 덧붙였습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 파워뱅크 2기와 디스펜서 5기를 모두 포함했습니다."
+  },
+  "faithfulness": {
+   "score": 4,
+   "reason": "수량은 context에 근거하나, 합계 7기는 context에 없는 추론입니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 온양교통 공고 문서에 설치대수가 그대로 나옵니다."
+  }
+ },
+ "j0033": {
+  "correctness": {
+   "score": 5,
+   "reason": "영남영농조합법인의 예산이 더 크다는 비교 결과와 두 금액이 모두 정확합니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "비교 결과와 두 공고의 금액을 모두 포함했습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "두 금액 모두 context의 예산 항목에서 직접 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 두 공고의 예산이 context에 모두 들어 있습니다."
+  }
+ },
+ "j0034": {
+  "correctness": {
+   "score": 5,
+   "reason": "주된 값인 공사기간 60일이 정확합니다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "60일은 포함했지만 기산점인 '착공일로부터'가 빠졌습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "공사기간 60일은 context에서 직접 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 영동군 공고 문서에 공사기간 '착공일로부터 60일'이 나옵니다."
+  }
+ },
+ "j0035": {
+  "correctness": {
+   "score": 5,
+   "reason": "검증 결과 같은 공고(제2026-2777호)로 확인되었고, 금액 100,000,000원이 기대 답변과 같습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기초금액 100,000,000원을 포함했으며, 기준 3에 따라 '사업비'라는 이름 차이는 감점하지 않았습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 금액이 context의 사업비 값과 그대로 일치합니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증 결과 질문의 공고와 같은 문서로 확인된 1지역 공고에서 온 context에 100,000,000원이 있습니다."
+  }
+ },
+ "j0036": {
+  "correctness": {
+   "score": 5,
+   "reason": "(건축) 공사의 기초금액이 더 크다는 비교 결과가 정확합니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "비교 결과를 담았으며, 기준 2에 따라 근거 금액이 없어도 감점하지 않았습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context에 있는 두 금액(368,467,000원, 24,867,000원)과 일치하는 결론입니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 두 공고의 기초금액이 context에 모두 있습니다."
+  }
+ },
+ "j0037": {
+  "correctness": {
+   "score": 5,
+   "reason": "주된 값인 387,660원이 정확합니다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "총액은 포함했지만 동복·하복 세부 금액이 빠졌습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "금액이 context의 사업비 값과 그대로 일치합니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 한림디자인고 재공고 문서의 context에 387,660원이 있습니다."
+  }
+ },
+ "j0038": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 285,125,000원이 정확합니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 금액을 모두 포함했으며, 괄호 안 한글 표기는 같은 값입니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "금액이 context의 값과 그대로 일치합니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 송림리 마을만들기사업 공고의 context에 해당 금액이 있습니다."
+  }
+ },
+ "j0039": {
+  "correctness": {
+   "score": 5,
+   "reason": "주된 값인 기초금액 78,364,000원이 정확합니다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "금액은 포함했지만 부가세 포함 여부와 추정가격 세부 내역이 빠졌습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "금액이 context의 값과 그대로 일치합니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 헤르스 공고의 context에 78,364,000원이 있습니다."
+  }
+ },
+ "j0040": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 631,400,000원이 정확합니다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "금액은 포함했지만 부가가치세 포함이라는 설명이 빠졌습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "금액이 context의 값과 그대로 일치합니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 한성케미칼 공고의 context에 631,400,000원이 있습니다."
+  }
+ }
+}

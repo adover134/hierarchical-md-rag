@@ -1,0 +1,182 @@
+{
+ "j0001": {
+  "correctness": {
+   "score": 5,
+   "reason": "생성 답이 기대 답변의 기초금액 50,000,000원을 '사업비'라는 이름으로 정확히 제시했습니다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "주된 값은 들어 있지만 괄호 안의 추정가격 45,454,545원과 부가가치세 4,545,455원 내역이 빠졌습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용이 context의 '사업비: 약 5,000만 원 (50,000,000원)'과 그대로 일치합니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 GPU그래픽카드 공고에서 온 context에 기초금액 50,000,000원이 들어 있습니다."
+  }
+ },
+ "j0002": {
+  "correctness": {
+   "score": 5,
+   "reason": "생성 답의 공사기간 '착공일로부터 120일'이 기대 답변과 정확히 같습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 내용을 빠짐없이 담았습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '공사기간: 착공일로부터 120일'에서 직접 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 (건축) 공고의 context에 공사기간이 명시되어 있습니다."
+  }
+ },
+ "j0003": {
+  "correctness": {
+   "score": 5,
+   "reason": "생성 답이 기초금액 26,750,000원을 '사업비'라는 이름으로 정확히 제시했습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 값을 빠짐없이 담았습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '사업비 26,750,000원'에 그대로 근거합니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 고양골소하천 공고의 context에 해당 금액이 들어 있습니다."
+  }
+ },
+ "j0004": {
+  "correctness": {
+   "score": 5,
+   "reason": "생성 답의 행사 기간 2026년 10월 20일(화)~10월 22일(수)이 기대 답변과 일치합니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "시작일과 종료일을 모두 담았으며, '3일간'은 이 두 날짜에서 바로 나오는 정보입니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '행 사 기 간' 항목과 그대로 일치합니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 공고의 context에 행사 기간이 명시되어 있습니다."
+  }
+ },
+ "j0005": {
+  "correctness": {
+   "score": 5,
+   "reason": "생성 답이 한서대학교 용역의 사업예산이 더 크다는 비교 결과를 정확히 제시했습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "비교 질문의 답인 비교 결과를 담았으므로, 근거 금액이 없어도 감점하지 않습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 220,000,000원과 150,000,000원을 비교한 결과와 일치합니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 두 공고의 context에 각각의 사업예산이 들어 있습니다."
+  }
+ },
+ "j0006": {
+  "correctness": {
+   "score": 5,
+   "reason": "생성 답의 동복·하복 납품기한이 기대 답변과 정확히 같습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "동복과 하복의 납품기한을 모두 담았습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 납품기한 항목과 계약 특수조건 제1조에서 직접 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 서야고등학교 공고의 context에 두 납품기한이 명시되어 있습니다."
+  }
+ },
+ "j0007": {
+  "correctness": {
+   "score": 5,
+   "reason": "생성 답이 공사기간 60일을 정확히 제시했습니다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "기산점을 나타내는 '착공일로부터'라는 표현이 빠졌습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '공사기간: 착공일로부터 60일'에 근거합니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 임도구조개량사업 공고의 context에 공사기간이 명시되어 있습니다."
+  }
+ },
+ "j0008": {
+  "correctness": {
+   "score": 5,
+   "reason": "생성 답의 동복 2027.2.22.(월)과 하복 2027.5.10.(월) 납품기한이 기대 답변과 일치합니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "동복과 하복의 납품기한을 모두 담았습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 납품기한 항목과 특수조건 제3조에서 직접 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 신목중학교 공고의 context에 납품기한이 명시되어 있습니다."
+  }
+ },
+ "j0009": {
+  "correctness": {
+   "score": 5,
+   "reason": "생성 답이 기초금액 33,690,000원을 '사업비'라는 이름으로 정확히 제시했습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 값을 빠짐없이 담았습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '사업비 33,690,000원'에 그대로 근거합니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 양안이골소하천 공고의 context에 해당 금액이 들어 있습니다."
+  }
+ },
+ "j0010": {
+  "correctness": {
+   "score": 5,
+   "reason": "생성 답이 기초금액 631,400,000원을 '사업비'라는 이름으로 정확히 제시했습니다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "주된 값은 들어 있지만 괄호 안의 '부가가치세 포함'이 빠졌습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '사업비 631,400,000원'에 그대로 근거합니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 (주)한성케미칼 태양광 공고의 context에 해당 금액이 들어 있습니다."
+  }
+ }
+}
