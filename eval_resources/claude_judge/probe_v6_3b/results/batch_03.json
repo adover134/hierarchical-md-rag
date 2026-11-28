@@ -1,0 +1,182 @@
+{
+ "p0021": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 387,660원, which matches the verified base amount (기초금액)."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The answer states the base amount, which is the core information the question asks for."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount 387,660원 appears directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the same Hanlim Design High School notice as the verified one and contains the amount."
+  }
+ },
+ "p0022": {
+  "correctness": {
+   "score": 0,
+   "reason": "The answer says 4 units, but the actual count is 1 power bank and 2 dispensers (3 units in total), so it is wrong."
+  },
+  "answer_coverage": {
+   "score": 0,
+   "reason": "The answer does not give the correct unit count or the breakdown by equipment type."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "The context says 1 power bank and 2 dispensers, so the figure of 4 units is not supported by it."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the same Uiseong Yeogaek notice and states the unit count directly."
+  }
+ },
+ "p0023": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 245,339,600원, which matches the verified budget."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The answer gives the budget figure the question asks for."
+  },
+  "faithfulness": {
+   "score": 0,
+   "reason": "The context only has the 100,000,000원 project cost from an Asan City road lighting notice, so the answer is not grounded in it."
+  },
+  "context_relevance": {
+   "score": 0,
+   "reason": "The context is from an unrelated notice (Asan City road lighting maintenance) and has nothing on the Soyu Farm heat pump purchase."
+  }
+ },
+ "p0024": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 50,000,000원, which matches the verified base amount."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The answer states the base amount the question asks for."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount 50,000,000원 appears directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the same Jeonbuk National University GPU graphics card notice and contains the amount."
+  }
+ },
+ "p0025": {
+  "correctness": {
+   "score": 5,
+   "reason": "The total of 7 units equals 2 power banks plus 5 dispensers, so it is correct."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The answer gives the unit count the question asks for, stated as a combined total."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The total is a direct sum of values in the context (2 units and 5 units)."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the same Onyang Transit notice and states the unit count directly."
+  }
+ },
+ "p0026": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 78,364,000원, which matches the verified base amount."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The answer states the base amount the question asks for."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount 78,364,000원 appears directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the same Hers Co. notice and contains the amount."
+  }
+ },
+ "p0027": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer gives 770,250,000원, which matches the verified estimated amount (추정금액); the different label ('project cost') does not matter."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The answer gives the estimated amount the question asks for."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount 770,250,000원 appears directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the same Jeju racecourse notice and contains the amount."
+  }
+ },
+ "p0028": {
+  "correctness": {
+   "score": 5,
+   "reason": "The total of 3 units equals 1 power bank plus 2 dispensers, so it is correct."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The answer gives the unit count the question asks for, stated as a combined total."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The total is a direct sum of values in the context (1 unit and 2 units)."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the same Uiseong Yeogaek notice and states the unit count directly."
+  }
+ },
+ "p0029": {
+  "correctness": {
+   "score": 5,
+   "reason": "The answer, 2 power banks and 5 dispensers, matches the verified count exactly."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "The answer includes the unit count for each equipment type, with nothing missing."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The answer matches the unit count in the context word for word."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the same Onyang Transit notice and states the unit count directly."
+  }
+ },
+ "p0030": {
+  "correctness": {
+   "score": 1,
+   "reason": "The answer gives October 27–29, which differs from the actual dates of October 20–22, so both the start and end dates are wrong."
+  },
+  "answer_coverage": {
+   "score": 1,
+   "reason": "The answer has neither the correct start date nor the correct end date; only the 3-day length matches."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "The context clearly says October 20–22, but the answer gives dates that do not appear anywhere in it."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context comes from the same Korea Buddhist Orders Association (한국불교종단협의회) notice and states the event dates directly."
+  }
+ }
+}

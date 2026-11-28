@@ -1,0 +1,182 @@
+{
+ "j0071": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변은 계약기간을 원문과 같은 '계약체결일로부터 365일'로 제시했고, 괄호 안의 단가발주 조건이 빠진 것은 감점 사유가 아니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 계약기간 값을 제시해 해결 조건을 충족한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용은 context의 '계약기간: 계약체결일로부터 365일'에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 공고(R26BK01672897-000) 문서이며 계약기간 값을 포함한다."
+  }
+ },
+ "j0072": {
+  "correctness": {
+   "score": 5,
+   "reason": "사업기간 60일을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 사업기간 일수를 제시해 해결 조건을 충족한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '사업기간: 착공일로부터 60일간'에 근거한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 삼산면 공고 문서이며 사업기간 값을 포함한다."
+  }
+ },
+ "j0073": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변은 387,660원으로 기초금액 값과 일치하며, '사업비'라는 명칭 차이는 감점하지 않는다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기초금액 값을 제시해 해결 조건을 충족하고, 괄호 안의 동복·하복 내역은 필수 항목이 아니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변은 context의 '사업비: 약 39만 원 (387,660원)'을 그대로 옮겼다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 한림디자인고 재공고 문서에서 왔고 기초금액과 같은 값을 포함한다."
+  }
+ },
+ "j0074": {
+  "correctness": {
+   "score": 5,
+   "reason": "공사기간 180일을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 공사기간 일수를 제시해 해결 조건을 충족한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '공사기간: 착공일로부터 180일'에 근거한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 화성2리 공고 문서이며 공사기간 값을 포함한다."
+  }
+ },
+ "j0075": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변은 102,000,000원으로 기초금액과 일치하며, 명칭 차이와 괄호 안 내역 누락은 감점하지 않는다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기초금액 값을 제시해 해결 조건을 충족한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변은 context의 '사업비: 약 1.0억 원 (102,000,000원)'과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 G램프사업단 공고 문서에서 왔고 기초금액과 같은 값을 포함한다."
+  }
+ },
+ "j0076": {
+  "correctness": {
+   "score": 5,
+   "reason": "과업기간 착수일로부터 365일을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 과업기간 일수를 제시해 해결 조건을 충족한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '과업기간: 착수일로부터 365일'에 근거한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 영동 스마트복합쉼터 감리용역 공고 문서이며 과업기간 값을 포함한다."
+  }
+ },
+ "j0077": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변은 285,125,000원으로 기초금액과 일치하며, '사업비'라는 명칭 차이는 감점하지 않는다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기초금액 값을 제시해 해결 조건을 충족한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변은 context의 '사업비: 약 2.9억 원 (285,125,000원)'과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 송림리 공고 문서에서 왔고 기초금액과 같은 값을 포함한다."
+  }
+ },
+ "j0078": {
+  "correctness": {
+   "score": 5,
+   "reason": "마감일시 2026.08.12 15:00을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "전자입찰서 접수 마감일시를 제시해 해결 조건을 충족한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 입찰일정표 '전자입찰서 접수마감일시 2026. 08. 12. 15:00'에 근거한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 홀릭디자인 공고 문서이며 마감일시 값을 포함한다."
+  }
+ },
+ "j0079": {
+  "correctness": {
+   "score": 5,
+   "reason": "마감일시 2026년 8월 12일 15:00을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "전자입찰서 접수 마감일시를 제시해 해결 조건을 충족한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 입찰일정표에 같은 값이 나온다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 홀릭디자인 공고 문서이며 마감일시 값을 포함한다."
+  }
+ },
+ "j0080": {
+  "correctness": {
+   "score": 5,
+   "reason": "공사기간 착공일로부터 120일을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 공사기간 일수를 제시해 해결 조건을 충족한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '공사기간: 착공일로부터 120일'에 근거한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context는 검증된 (전기) 공고(R26BK01672932-000) 문서이며 공사기간 값을 포함한다."
+  }
+ }
+}
