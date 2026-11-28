@@ -8,7 +8,7 @@
 
 [팀 프로젝트(AI_7-team)](https://github.com/Loah-Lee/AI_7-team)에서 출발했고, 문서 읽기와 표 처리, 검색, 답변, 채점을 바꿨다.
 
-현재 버전은 **1.4.1**이다([버전과 branch](docs/08_버전과_브랜치.md)). 1.2는 `release/1.2` branch로 남겨 두었다.
+현재 버전은 **1.4.2**이다([버전과 branch](docs/08_버전과_브랜치.md)). 1.2는 `release/1.2` branch로 남겨 두었다.
 
 ## 구조 한눈에
 
@@ -119,7 +119,7 @@ python scripts/gradio_app.py
 채점자는 지시 파일과 memory가 붙지 않는 격리 호출(`claude -p`)이다.
 채점 도구는 두 branch에 있다. `multi_agent` 방식의 실행과 비용 측정은 `multi-agent` branch에서 한다.
 
-| 항목 | 현재 방식(1.4.1 이후) |
+| 항목 | 현재 방식(1.4.2) |
 |---|---|
 | LLM 채점 지표 | Correctness, Answer coverage, Faithfulness, Context relevance (0\~5점) |
 | 채점 기준 | 팀 프로젝트의 rubric + 추가 기준 5개(`v6.3`) |
@@ -183,6 +183,7 @@ python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/<rou
 
 | 버전 | 바뀐 것 |
 |---|---|
+| 1.4.2 | 답변: 근거를 추리는 지시 문장의 예시 낱말 "예산"을 지웠다(`two_stage`). 채점기: 질문만 보고 묻는 정보를 먼저 정하는 단계와 채점 기준 `v6.3`. 현재 답 80개를 다시 채점했다. DB는 그대로다 |
 | 1.4.1 | 채점기: 질문만 받은 원본 검증, 격리 채점, 추가 기준 5개(`v6.2`), 문서 MRR 자리에 nDCG@N, chunk Recall은 chunk ID로 대조. 채점 agent file(`.claude/agents/`)과 [채점기 시험](docs/12_채점기_시험.md). 답변 code와 DB는 그대로다 |
 | 1.4.0 | 채점기: 팀 rubric + 추가 기준 4개, 채점 context에 chunk 머리글, chunk를 보지 않는 답은 chunk Recall에서 제외, 문항별 HTML 보고서. 목록 답이 잘리던 후처리를 고치고, 질의 비용 측정을 넣었다 |
 | 1.3.2 | 채운 metadata를 덮어쓰지 않는다(`build_metadata.py`는 채운 값이 있으면 멈추고, build는 CSV가 있으면 metadata 단계를 건너뛴다). build 순서를 끝까지 돌려 확인했다 |
