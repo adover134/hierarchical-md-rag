@@ -131,7 +131,7 @@ chunk label 사본은 팀 저장소의 `scripts/sync_eval_chunk_labels.py`로 �
 - 문항별 채점 입력과 점수, 사유는 HTML 보고서로 만든다(git 제외).
 
 ```bash
-python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/round26
+python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/round27
 ```
 
 ## 채점기의 알려진 한계

@@ -1,0 +1,182 @@
+{
+ "j0011": {
+  "correctness": {
+   "score": 5,
+   "reason": "생성 답변의 245,339,600원은 기대 답변의 예산 금액과 같습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "핵심 값인 예산 금액은 들어 있고, 빠진 것은 괄호 안의 부가세 포함 표기뿐입니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액은 context의 '사업비: 약 2.5억 원 (245,339,600원)'에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 쏘유팜 공고(두산에너빌리티) 문서에서 온 context에 예산 금액 245,339,600원이 있습니다."
+  }
+ },
+ "j0012": {
+  "correctness": {
+   "score": 5,
+   "reason": "주된 값인 '계약체결일로부터 365일'을 정확히 답했습니다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "괄호 안의 '단가발주는 발주일로부터 180일 이내' 조건이 빠졌습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용은 context의 계약기간 항목에서 직접 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 SRT 코일스프링 공고(에스알) 문서에서 온 context에 계약기간 전체 내용이 있습니다."
+  }
+ },
+ "j0013": {
+  "correctness": {
+   "score": 5,
+   "reason": "생성 답변의 245,339,600원은 기대 답변의 예산 금액과 같습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "핵심 값인 예산 금액은 들어 있고, 빠진 것은 괄호 안의 부가세 포함 표기뿐입니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액은 context의 사업비 항목에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 쏘유팜 공고 문서에서 온 context에 예산 금액이 있습니다."
+  }
+ },
+ "j0014": {
+  "correctness": {
+   "score": 5,
+   "reason": "공사기간을 기대 답변과 같은 '착공일로부터 180일'로 답했습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 정보가 빠짐없이 들어 있습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용은 context의 '라. 공사기간: 착공일로부터 180일'에서 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 서천군 농업기술센터 공고 문서에서 온 context에 공사기간이 있습니다."
+  }
+ },
+ "j0015": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 770,250,000원은 기대 답변의 추정금액과 같습니다(기준 3에 따라 이름이 '사업비'여도 인정)."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "괄호 안의 구성 내역(추정가격과 부가가치세)이 빠졌습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액은 context의 사업비 항목에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 한국마사회제주경마장 공고 문서에서 온 context에 금액 770,250,000원이 있습니다."
+  }
+ },
+ "j0016": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 102,000,000원은 기대 답변의 기초금액과 같습니다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "괄호 안의 추정가격과 부가가치세 내역이 빠졌습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액은 context의 사업비 항목에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 전북대학교 산학협력단 공고 문서에서 온 context에 기초금액 값이 있습니다."
+  }
+ },
+ "j0017": {
+  "correctness": {
+   "score": 5,
+   "reason": "공사기간을 기대 답변과 같은 '착공일로부터 60일'로 답했습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 정보가 모두 들어 있습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용은 context의 '공사기간: 착공일로부터 60일'에서 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 영동군 구촌 공고 문서에서 온 context에 공사기간이 있습니다."
+  }
+ },
+ "j0018": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 26,750,000원은 기대 답변의 기초금액과 같습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 값이 빠짐없이 들어 있습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액은 context의 사업비 항목에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 고양골소하천 공고(영동군) 문서에서 온 context에 기초금액 값이 있습니다."
+  }
+ },
+ "j0019": {
+  "correctness": {
+   "score": 5,
+   "reason": "사업기간을 기대 답변과 같은 '착공일로부터 60일간'으로 답했습니다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 정보가 모두 들어 있습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용은 context의 '라. 사업기간: 착공일로부터 60일간'에서 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 여수시 상하수도사업단 삼산면 공고 문서에서 온 context에 사업기간이 있습니다."
+  }
+ },
+ "j0020": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 47,820,800원은 기대 답변의 기초금액과 같습니다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "괄호 안의 추정가격과 부가가치세 내역이 빠졌습니다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변의 금액은 context의 사업비 항목에서 그대로 확인됩니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 울산광역시 중구 공고 문서에서 온 context에 기초금액 값이 있습니다."
+  }
+ }
+}
