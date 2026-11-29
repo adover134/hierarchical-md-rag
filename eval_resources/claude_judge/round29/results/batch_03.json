@@ -1,0 +1,182 @@
+{
+ "j0021": {
+  "correctness": {
+   "score": 0,
+   "reason": "The answer only repeats a submission-period notice as if it were the budget, and never says which of the 건축 or 통신 works has the larger 기초금액."
+  },
+  "answer_coverage": {
+   "score": 0,
+   "reason": "It gives no comparison result and no amount for either 건축 or 통신."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "The quoted text does appear in the context, but calling it the 사업비 misrepresents it and is unrelated to the question."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context, from both verified notices, contains both 기초금액 values: 건축 368,467,000원 and 통신 24,867,000원."
+  }
+ },
+ "j0022": {
+  "correctness": {
+   "score": 5,
+   "reason": "It correctly gives 102,000,000원, which matches the 기초금액 in the verification result."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It provides the 기초금액 the question asks for, so the question is answered."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount is confirmed directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the matching notice and contains the 102,000,000원 value."
+  }
+ },
+ "j0023": {
+  "correctness": {
+   "score": 5,
+   "reason": "It correctly gives 50,000,000원, which matches the 기초금액 in the verification result."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It provides the 기초금액 the question asks for, so the question is answered."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount is confirmed directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the matching notice and contains the 50,000,000원 value."
+  }
+ },
+ "j0024": {
+  "correctness": {
+   "score": 5,
+   "reason": "It correctly gives 390,000원, which matches the 기초금액 in the verification result."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It provides the 기초금액 the question asks for, so the question is answered."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount is confirmed directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the matching 덕적고등학교 notice and contains the 390,000원 value."
+  }
+ },
+ "j0025": {
+  "correctness": {
+   "score": 5,
+   "reason": "It correctly gives the 공사기간 as 180 days, matching the expected answer."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It provides the number of days the question asks for, so the question is answered."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The context states '착공일로부터 180일' directly."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the matching notice and includes the 공사기간."
+  }
+ },
+ "j0026": {
+  "correctness": {
+   "score": 5,
+   "reason": "It correctly gives 99,000,000원, which matches the 사업예산 in the verification result."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It provides the 사업예산 the question asks for, so the question is answered."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount is confirmed directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the matching notice and contains the 99,000,000원 value."
+  }
+ },
+ "j0027": {
+  "correctness": {
+   "score": 5,
+   "reason": "It correctly gives 33,690,000원, which matches the 기초금액 in the verification result."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It provides the 기초금액 the question asks for, so the question is answered."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount is confirmed directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the matching 영동군 notice and contains the 33,690,000원 value."
+  }
+ },
+ "j0028": {
+  "correctness": {
+   "score": 5,
+   "reason": "It correctly gives 55,800,000원, which matches the 사업예산 in the verification result."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It provides the 사업예산 the question asks for, so the question is answered."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount is confirmed directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the matching notice and contains the 55,800,000원 value."
+  }
+ },
+ "j0029": {
+  "correctness": {
+   "score": 5,
+   "reason": "It correctly gives 78,364,000원, which matches the 기초금액 in the verification result."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "It provides the 기초금액 the question asks for, so the question is answered."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The amount is confirmed directly in the context."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "The context is from the matching 헤르스 notice and contains the 78,364,000원 value."
+  }
+ },
+ "j0030": {
+  "correctness": {
+   "score": 2,
+   "reason": "The 한서대 amount of 220,000,000원 is correct, but the answer never says which of the two projects has the larger budget."
+  },
+  "answer_coverage": {
+   "score": 2,
+   "reason": "The comparison result is missing, and so is the amount for the 자카르타 project."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "The 220,000,000원 figure it gives is confirmed directly in the context."
+  },
+  "context_relevance": {
+   "score": 3,
+   "reason": "The context includes only the 한서대 notice and has no budget for the 자카르타 project, so the comparison cannot be made from it."
+  }
+ }
+}
