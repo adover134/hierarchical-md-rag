@@ -1,0 +1,182 @@
+{
+ "j0001": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 608,881,900원은 검증된 예산과 같다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 예산 금액이 답변에 들어 있다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 금액이 context의 '사업비: 약 6.1억 원 (608,881,900원)'에서 그대로 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "영남영농조합법인 히트펌프 공고의 context에 예산 값이 들어 있다."
+  }
+ },
+ "j0002": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 245,339,600원은 검증된 예산과 같다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 예산 금액이 답변에 들어 있다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 금액이 context에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "쏘유팜 히트펌프 공고의 context에 예산 값이 들어 있다."
+  }
+ },
+ "j0003": {
+  "correctness": {
+   "score": 0,
+   "reason": "답변이 '섬박람회, 대비, 주요, 편의시설'이라는 의미 없는 단어 나열이라 60일이라는 사업기간을 전혀 제시하지 못했다."
+  },
+  "answer_coverage": {
+   "score": 0,
+   "reason": "사업기간 일수가 답변에 전혀 없다."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "단어는 context에서 가져왔지만 사업기간에 대한 근거 있는 진술이 아니다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "삼산면 공고 context에 '사업기간: 착공일로부터 60일간'이 들어 있다."
+  }
+ },
+ "j0004": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 228,081,000원은 검증된 기초금액과 같다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 기초금액이 답변에 들어 있다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 금액이 context에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "화정면 상화도 공고의 context에 기초금액 값이 들어 있다."
+  }
+ },
+ "j0005": {
+  "correctness": {
+   "score": 0,
+   "reason": "답변이 '사업기간은 공사'라는 의미 없는 문구라 90일이라는 공사기간을 제시하지 못했다."
+  },
+  "answer_coverage": {
+   "score": 0,
+   "reason": "공사기간 일수가 답변에 전혀 없다."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "context의 공사기간 정보를 반영하지 않은 의미 없는 출력이다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "안남·청산분소(건축) 공고 context에 '공사 기간: 90일'이 들어 있다."
+  }
+ },
+ "j0006": {
+  "correctness": {
+   "score": 1,
+   "reason": "답변은 연도 '2026년'만 말해 납품기한인 2026년 12월 31일을 특정하지 못했다."
+  },
+  "answer_coverage": {
+   "score": 1,
+   "reason": "납품기한의 날짜(12월 31일)가 빠져 있다."
+  },
+  "faithfulness": {
+   "score": 2,
+   "reason": "'2026년'이라는 단편은 context에 있지만 납품기한을 의미 있게 반영하지 못했다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "해당 공고 context에 '납품기한 : 2026. 12. 31.'이 들어 있다."
+  }
+ },
+ "j0007": {
+  "correctness": {
+   "score": 0,
+   "reason": "답변이 '사업'이라는 의미 없는 값이라 설치대수를 제시하지 못했다."
+  },
+  "answer_coverage": {
+   "score": 0,
+   "reason": "파워뱅크 2기와 디스펜서 5기라는 정보가 답변에 전혀 없다."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "context의 설치대수 정보를 반영하지 않은 무의미한 출력이다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "context의 공고명은 14_아산여객이지만 기관·공사현장·설치대수가 검증된 온양교통 공고와 같아, 설치대수 값이 확인된다."
+  }
+ },
+ "j0008": {
+  "correctness": {
+   "score": 3,
+   "reason": "'조달청 물품구매적격심사 세부기준 제9조에 의거 선정'은 맞지만, 예정가격 82.495% 이상 최저가순 적격심사·종합평점 85점 이상이라는 핵심 기준이 없다."
+  },
+  "answer_coverage": {
+   "score": 2,
+   "reason": "낙찰하한율과 통과점수라는 주요 기준이 빠지고 근거 규정만 언급했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용이 감속기 공고 context의 낙찰자선정방법 항목에서 그대로 확인된다."
+  },
+  "context_relevance": {
+   "score": 3,
+   "reason": "감속기 공고 context에는 근거 규정만 있고, 82.495%·85점 기준은 다른 공고인 코일스프링 공고 context에만 나온다."
+  }
+ },
+ "j0009": {
+  "correctness": {
+   "score": 1,
+   "reason": "답변은 '2026년'만 말해 행사 기간인 10월 20일~22일을 제시하지 못했다."
+  },
+  "answer_coverage": {
+   "score": 1,
+   "reason": "행사 시작일과 종료일이 모두 빠져 있다."
+  },
+  "faithfulness": {
+   "score": 2,
+   "reason": "'2026년'이라는 단편은 context에 있지만 '사업기간'으로 잘못 표현했고 행사 기간을 반영하지 못했다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "해당 공고 context에 '행 사 기 간: 2026년 10월 20일(화) ~ 10월 22일(수), 3일간'이 들어 있다."
+  }
+ },
+ "j0010": {
+  "correctness": {
+   "score": 0,
+   "reason": "답변이 투찰 기준 문구를 내놓았을 뿐 마감일시인 2026년 8월 12일 15:00을 제시하지 못했다."
+  },
+  "answer_coverage": {
+   "score": 0,
+   "reason": "전자입찰서 접수 마감일시 정보가 전혀 없다."
+  },
+  "faithfulness": {
+   "score": 0,
+   "reason": "답변 문구는 주어진 context 어디에도 없다."
+  },
+  "context_relevance": {
+   "score": 1,
+   "reason": "context가 울산과학대 그룹웨어 공고와 한림디자인고 교복 공고로, 질문 대상인 홀릭디자인 공고가 아니다."
+  }
+ }
+}

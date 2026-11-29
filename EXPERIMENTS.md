@@ -898,3 +898,15 @@ python ~/project/korean_official_document_parser_skill/scripts/run_pipeline.py \
   원래 받던 `data_list.csv`와 입력이 다른 조건이다.
 - 핵심값은 `expected_answer`의 숫자·날짜만 대상으로 하므로, 숫자가 없는 정답(예: 낙찰 방식)은 Context Hit 지표에서 제외된다.
 - 이 노트북(GPU 8GB)에서는 gpt-oss:20b가 VRAM을 넘어 느리다. 전체 실행은 수 시간 걸릴 수 있다.
+
+## 팀 process 재실행 방법 (2026-11-30, `teamcmp_20261130`)
+
+점수와 시간은 [07 결과](docs/07_결과.md)의 "팀 process와의 비교" 절에만 있다. 여기에는 다시 실행하는 방법만 적는다.
+
+1. 팀 project를 `.git`, `.idea`, `.omc`, `.env` 없이 `experiments/work/teamcmp/team_proj/`(git 제외)에 복사하고, 복사본의 `data_index/chroma_B`를 현재 DB(`data_index/chroma_B`)의 복사본으로 바꾼다.
+2. 빈 `.env`를 `teamcmp/`와 `teamcmp/team_proj/`에 만든다. 만들지 않으면 팀 code가 위 폴더로 올라가며 이 저장소의 `.env`를 읽는다.
+3. `experiments/config.yaml`을 복사한 `teamcmp/config.yaml`에 system `team_on_cur_db`(`kind: team`, `project_root`는 복사본, env `CSV_SHORTCIRCUIT_ENABLED=true`, `HF_HUB_OFFLINE=1`, `TRANSFORMERS_OFFLINE=1`)를 더하고 `llm.model`을 `gpt-oss:20b-batch256`으로 둔다.
+4. 실행 전에 팀과 같은 cache 설정으로 embedding(`jhgan/ko-sroberta-multitask`)이 768차원을 내는지 확인한다. 팀 code는 load 실패를 출력 없이 넘긴다.
+5. Ollama를 `OLLAMA_CONTEXT_LENGTH=32768`, `OLLAMA_NUM_PARALLEL=1`로 새로 띄우고 warm start한 뒤 `run_experiment.py --config … query --run-id <id> --systems team_on_cur_db`를 실행한다. log에 `기존 Chroma 컬렉션 재사용: count=1207`이 있어야 한다.
+6. 채점 입력은 `chroma_B` 복사본과, `파일명`을 팀의 원본 파일명으로 바꾼 `metadata.csv` 복사본을 담은 폴더를 `claude_judge.py export --data-index`에 준다. 팀 단축 답의 머리글을 현재 방식과 같게 하려는 것이며 채점 code는 바꾸지 않는다. 이후 순서는 [채점 규칙](docs/judge_rules.md)의 사용법과 같고, `eval_history.py`는 실행하지 않는다.
+

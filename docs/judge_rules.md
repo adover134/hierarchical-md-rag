@@ -161,7 +161,7 @@ chunk label 사본은 팀 저장소의 `scripts/sync_eval_chunk_labels.py`로 �
 
 - 현재 점수(생성한 답의 지표)는 [07 결과](07_결과.md)의 "현재 결과"다.
 - 문항별 채점 입력과 점수, 사유는 HTML 보고서로 만든다(`eval_resources/` 아래, git 제외).
-- 현재 결과의 보고서는 [`docs/reports/`](reports/)에 복사해 두었다.
+- 현재 결과의 보고서와 팀 process 비교(`teamcmp_20261130`) 보고서는 [`docs/reports/`](reports/)에 복사해 두었다.
 
 ```bash
 python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/round28

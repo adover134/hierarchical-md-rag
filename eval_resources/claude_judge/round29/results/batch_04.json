@@ -1,0 +1,182 @@
+{
+ "j0031": {
+  "correctness": {
+   "score": 0,
+   "reason": "생성 답변은 '사업기간은 2026년'이라고만 해서 공사기간 '착공일로부터 60일'과 맞지 않는 틀린 답이다."
+  },
+  "answer_coverage": {
+   "score": 0,
+   "reason": "질문이 묻는 공사기간 일수(60일)가 답변에 전혀 없다."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "context에는 '착공일로부터 60일'이 있는데, 답변은 이를 쓰지 않고 근거 없는 문자열을 내놓았다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 영동군 공고의 context에 '공사기간: 착공일로부터 60일'이 그대로 들어 있다."
+  }
+ },
+ "j0032": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 387,660원이 검증된 기초금액 387,660원과 같다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 기초금액 값을 빠짐없이 제시했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용이 context의 '사업비: 약 39만 원 (387,660원)'과 그대로 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 한림디자인고 재공고의 context에 해당 금액이 들어 있다."
+  }
+ },
+ "j0033": {
+  "correctness": {
+   "score": 0,
+   "reason": "답변은 공사기간을 제시하지 않고 질문과 상관없는 비교 생략 문구만 내놓았다."
+  },
+  "answer_coverage": {
+   "score": 0,
+   "reason": "공사기간 120일이라는 정보가 전혀 없다."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "'문서 A/B 비교'라는 답변 내용은 질문과도 context와도 맞지 않는다."
+  },
+  "context_relevance": {
+   "score": 0,
+   "reason": "context는 장성경찰서, 옥천군, 서천군, 여수시 등 다른 공고뿐이고 용화지구 공고는 없다."
+  }
+ },
+ "j0034": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 770,250,000원이 검증된 추정금액과 같다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 추정금액 값을 제시했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용이 context의 사업비 표기와 그대로 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 제주경마장 공고의 context에 해당 금액이 들어 있다."
+  }
+ },
+ "j0035": {
+  "correctness": {
+   "score": 0,
+   "reason": "답변이 '사업기간은 srt, 구매'라는 의미 없는 문자열이라 계약기간 365일과 맞지 않는다."
+  },
+  "answer_coverage": {
+   "score": 0,
+   "reason": "계약기간 정보가 전혀 없다."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "답변은 context의 단어를 이어 붙인 것일 뿐 근거 있는 내용이 아니다."
+  },
+  "context_relevance": {
+   "score": 1,
+   "reason": "context에 SRT 코일스프링 입찰명만 나오고 계약기간은 없으며, 나머지는 대전시립요양원·선문대 등 다른 공고다."
+  }
+ },
+ "j0036": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 631,400,000원이 검증된 기초금액과 같다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 기초금액 값을 제시했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용이 context의 사업비 표기와 그대로 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 한성케미칼 공고의 context에 해당 금액이 들어 있다."
+  }
+ },
+ "j0037": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 50,000,000원이 검증된 기초금액과 같다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 기초금액 값을 제시했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용이 context의 사업비 표기와 그대로 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 전주사랑의집 공고의 context에 해당 금액이 들어 있다."
+  }
+ },
+ "j0038": {
+  "correctness": {
+   "score": 0,
+   "reason": "답변은 '2026'이라고만 해서 동복 2027.2.19, 하복 2027.5.7이라는 납품기한과 맞지 않는다."
+  },
+  "answer_coverage": {
+   "score": 0,
+   "reason": "동복·하복 납품기한이 전혀 없다."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "context에 납품기한이 분명히 나와 있는데도 답변은 근거 없는 값을 내놓았다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 서야고 재공고의 context에 동복·하복 납품기한이 들어 있다."
+  }
+ },
+ "j0039": {
+  "correctness": {
+   "score": 5,
+   "reason": "답변의 47,820,800원이 검증된 기초금액과 같다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "질문이 묻는 기초금액 값을 제시했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "답변 내용이 context의 사업비 표기와 그대로 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 울산 중구 공고의 context에 해당 금액이 들어 있다."
+  }
+ },
+ "j0040": {
+  "correctness": {
+   "score": 0,
+   "reason": "답변은 '무공해차, 사업'이라는 의미 없는 문자열이라 설치대수(파워뱅크 1기, 디스펜서 2기)를 제시하지 못했다."
+  },
+  "answer_coverage": {
+   "score": 0,
+   "reason": "설치대수 정보가 전혀 없다."
+  },
+  "faithfulness": {
+   "score": 1,
+   "reason": "context에 설치대수가 분명히 나와 있는데도 답변은 이를 쓰지 않았다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "검증된 의성여객 공고의 context에 설치대수가 그대로 들어 있다."
+  }
+ }
+}
