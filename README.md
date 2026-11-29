@@ -162,6 +162,7 @@ python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/<rou
 | 필요할 때 | [채점 규칙](docs/judge_rules.md) | 채점 기준 전문, 채점자가 받는 것, 알려진 한계 |
 | 필요할 때 | [질의 비용 측정 방법](docs/11_비용측정.md) | 비용을 재는 방법, 요금 계산식, 개발 환경(GPU 메모리 8GB) |
 | 필요할 때 | [채점기 시험](docs/12_채점기_시험.md) | 채점 기준이나 지시문을 바꾸기 전에 하는 시험, 통과 기준, 실행 방법 |
+| 필요할 때 | [오감점 대조](docs/13_오감점_대조.md) | 채점기 개선 전에 감점된 답과 유형, 현재 채점기가 그 감점을 없앤 방법 |
 | 요약 | [발표.html](docs/발표.html) | 브라우저에서 여는 슬라이드 요약(← → 키) |
 | 기록 | [`EXPERIMENTS.md`](EXPERIMENTS.md) | 실험 전 과정과 측정값 |
 | 기록 | [채점기 개선](docs/judge_improvement.md), [버그 수정](docs/BUGFIXES.md) | 채점과 수정의 상세 기록 |
