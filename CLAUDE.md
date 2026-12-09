@@ -26,7 +26,7 @@
 ## 버전, branch, 채점 기록
 
 - `main`은 `two_stage` 경로만, `multi-agent`는 전부를 담는 별개의 branch다. 작업은 `multi-agent`에서 한다.
-- 버전을 확정하면 그 commit에 tag `v<버전>`을 붙이고, 같은 commit에서 `release_multi_agent/<버전>` branch를 만든다(예: `release_multi_agent/1.4.2`). 이전 버전은 모두 이 이름의 branch가 있다. `release/1.2`, `release/1.3`은 예전 이름으로 남긴 것이다.
+- 버전을 확정하면 그 commit에 tag `v<버전>`을 붙이고, 같은 commit에서 `release_multi_agent/<버전>` branch를 만든다(예: `release_multi_agent/1.4.2`). 이전 버전은 모두 이 이름의 branch가 있다.
 - 채점 폴더(`eval_resources/claude_judge/<회차>`)마다 `meta.json`(채점 시점, 직전 공식 채점, 직전과의 차이)과 HTML 보고서(`report_*.html`, 팀 보고서 형식)를 둔다. `scripts/judge_grade.py`가 채점 뒤에 만든다(`--why`로 이유 한 줄).
 - 색인은 버전 단위다(`eval_resources/claude_judge/index/`). 각 버전은 직전 버전의 마지막 공식 채점(초기 상태)에서 시작해 그 버전의 마지막 채점까지만 적는다.
 - 버전을 확정할 때 순서:
