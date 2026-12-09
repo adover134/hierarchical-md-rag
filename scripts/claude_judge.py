@@ -214,7 +214,7 @@ def grader_items(round_dir: Path) -> list[dict]:
     out = []
     for item in read_json(round_dir / "items.json"):
         item = dict(item)
-        key = entry_key(mapping[item["item_id"]])
+        key = entry_key(mapping[item["item_id"]]) if sources else None
         for kind, data in sources.items():
             if kind == "verify":
                 item[VERIFY_KEY] = data[key]["result"]
