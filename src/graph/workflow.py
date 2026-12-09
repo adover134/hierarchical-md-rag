@@ -10527,7 +10527,7 @@ class RAGChatbotV17:
         ANSWER_GENERATION_FROM_EVIDENCE_PROMPT로 최종 생성, `RFPAnswerGenerator.generate()`).
         `HWP_RAG_ANSWER_STRATEGY=multi_agent`는 AI_7-team `feature/kt2` 브랜치의 CoT 분해
         기법을 이식한 대체 경로(`_answer_with_multi_agent()`) — 로컬 gpt-oss:20b에서 Stage 1
-        근거 압축이 실행마다 흔들리는 문제(docs/BUGFIXES.md "m2/m19 교차검증") 대응 실험용.
+        근거 압축이 실행마다 흔들리는 문제(release_multi_agent/1.0 branch의 docs/BUGFIXES.md "m2/m19 교차검증") 대응 실험용.
         매 호출 시 새로 읽는다(`_legacy_extraction_enabled()`와 동일 패턴 — eval 스크립트가
         챗봇 재구성 없이 토글할 수 있어야 함)."""
         return os.environ.get("HWP_RAG_ANSWER_STRATEGY", "two_stage").strip().lower()

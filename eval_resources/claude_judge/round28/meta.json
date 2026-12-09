@@ -1,0 +1,39 @@
+{
+ "round": "round28",
+ "kind": "공식",
+ "version": "v1.4.2",
+ "graded_at": "2026-11-29T03:43:42+09:00",
+ "graded_at_source": "복원: commit c100cde 시각",
+ "rubric": "v6.3",
+ "grader": {
+  "call": "격리 호출",
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-5"
+  ],
+  "verify": "verify02",
+  "asked": "asked01",
+  "rubric_sha": "731a43fdf10d",
+  "instruction_sha": "5be7cf40c3e0"
+ },
+ "target": {
+  "eval_20261129:current_default": 40,
+  "eval_20261129:current_multi_agent": 40
+ },
+ "prev": "round27",
+ "changes": {
+  "채점기": [
+   "루브릭 v6.2 → v6.3",
+   "채점 지시 변경",
+   "질문 단계 없음 → asked01"
+  ],
+  "환경": [],
+  "대상": []
+ },
+ "why": "v6.3: 질문만 보는 단계와 추가 기준 1 변경, 같은 답 80개 재채점",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}

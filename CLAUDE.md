@@ -23,6 +23,26 @@
 - 루브릭 버전의 큰 번호는 프로젝트 버전이 바뀔 때만 올린다. 같은 프로젝트 버전 안의 변경은 소수점 뒤를 올린다(`v6.1`, `v6.2`, `v6.3`).
 - 새로 채점해 보고할 때는 07의 "점수를 갱신할 때" 순서를 따른다. 일부 문항만 채점한 값은 "현재 결과"에 섞지 않는다.
 
+## 버전, branch, 채점 기록
+
+- `main`은 `two_stage` 경로만, `multi-agent`는 전부를 담는 별개의 branch다. 작업은 `multi-agent`에서 한다.
+- 버전을 확정하면 그 commit에 tag `v<버전>`을 붙이고, 같은 commit에서 `release_multi_agent/<버전>` branch를 만든다(예: `release_multi_agent/1.4.2`). 이전 버전은 모두 이 이름의 branch가 있다. `release/1.2`, `release/1.3`은 예전 이름으로 남긴 것이다.
+- 채점 폴더(`eval_resources/claude_judge/<회차>`)마다 `meta.json`(채점 시점, 직전 공식 채점, 직전과의 차이)과 HTML 보고서(`report_*.html`, 팀 보고서 형식)를 둔다. `scripts/judge_grade.py`가 채점 뒤에 만든다(`--why`로 이유 한 줄).
+- 색인은 버전 단위다(`eval_resources/claude_judge/index/`). 각 버전은 직전 버전의 마지막 공식 채점(초기 상태)에서 시작해 그 버전의 마지막 채점까지만 적는다.
+- 버전을 확정할 때 순서:
+  1. tag를 붙이고 `python scripts/judge_index.py release --version v<버전>`으로 그 버전의 색인을 만들어 commit한다.
+  2. 그 commit에서 `release_multi_agent/<버전>` branch를 만든다.
+  3. `multi-agent`에서 `python scripts/judge_index.py prune`으로 이전 버전의 채점 폴더와 색인을 지우고, 문서에서 이전 버전의 내용을 지운다. 남는 것은 새 버전의 초기 상태, 그 채점이 쓴 원본 검증·질문 단계, `keep.json`의 폴더(지금 절차가 쓰는 것)다. 먼저 `--dry-run`으로 목록을 보인다.
+
+## 문서는 버전 단위로 관리한다
+
+- 문서는 지금 버전의 상태와 이번 버전에서 바꾼 것만 담는다. 이전 버전의 내용, 이전 버전과의 비교, 이전 버전의 문서나 채점 회차를 가리키는 말은 넣지 않는다. 이전 버전의 문서는 `release_multi_agent/<버전>` branch에 있다.
+- 같은 버전 안의 비교(그 버전의 초기 상태부터 마지막 채점까지, 예: 07의 직전 채점과의 대조, 이전 실행의 점수)는 남긴다.
+- code 주석이 버전이 바뀌어 사라진 문서를 가리키면, 그 문서가 있는 버전의 branch를 가리키게 고친다(예: `release_multi_agent/1.0`의 `docs/BUGFIXES.md`).
+- 예외는 둘이다. README는 버전 목록과 요약(표), [08 버전과 branch](docs/08_버전과_브랜치.md)는 버전마다의 상세를 누적한다.
+- 개선 기록 문서(채점기 개선, 수정 기록, 실험 기록 등)는 이번 버전에 그 개선이 생길 때 만든다. 버전을 확정하면 release branch에 남기고 `multi-agent`에서는 지운다.
+- 원칙을 설명하는 문장("이 문서는 지금 버전만 다룬다" 등)이나 사족은 문서에 쓰지 않는다.
+
 ## 문서 표기 규칙
 
 - 범위는 `-`가 아니라 `~`로 쓴다. 예: `1~5`, `4.8~5.0`, `2026-08-08 ~ 08-09`.

@@ -156,38 +156,35 @@ python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/<rou
 | 4 | [DB 구축](docs/04_DB구축.md) | Markdown이 chunk가 되기까지, DB 구조, 다시 넣는 규칙 |
 | 5 | [질의 처리](docs/05_질의처리.md) | 질문이 답이 되기까지, 검색과 답변 방식 두 가지 |
 | 6 | [평가](docs/06_평가.md) | 무엇을 비교하고 점수가 무엇을 재는가 |
-| 7 | [결과](docs/07_결과.md) | **현재 점수와 비용**, 믿어도 되는 범위, 이전 기록 |
-| 8 | [버전과 branch](docs/08_버전과_브랜치.md) | 버전별 변화, branch 차이 |
+| 7 | [결과](docs/07_결과.md) | **현재 점수와 비용**, 믿어도 되는 범위, 팀 process와의 비교 |
+| 8 | [버전과 branch](docs/08_버전과_브랜치.md) | 버전마다의 상세(누적), branch 차이 |
 | 9 | [용어집](docs/09_용어집.md) | 문서에 나온 말의 뜻 |
 | 필요할 때 | [채점 규칙](docs/judge_rules.md) | 채점 기준 전문, 채점자가 받는 것, 알려진 한계 |
 | 필요할 때 | [질의 비용 측정 방법](docs/11_비용측정.md) | 비용을 재는 방법, 요금 계산식, 개발 환경(GPU 메모리 8GB) |
 | 필요할 때 | [채점기 시험](docs/12_채점기_시험.md) | 채점 기준이나 지시문을 바꾸기 전에 하는 시험, 통과 기준, 실행 방법 |
-| 필요할 때 | [오감점 대조](docs/13_오감점_대조.md) | 채점기 개선 전에 감점된 답과 유형, 현재 채점기가 그 감점을 없앤 방법 |
 | 요약 | [발표.html](docs/발표.html) | 브라우저에서 여는 슬라이드 요약(← → 키) |
-| 기록 | [`EXPERIMENTS.md`](EXPERIMENTS.md) | 실험 전 과정과 측정값 |
-| 기록 | [채점기 개선](docs/judge_improvement.md), [버그 수정](docs/BUGFIXES.md) | 채점과 수정의 상세 기록 |
-| 기록 | [이전 README](README_이전.md) | 문서 개편 전의 README(설정, API, 평가 명령이 길게 적혀 있다) |
+| 필요할 때 | [`EXPERIMENTS.md`](EXPERIMENTS.md) | 실험 실행 명령, 팀 process 재실행 방법 |
 
 ## 현재 결과와 한계
 
-**현재 점수, 시간, token, 환산 요금은 [07 결과](docs/07_결과.md#현재-결과) 한 곳에만 적는다.** 다른 문서의 점수는 이전 기록이다.
+**현재 점수, 시간, token, 환산 요금은 [07 결과](docs/07_결과.md#현재-결과) 한 곳에만 적는다.**
 
 - 스캔 PDF는 다루지 않는다.
 - 채점 기준이 다른 버전의 점수는 서로 비교하지 않는다.
-- DB 변경의 효과는 문항 40개로는 통계적으로 구분되지 않았다.
 
-## 변경 기록
+## 버전 목록
 
-| 버전 | 바뀐 것 |
-|---|---|
-| 1.4.2 | 답변: 근거를 추리는 지시 문장의 예시 낱말 "예산"을 지웠다(`two_stage`). 채점기: 질문만 보고 묻는 정보를 먼저 정하는 단계와 채점 기준 `v6.3`. 현재 답 80개를 다시 채점했다. DB는 그대로다 |
-| 1.4.1 | 채점기: 질문만 받은 원본 검증, 격리 채점, 추가 기준 5개(`v6.2`), 문서 MRR 자리에 nDCG@N, chunk Recall은 chunk ID로 대조. 채점 agent file(`.claude/agents/`)과 [채점기 시험](docs/12_채점기_시험.md). 답변 code와 DB는 그대로다 |
-| 1.4.0 | 채점기: 팀 rubric + 추가 기준 4개, 채점 context에 chunk 머리글, chunk를 보지 않는 답은 chunk Recall에서 제외, 문항별 HTML 보고서. 목록 답이 잘리던 후처리를 고치고, 질의 비용 측정을 넣었다 |
-| 1.3.2 | 채운 metadata를 덮어쓰지 않는다(`build_metadata.py`는 채운 값이 있으면 멈추고, build는 CSV가 있으면 metadata 단계를 건너뛴다). build 순서를 끝까지 돌려 확인했다 |
-| 1.3.1 | parser(계층 추출)의 기본 모델을 `gpt-oss:20b`로 바꿨다. 전처리에서 LLM이 쓰이는 곳을 [DB 구축](docs/04_DB구축.md)에 그림으로 넣었다 |
-| 1.3.0 | metadata 단계 추가(엑셀 → `metadata.csv` → 기관명 사전 → DB). DB를 다시 만들었다 |
-
-버전별 설명은 [버전과 branch](docs/08_버전과_브랜치.md)에 있다.
+| 버전 | 확정일 | 요약 | branch |
+|---|---|---|---|
+| 1.4.2 | 2026-11-29 | 답변: 근거를 추리는 지시 문장의 예시 낱말 "예산"을 지웠다(`two_stage`). 채점기: 질문만 보고 묻는 정보를 먼저 정하는 단계와 채점 기준 `v6.3` | `release_multi_agent/1.4.2` |
+| 1.4.1 | 2026-11-29 | 채점기: 원본 검증, 격리 채점, 추가 기준 5개(`v6.2`). 검색 지표: 문서 nDCG@N, chunk Recall은 chunk ID로 대조. 채점기 시험 도구 | `release_multi_agent/1.4.1` |
+| 1.4.0 | 2026-11-28 | 채점기: 팀 rubric + 추가 기준 4개(`v6`), 채점 context에 chunk 머리글, 문항별 HTML 보고서. 목록 답이 잘리던 후처리 수정, 질의 비용 측정 | `release_multi_agent/1.4.0` |
+| 1.3.2 | 2026-11-25 | 채운 metadata를 덮어쓰지 않도록 build 순서를 고쳤다 | `release_multi_agent/1.3.2` |
+| 1.3.1 | 2026-11-25 | parser(계층 추출)의 기본 모델을 `gpt-oss:20b`로 바꿨다 | `release_multi_agent/1.3.1` |
+| 1.3.0 | 2026-11-24 | 엑셀에서 출발하는 metadata 단계를 넣고 DB를 다시 만들었다 | `release_multi_agent/1.3.0` |
+| 1.2.0 | 2026-11-03 | 채점 규칙을 명시한 v2로 바꿔 모든 칸을 다시 채점했다 | `release_multi_agent/1.2.0` |
+| 1.1.0 | 2026-11-02 | 검색과 답변 단계의 결함을 측정해서 고쳤다 | `release_multi_agent/1.1.0` |
+| 1.0 | 2026-10-31 | 팀 프로젝트에 전용 loader, 계층 chunking, 답변 전략 두 가지(`two_stage`, `multi_agent`)를 붙이고 비교 실험을 설계했다 | `release_multi_agent/1.0` |
 
 ## branch
 

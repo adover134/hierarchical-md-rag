@@ -700,7 +700,7 @@ class RFPAnswerGenerator:
         기존 generate()의 Stage 1(EVIDENCE_REFINEMENT_PROMPT — LLM이 "관련 근거만 추려서
         압축")을 건너뛴다 — 검색 랭킹(dense+lexical hybrid)이 이미 같은 일을 결정론적으로
         하고 있는데, 그 위에 로컬 모델(gpt-oss:20b)에서 실행마다 흔들리는 재판단 단계를
-        하나 더 얹는 게 문제였다(docs/BUGFIXES.md "m2/m19 교차검증" 참고)."""
+        하나 더 얹는 게 문제였다(release_multi_agent/1.0 branch의 docs/BUGFIXES.md "m2/m19 교차검증" 참고)."""
         started = time.perf_counter()
         llm_calls = 0
         try:
