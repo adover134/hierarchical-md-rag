@@ -1,12 +1,12 @@
 """채점 1단계 검증(`scripts/judge_verify.py`)의 테스트."""
 
-import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
-from judge_grade import BASE_INSTRUCTION  # noqa: E402
+import pytest  # noqa: E402
+from claude_judge import base_prompt, grader_items, read_meta, start_round, write_json  # noqa: E402
 from judge_verify import INSTRUCTION_LINE, SCHEMA, VERIFY_PROMPT, attach, target_matches, verify_question  # noqa: E402
 
 CORPUS = {"documents": [{"no": 1, "file": "가 공사_가 기관", "lines": ["기초금액: 1원"]}], "notices": []}
@@ -56,23 +56,31 @@ def test_the_last_turn_asks_for_the_final_result_and_gives_up_without_one():
     assert out["result"] == {"notices": [], "answer": "확인 불가", "unverified": "정해진 횟수 안에 결과를 내지 못했다"}
 
 
-def test_attach_adds_the_verification_to_each_item_and_one_line_to_the_instruction(tmp_path):
-    (tmp_path / "batches").mkdir()
+def _round(tmp_path):
+    rd = tmp_path / "round1"
     item = {"item_id": "p1", "question": "질문", "context": "근거"}
-    (tmp_path / "batches" / "batch_01.json").write_text(json.dumps([item]), encoding="utf-8")
-    (tmp_path / "mapping.json").write_text(json.dumps({"p1": {"dataset": "new20", "id": "m1"}}), encoding="utf-8")
-    (tmp_path / "instruction.txt").write_text("지시문\n위 파일 외에는 열지 않는다.\n", encoding="utf-8")
-    attach(tmp_path, {"new20/m1": {"result": RESULT, "steps": []}})
-    [got] = json.loads((tmp_path / "batches" / "batch_01.json").read_text(encoding="utf-8"))
-    assert got == {**item, "검증 결과": RESULT}
-    assert (tmp_path / "instruction.txt").read_text(encoding="utf-8") == "지시문\n위 파일 외에는 열지 않는다.\n" + INSTRUCTION_LINE + "\n"
+    start_round(rd, [item], {"p1": {"dataset": "new20", "id": "m1"}}, batch_size=10)
+    return rd, item
 
 
-def test_attach_writes_the_base_instruction_when_the_round_has_none(tmp_path):
-    (tmp_path / "batches").mkdir()
-    (tmp_path / "mapping.json").write_text("{}", encoding="utf-8")
-    attach(tmp_path, {})
-    assert (tmp_path / "instruction.txt").read_text(encoding="utf-8") == BASE_INSTRUCTION + "\n" + INSTRUCTION_LINE + "\n"
+def test_attach_records_the_folder_and_adds_one_line_to_the_prompt(tmp_path):
+    rd, item = _round(tmp_path)
+    (tmp_path / "verify01").mkdir()
+    write_json(tmp_path / "verify01" / "verification.json", {"new20/m1": {"result": RESULT, "steps": []}})
+    attach(rd, tmp_path / "verify01" / "verification.json")
+    attach(rd, tmp_path / "verify01" / "verification.json")
+    assert read_meta(rd)["attached"] == {"verify": "verify01"}
+    assert grader_items(rd) == [{**item, "검증 결과": RESULT}]
+    assert (rd / "prompt.md").read_text(encoding="utf-8") == base_prompt().rstrip("\n") + "\n" + INSTRUCTION_LINE + "\n"
+    assert "검증 결과" not in (rd / "items.json").read_text(encoding="utf-8")  # 복사하지 않는다
+
+
+def test_attach_refuses_a_verification_without_every_question(tmp_path):
+    rd, _ = _round(tmp_path)
+    (tmp_path / "verify01").mkdir()
+    write_json(tmp_path / "verify01" / "verification.json", {})
+    with pytest.raises(ValueError, match="new20/m1"):
+        attach(rd, tmp_path / "verify01" / "verification.json")
 
 
 def test_target_matches_compares_the_verified_files_with_the_expected_sources():

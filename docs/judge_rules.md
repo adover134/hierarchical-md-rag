@@ -39,7 +39,7 @@ chunk 본문은 2026-08-24부터 넣는다. 근거만 주면 근거가 있는 �
 - **격리**: `claude -p --safe-mode --tools ""`를 빈 폴더에서 부른다. 지시 파일, memory, hook, git 상태, 도구가 붙지 않는다.
   - Claude Code가 붙이는 계정 email과 실행 환경 정보는 남는다.
   - 호출 기록에 `claude-haiku-5-5`도 남는다. 입력은 채점 입력과 비슷한 분량이고 출력은 호출당 약 130 token이다. 용도는 확인하지 못했고, 점수는 Opus의 응답이다.
-- 채점자의 system prompt는 `rubric.md` 전문 뒤에 아래를 붙인 것이다. 마지막 두 줄은 원본 검증의 지시문이다(둘째 줄은 2026-11-28에 더했다). user message는 batch 파일의 내용이다.
+- 채점자의 system prompt(채점 폴더의 `prompt.md`)는 rubric 전문 뒤에 아래를 붙인 것이다. 마지막 두 줄은 원본 검증의 지시문이다(둘째 줄은 2026-11-28에 더했다). user message는 10개 항목의 JSON 목록이다.
 
 ```text
 ## 채점 지시
@@ -128,22 +128,21 @@ enough: 답에서 무엇을 알게 되면 사용자의 질문이 해결되는지
 ## 사용법
 
 ```bash
-# 내보내기: 저장된 답변을 시스템 식별 없이 섞어 배치로
+# 내보내기: 저장된 답변을 시스템 식별 없이 섞어 채점 폴더(items.json, mapping.json, prompt.md, meta.json)를 만든다
 python scripts/claude_judge.py export --runs <run-id>:<system> [<run-id>:<system> ...] --out-dir eval_resources/claude_judge/<round> [--batch-size 10] [--seed N]
-# 질문만 보는 단계: 사용자가 묻는 정보를 정해 batch에 붙인다(질문이 바뀌지 않으면 run은 건너뛰고 전에 만든 asked.json을 붙인다)
+# 질문만 보는 단계: 사용자가 묻는 정보를 정해 채점 폴더에 연결한다(질문이 바뀌지 않으면 run은 건너뛰고 전에 만든 asked.json을 연결한다)
 python scripts/judge_ask.py run --out eval_resources/claude_judge/<asked>/asked.json
 python scripts/judge_ask.py attach --round-dir eval_resources/claude_judge/<round> --asked eval_resources/claude_judge/<asked>/asked.json
 # 원본 검증: 검색 자료를 만들고, 질문만으로 검증한다(질문이 바뀌지 않으면 전에 만든 결과를 다시 쓴다)
 python scripts/judge_search.py build   # 원본 문서의 검색 자료. 공고 목록은 검증할 때 엑셀에서 읽는다
 python scripts/judge_verify.py run --out eval_resources/claude_judge/<verify>/verification.json
-# 검증 결과를 batch에 붙인다(<round>/instruction.txt도 함께 만든다)
+# 검증 결과를 채점 폴더에 연결하고 prompt.md에 검증 지시를 더한다(결과는 복사하지 않는다)
 python scripts/judge_verify.py attach --round-dir eval_resources/claude_judge/<round> --verification eval_resources/claude_judge/<verify>/verification.json
-# 격리 채점: batches/batch_NN.json을 채점해 results/batch_NN.json을 쓴다(이미 있는 결과는 다시 채점하지 않는다).
-# 다 채점하면 meta.json(시점, 직전 채점, 차이)을 적고 버전별 색인(index/)을 다시 만든다
+# 격리 채점: 10개씩 채점해 검증(빠진 항목, 0~5 정수) 후 results.json에 쓴다(이미 있는 결과는 다시 채점하지 않는다).
+# 다 채점하면 meta.json(시점, 직전 채점, 차이, 호출 기록)을 적고 버전별 색인(index/)과 채점 기록(report.html)을 만든다
 python scripts/judge_grade.py --round-dir eval_resources/claude_judge/<round> --why "<이 채점을 한 이유>"
-# 가져오기: 검증(빠진 항목, 0~5 정수) 후 judge_cache로 옮긴다
-python scripts/claude_judge.py import --out-dir eval_resources/claude_judge/<round>
-# 평균과 팀 검색 지표. chunk label은 현재 DB에 맞춘 평가 set 사본을 준다
+# 평균과 팀 검색 지표. 점수는 그 답을 채점한 가장 최근 공식 채점에서 읽는다(--judge-round로 지정 가능).
+# chunk label은 현재 DB에 맞춘 평가 set 사본을 준다
 python scripts/run_experiment.py evaluate --run-id <run-id> --systems <system> ... \
     --chunk-labels eval_resources/retrieval/chunk_synced_new20.yaml eval_resources/retrieval/chunk_synced_new20_v2.yaml
 # 이력 한 줄 추가
@@ -160,8 +159,21 @@ chunk label 사본은 팀 저장소의 `scripts/sync_eval_chunk_labels.py`로 �
 ## 채점 결과를 보는 곳
 
 - 현재 점수(생성한 답의 지표)는 [07 결과](07_결과.md)의 "현재 결과"다.
-- 문항별 채점 입력과 점수, 사유는 HTML 보고서(팀 보고서 형식)로 본다. 보고서는 채점 폴더 안에만 둔다(`eval_resources/claude_judge/<회차>/report_<run>_<방식>.html`).
-- 채점마다의 시점, 직전 채점과의 차이, 보고서 링크는 [채점 색인](../eval_resources/claude_judge/index/README.md)에 있다.
+- 채점 한 번의 기록은 채점 폴더의 `report.html` 한 장이다(팀 보고서 형식).
+  순서는 채점 기록(시점, 이유, 직전 공식 채점과의 차이, 채점자, 붙인 전처리) → 점수 요약 → 질문별 상세(채점 입력, 점수, 사유) → 채점자에게 보낸 prompt → 맨 밑에 시간과 비용이다.
+- 채점 폴더의 파일은 정보마다 한 곳에만 둔다.
+
+| 파일 | 담는 것 |
+|---|---|
+| `report.html` | 사람이 보는 채점 기록 |
+| `meta.json` | 시점, 이유, 루브릭 버전, 붙인 전처리 폴더(`attached`, 붙인 순서), batch 크기, 호출 기록, 직전 채점과의 차이 |
+| `prompt.md` | 채점자에게 보낸 system prompt |
+| `items.json` | 이름을 가린 채점 입력(질문, 기대 답변, context, 생성 답변) |
+| `mapping.json` | 가린 번호와 run, 방식, 문항 |
+| `results.json` | 문항별 4개 축의 점수와 사유 |
+
+- 원본 검증(`verify*/verification.json`)과 질문 단계(`asked*/asked.json`)의 결과는 그 폴더에만 있다. 채점할 때 `attached`의 순서대로 항목에 붙인다.
+- 채점마다의 시점, 직전 채점과의 차이, 채점 기록 링크는 [채점 색인](../eval_resources/claude_judge/index/README.md)에 있다.
 
 ```bash
 python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/round28
@@ -193,7 +205,7 @@ python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/roun
 
 - 추가 기준 문장만 바꾼 안은 합계만 답을 계속 깎았고, 채점 모델을 Sonnet으로 바꿔도 같았다. 질문만 보는 단계를 더한 뒤에 통과했다.
 
-## rubric 전문 (v6.3, `rubric.md`)
+## rubric 전문 (v6.3, `prompt.md`의 앞부분)
 
 ````text
 당신은 RAG(Retrieval-Augmented Generation) 시스템의 응답 품질을 평가하는 전문 심사관입니다.

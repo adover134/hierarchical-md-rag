@@ -32,152 +32,244 @@ def _get_eval_dir() -> Path:
         return eval_resources
 
 
-def build_html(results: dict) -> str:
-    S = results["summary"]
-    pq = results["per_query"]
+STYLE = """  :root {
+    --bg: #0a0a0a; --surface: #141414; --surface2: #1e1e1e;
+    --border: #2a2a2a; --text: #e5e5e5; --text2: #a1a1a1;
+    --accent: #3b82f6; --green: #22c55e; --yellow: #eab308;
+    --red: #ef4444; --purple: #a855f7; --cyan: #06b6d4;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .container { max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; }
 
-    # JSON 데이터를 inline으로 삽입
-    inline_data = json.dumps(pq, ensure_ascii=False).replace("<", "\\u003c")
+  .header { text-align: center; margin-bottom: 3rem; }
+  .header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .header .subtitle { color: var(--text2); font-size: 0.9rem; }
+  .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin: 0.5rem 0.25rem; }
+  .badge-blue { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-purple { background: rgba(168,85,247,0.15); color: var(--purple); }
 
-    # 레이턴시 평균 (Python 계산 → 정적 HTML로 임베드)
-    _stages = ["analyze_query", "retrieve", "generate"]
-    _stage_ko = {
-        "analyze_query": "질의분석 (analyze)",
-        "retrieve": "문서검색 (retrieve)",
-        "generate": "답변생성 (generate)",
-    }
-    _with_lat = [q for q in pq if q.get("latencies")]
-    _n = len(_with_lat)
-    _avg = {k: sum(q["latencies"].get(k, 0) for q in _with_lat) / _n if _n else 0 for k in _stages}
-    _total = sum(_avg.values())
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; text-align: center; position: relative; cursor: default; }
+  .card:hover { border-color: #3a3a3a; }
+  .tooltip-box {
+    display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+    background: #111827; border: 1px solid #374151; border-radius: 10px; padding: 1rem;
+    min-width: 300px; max-width: 380px; z-index: 999;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.7); font-size: 0.78rem; line-height: 1.6; text-align: left; white-space: normal;
+  }
+  .card:hover .tooltip-box { display: block; }
+  .tooltip-box .tt-title { font-size: 0.88rem; font-weight: 700; color: #f3f4f6; margin-bottom: 0.4rem; }
+  .tooltip-box .tt-desc { color: #93c5fd; font-style: italic; margin-bottom: 0.6rem; border-left: 2px solid #3b82f6; padding-left: 0.5rem; }
+  .tooltip-box .tt-kv { color: #9ca3af; margin-bottom: 0.25rem; font-size: 0.76rem; }
+  .tooltip-box .tt-kv strong { color: #d1d5db; }
+  .tooltip-box .tt-formula { font-family: monospace; background: #1f2937; border-radius: 4px; padding: 0.2rem 0.4rem; color: #6ee7b7; font-size: 0.74rem; display: inline-block; margin-top: 0.3rem; }
+  .tt-table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.74rem; }
+  .tt-table th { color: #6b7280; font-weight: 600; padding: 0.2rem 0.5rem; border-bottom: 1px solid #374151; text-align: left; }
+  .tt-table td { padding: 0.25rem 0.5rem; color: #9ca3af; border-bottom: 1px solid #1f2937; }
+  .tt-table td:first-child { font-weight: 700; color: #e5e7eb; min-width: 2rem; text-align: center; }
+  .card .label { font-size: 0.75rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+  .card .value { font-size: 2rem; font-weight: 700; }
+  .card .max { font-size: 0.85rem; color: var(--text2); }
 
-    def _bar(ratio: float, color: str = "#3b82f6") -> str:
-        w = max(2, round(ratio * 120))
-        return f'<span style="display:inline-block;width:{w}px;height:6px;border-radius:3px;background:{color};opacity:0.7;vertical-align:middle;margin-left:6px"></span>'
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2.5rem; }
+  .chart-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+  .chart-box h3 { font-size: 0.9rem; color: var(--text2); margin-bottom: 1rem; }
 
-    _colors = {"analyze_query": "#3b82f6", "retrieve": "#06b6d4", "generate": "#22c55e"}
-    _lat_rows = "".join(
-        f'<tr><td style="color:#d1d5db">{_stage_ko[k]}</td>'
-        f'<td style="font-weight:700;color:#f3f4f6">{_avg[k]:.2f}s</td>'
-        f'<td style="color:#6b7280">{_avg[k] / _total * 100:.0f}%{_bar(_avg[k] / _total, _colors[k])}</td></tr>'
-        for k in _stages
-    ) if _total > 0 else "<tr><td colspan='3' style='color:#6b7280'>데이터 없음</td></tr>"
-    _lat_tooltip = (
-        f'<div class="tt-title">평균 레이턴시 · 단계별 분해</div>'
-        f'<div class="tt-desc">전체 파이프라인 평균 소요 시간 ({_n}개 질문 기준)</div>'
-        f'<table class="tt-table"><tr><th>단계</th><th>평균</th><th>비중</th></tr>{_lat_rows}</table>'
-        f'<div style="margin-top:0.5rem;font-size:0.74rem;color:#6b7280">합계: <strong style="color:#f3f4f6">{_total:.1f}s</strong></div>'
+  .insights { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 2.5rem; }
+  .insights h2 { font-size: 1.1rem; margin-bottom: 1rem; }
+  .insight-item { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; padding: 0.75rem; background: var(--surface2); border-radius: 8px; }
+  .insight-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .insight-text { font-size: 0.85rem; }
+  .insight-text strong { color: var(--text); }
+  .insight-text span { color: var(--text2); }
+
+  .table-section { margin-bottom: 2.5rem; }
+  .table-section h2 { font-size: 1.1rem; margin-bottom: 1rem; }
+
+  /* Query Cards */
+  .query-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1rem; overflow: hidden; }
+  .query-header { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; cursor: pointer; user-select: none; }
+  .query-header:hover { background: var(--surface2); }
+  .query-id { font-weight: 700; font-size: 0.85rem; min-width: 3rem; color: var(--accent); }
+  .query-q { flex: 1; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .query-scores { display: flex; gap: 0.5rem; flex-shrink: 0; }
+  .query-chevron { color: var(--text2); transition: transform 0.2s; font-size: 0.8rem; }
+  .query-card.open .query-chevron { transform: rotate(90deg); }
+
+  .query-body { display: none; padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); }
+  .query-card.open .query-body { display: block; padding-top: 1.25rem; }
+
+  .answer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .answer-box { background: var(--surface2); border-radius: 8px; padding: 1rem; }
+  .answer-box .box-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); margin-bottom: 0.5rem; font-weight: 600; }
+  .answer-box .box-content { font-size: 0.82rem; line-height: 1.7; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow-y: auto; }
+  .answer-box.expected .box-label { color: var(--green); }
+  .answer-box.generated .box-label { color: var(--accent); }
+
+  .context-box { margin-bottom: 1rem; }
+  .context-box .box-label { color: var(--yellow); }
+  .grading-info { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+  .grading-info summary { cursor: pointer; font-size: 0.85rem; }
+  .grading-info pre { white-space: pre-wrap; word-break: break-word; font-size: 0.78rem; color: var(--text2); margin-top: 0.6rem; }
+
+  .judge-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.75rem; }
+  .judge-item { background: var(--surface2); border-radius: 8px; padding: 0.75rem; }
+  .judge-item .j-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .judge-item .j-label { font-size: 0.75rem; font-weight: 600; color: var(--text2); text-transform: uppercase; }
+  .judge-item .j-reason { font-size: 0.78rem; color: var(--text2); line-height: 1.5; }
+
+  .meta-row { display: flex; gap: 1.5rem; margin-bottom: 1rem; font-size: 0.8rem; color: var(--text2); }
+  .meta-row strong { color: var(--text); }
+
+  .score-pill { display: inline-block; min-width: 1.8rem; padding: 0.15rem 0.45rem; border-radius: 6px; font-weight: 700; text-align: center; font-size: 0.8rem; }
+  .s5 { background: rgba(34,197,94,0.2); color: var(--green); }
+  .s4 { background: rgba(34,197,94,0.1); color: #86efac; }
+  .s3 { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .s2 { background: rgba(249,115,22,0.15); color: #fb923c; }
+  .s1 { background: rgba(239,68,68,0.15); color: var(--red); }
+  .s0 { background: rgba(239,68,68,0.2); color: var(--red); }
+
+  .type-tag { font-size: 0.7rem; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 600; }
+  .type-single { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .type-multi { background: rgba(168,85,247,0.15); color: var(--purple); }
+  .type-comparison { background: rgba(6,182,212,0.15); color: var(--cyan); }
+  .type-csv { background: rgba(234,179,8,0.15); color: #eab308; }
+
+  .hit-badge { font-size: 0.75rem; font-weight: 600; }
+  .hit-yes { color: var(--green); }
+  .hit-no { color: var(--red); }
+  .j-label-ko { font-size: 0.65rem; color: var(--text2); font-weight: 400; margin-left: 0.2rem; }
+  .latency-row { font-size: 0.78rem; color: var(--text2); font-family: monospace; }
+
+  .latency-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 2.5rem; }
+  .latency-section h2 { font-size: 1.1rem; margin-bottom: 1rem; }
+  .latency-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  .latency-table th { text-align: left; color: var(--text2); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+  .latency-table td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); color: var(--text); }
+  .latency-table tr:last-child td { border-bottom: none; }
+  .latency-table tr.total-row td { font-weight: 700; color: var(--accent); background: rgba(59,130,246,0.05); }
+  .latency-table .stage-col { color: var(--text2); font-size: 0.78rem; }
+  .latency-bar { display: inline-block; height: 6px; border-radius: 3px; margin-left: 0.4rem; vertical-align: middle; opacity: 0.6; }
+
+  .footer { text-align: center; color: var(--text2); font-size: 0.75rem; padding: 2rem 0 1rem; border-top: 1px solid var(--border); }
+
+  .expand-all { background: var(--surface2); border: 1px solid var(--border); color: var(--text2); padding: 0.4rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; margin-bottom: 1rem; }
+  .expand-all:hover { color: var(--text); border-color: var(--text2); }
+
+  @media (max-width: 768px) {
+    .charts { grid-template-columns: 1fr; }
+    .cards { grid-template-columns: repeat(2, 1fr); }
+    .answer-grid { grid-template-columns: 1fr; }
+    .judge-grid { grid-template-columns: 1fr; }
+  }
+"""
+
+
+def _esc(value: object) -> str:
+    return html.escape(str(value or ""))
+
+def _clean_answer_for_display(value: object) -> str:
+    # HTML 단계에서는 답변을 정제하지 않고 원문을 그대로 보여준다.
+    return str(value or "").replace("\r\n", "\n").strip()
+
+def _context_box(q: dict) -> str:
+    if "judge_context" not in q:
+        return ""
+    return ('<div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div>'
+            f'<div class="box-content">{_esc(q["judge_context"])}</div></div>')
+
+def _verification_box(q: dict) -> str:
+    found = q.get("verification")
+    if not found:
+        return ""
+    lines = []
+    for notice in found.get("notices", []):
+        lines += [f"공고: {notice.get('file', '')} (공고번호 {notice.get('notice_no', '')})", f"특정한 이유: {notice.get('why', '')}"]
+        lines += [f'인용: "{quote}"' for quote in notice.get("quotes", [])]
+    lines += [f"검증자의 답: {found.get('answer', '')}", f"확인하지 못한 것: {found.get('unverified', '')}"]
+    return ('<div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div>'
+            f'<div class="box-content">{_esc(chr(10).join(lines))}</div></div>')
+
+def _asked_box(q: dict) -> str:
+    found = q.get("asked")
+    if not found:
+        return ""
+    lines = [f"묻는 정보: {found.get('asked', '')}", f"해결되는 조건: {found.get('enough', '')}"]
+    return ('<div class="answer-box context-box"><div class="box-label">채점 입력: 질문만 보고 정한 것</div>'
+            f'<div class="box-content">{_esc(chr(10).join(lines))}</div></div>')
+
+
+def query_card(q: dict, top_k: int, show_latency: bool = True) -> str:
+    """질문 하나의 상세 카드(점수, 근거, 채점 입력). show_latency=False면 지연시간 줄을 뺀다."""
+    _top_k = top_k
+    qid = _esc(str(q.get("id", "") or "").replace("eval_", "#"))
+    question = _esc(q.get("question", ""))
+    query_type_raw = str(q.get("query_type", "unknown") or "unknown")
+    query_type = _esc(query_type_raw)
+    if query_type_raw == "single_doc":
+        query_type_class = "type-single"
+    elif query_type_raw == "multi_doc":
+        query_type_class = "type-multi"
+    elif query_type_raw == "csv_match":
+        query_type_class = "type-csv"
+    else:
+        query_type_class = "type-comparison"
+    memo_raw = str(q.get("memo", "") or "").strip()
+    memo = _esc(memo_raw)
+
+    cs = int((q.get("correctness") or {}).get("score", 0) or 0)
+    acs = int((q.get("answer_coverage") or {}).get("score", 0) or 0)
+    fs = int((q.get("faithfulness") or {}).get("score", 0) or 0)
+    crs = int((q.get("context_relevance") or {}).get("score", 0) or 0)
+
+    hit = q.get("hit_position")
+    hit_text = f"Hit@{hit}" if hit else "MISS"
+    hit_cls = "hit-yes" if hit else "hit-no"
+
+    gt_sources = "".join(
+        f"<code style=\"font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px\">{_esc(s)}</code> "
+        for s in (q.get("ground_truth_sources") or [])
+    ).strip()
+    retrieved_sources_all = list(q.get("retrieved_sources") or [])
+    retrieved_sources = "".join(
+        f"<code style=\"font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px\">{_esc(s)}</code> "
+        for s in retrieved_sources_all[:_top_k]
+    ).strip()
+    remaining = max(len(retrieved_sources_all) - _top_k, 0)
+    remaining_text = (
+        f"<span style=\"color:var(--text2);font-size:0.78rem\">... +{remaining}개</span>" if remaining > 0 else ""
     )
-    _lat_value = f"{_total:.1f}s"
 
-    def _esc(value: object) -> str:
-        return html.escape(str(value or ""))
-
-    def _clean_answer_for_display(value: object) -> str:
-        # HTML 단계에서는 답변을 정제하지 않고 원문을 그대로 보여준다.
-        return str(value or "").replace("\r\n", "\n").strip()
-
-    def _context_box(q: dict) -> str:
-        if "judge_context" not in q:
-            return ""
-        return ('<div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div>'
-                f'<div class="box-content">{_esc(q["judge_context"])}</div></div>')
-
-    def _verification_box(q: dict) -> str:
-        found = q.get("verification")
-        if not found:
-            return ""
-        lines = []
-        for notice in found.get("notices", []):
-            lines += [f"공고: {notice.get('file', '')} (공고번호 {notice.get('notice_no', '')})", f"특정한 이유: {notice.get('why', '')}"]
-            lines += [f'인용: "{quote}"' for quote in notice.get("quotes", [])]
-        lines += [f"검증자의 답: {found.get('answer', '')}", f"확인하지 못한 것: {found.get('unverified', '')}"]
-        return ('<div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div>'
-                f'<div class="box-content">{_esc(chr(10).join(lines))}</div></div>')
-
-    def _asked_box(q: dict) -> str:
-        found = q.get("asked")
-        if not found:
-            return ""
-        lines = [f"묻는 정보: {found.get('asked', '')}", f"해결되는 조건: {found.get('enough', '')}"]
-        return ('<div class="answer-box context-box"><div class="box-label">채점 입력: 질문만 보고 정한 것</div>'
-                f'<div class="box-content">{_esc(chr(10).join(lines))}</div></div>')
-
-    meta = results.get("meta", {})
-    # 채점자가 함께 받은 것(기준, 지시문 등). meta에 있을 때만 보여준다.
-    _grading_info = "".join(
-        f'<details class="grading-info"><summary>{title}</summary><pre>{_esc(meta[key])}</pre></details>'
-        for key, title in (("rubric", "채점 입력: 채점 기준(rubric.md) 전문"), ("instruction", "채점 입력: 채점 지시문"),
-                           ("grader_note", "채점 입력: 지시문 밖에서 채점자에게 전달된 것"))
-        if meta.get(key)
+    chunk_recall = q.get("recall_at_k_chunk")
+    chunk_recall_row = "" if "recall_at_k_chunk" not in q else (
+        "<span><strong>Recall@K (chunk):</strong> "
+        + ("해당 없음(chunk를 보지 않은 답)" if chunk_recall is None else f"{float(chunk_recall) * 100:.0f}%")
+        + "</span>"
     )
 
-    _top_k = int(S.get("top_k", 5) or 5)
-    _static_cards: list[str] = []
-    for q in pq:
-        qid = _esc(str(q.get("id", "") or "").replace("eval_", "#"))
-        question = _esc(q.get("question", ""))
-        query_type_raw = str(q.get("query_type", "unknown") or "unknown")
-        query_type = _esc(query_type_raw)
-        if query_type_raw == "single_doc":
-            query_type_class = "type-single"
-        elif query_type_raw == "multi_doc":
-            query_type_class = "type-multi"
-        elif query_type_raw == "csv_match":
-            query_type_class = "type-csv"
-        else:
-            query_type_class = "type-comparison"
-        memo_raw = str(q.get("memo", "") or "").strip()
-        memo = _esc(memo_raw)
+    ndcg = q.get("ndcg")
+    ndcg_row = "" if ndcg is None else f"<span><strong>nDCG@N (source):</strong> {float(ndcg):.3f}</span>"
 
-        cs = int((q.get("correctness") or {}).get("score", 0) or 0)
-        acs = int((q.get("answer_coverage") or {}).get("score", 0) or 0)
-        fs = int((q.get("faithfulness") or {}).get("score", 0) or 0)
-        crs = int((q.get("context_relevance") or {}).get("score", 0) or 0)
+    lat = q.get("latencies") or {}
+    analyze = float(lat.get("analyze_query", 0.0) or 0.0)
+    retrieve = float(lat.get("retrieve", 0.0) or 0.0)
+    generate = float(lat.get("generate", 0.0) or 0.0)
+    lat_text = f"analyze={analyze:.1f}s | retrieve={retrieve:.2f}s | generate={generate:.1f}s"
+    latency_row = ('        <div class="meta-row latency-row">\n'
+                   f'          <span><strong>지연시간:</strong> {lat_text}</span>\n'
+                   '        </div>\n') if show_latency else ""
 
-        hit = q.get("hit_position")
-        hit_text = f"Hit@{hit}" if hit else "MISS"
-        hit_cls = "hit-yes" if hit else "hit-no"
+    expected = _esc(_clean_answer_for_display(q.get("expected_answer", "(정답 없음)")) or "(정답 없음)")
+    generated = _esc(_clean_answer_for_display(q.get("generated_answer", "(답변 없음)")) or "(답변 없음)")
 
-        gt_sources = "".join(
-            f"<code style=\"font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px\">{_esc(s)}</code> "
-            for s in (q.get("ground_truth_sources") or [])
-        ).strip()
-        retrieved_sources_all = list(q.get("retrieved_sources") or [])
-        retrieved_sources = "".join(
-            f"<code style=\"font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px\">{_esc(s)}</code> "
-            for s in retrieved_sources_all[:_top_k]
-        ).strip()
-        remaining = max(len(retrieved_sources_all) - _top_k, 0)
-        remaining_text = (
-            f"<span style=\"color:var(--text2);font-size:0.78rem\">... +{remaining}개</span>" if remaining > 0 else ""
-        )
+    c_reason = _esc((q.get("correctness") or {}).get("reason", ""))
+    ac_reason = _esc((q.get("answer_coverage") or {}).get("reason", ""))
+    f_reason = _esc((q.get("faithfulness") or {}).get("reason", ""))
+    cr_reason = _esc((q.get("context_relevance") or {}).get("reason", ""))
 
-        chunk_recall = q.get("recall_at_k_chunk")
-        chunk_recall_row = "" if "recall_at_k_chunk" not in q else (
-            "<span><strong>Recall@K (chunk):</strong> "
-            + ("해당 없음(chunk를 보지 않은 답)" if chunk_recall is None else f"{float(chunk_recall) * 100:.0f}%")
-            + "</span>"
-        )
-
-        ndcg = q.get("ndcg")
-        ndcg_row = "" if ndcg is None else f"<span><strong>nDCG@N (source):</strong> {float(ndcg):.3f}</span>"
-
-        lat = q.get("latencies") or {}
-        analyze = float(lat.get("analyze_query", 0.0) or 0.0)
-        retrieve = float(lat.get("retrieve", 0.0) or 0.0)
-        generate = float(lat.get("generate", 0.0) or 0.0)
-        lat_text = f"analyze={analyze:.1f}s | retrieve={retrieve:.2f}s | generate={generate:.1f}s"
-
-        expected = _esc(_clean_answer_for_display(q.get("expected_answer", "(정답 없음)")) or "(정답 없음)")
-        generated = _esc(_clean_answer_for_display(q.get("generated_answer", "(답변 없음)")) or "(답변 없음)")
-
-        c_reason = _esc((q.get("correctness") or {}).get("reason", ""))
-        ac_reason = _esc((q.get("answer_coverage") or {}).get("reason", ""))
-        f_reason = _esc((q.get("faithfulness") or {}).get("reason", ""))
-        cr_reason = _esc((q.get("context_relevance") or {}).get("reason", ""))
-
-        _static_cards.append(
+    return (
             f"""
     <div class="query-card">
       <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
@@ -208,10 +300,7 @@ def build_html(results: dict) -> str:
           <span><strong>정답 문서:</strong> {gt_sources}</span>
           <span><strong>검색된 문서:</strong> {retrieved_sources} {remaining_text}</span>
         </div>
-        <div class="meta-row latency-row">
-          <span><strong>지연시간:</strong> {lat_text}</span>
-        </div>
-        <div class="answer-grid">
+{latency_row}        <div class="answer-grid">
           <div class="answer-box expected">
             <div class="box-label">기대 답변 (Expected)</div>
             <div class="box-content">{expected}</div>
@@ -256,7 +345,58 @@ def build_html(results: dict) -> str:
         </div>
       </div>
     </div>"""
-        )
+    )
+
+
+def build_html(results: dict) -> str:
+    S = results["summary"]
+    pq = results["per_query"]
+
+    # JSON 데이터를 inline으로 삽입
+    inline_data = json.dumps(pq, ensure_ascii=False).replace("<", "\\u003c")
+
+    # 레이턴시 평균 (Python 계산 → 정적 HTML로 임베드)
+    _stages = ["analyze_query", "retrieve", "generate"]
+    _stage_ko = {
+        "analyze_query": "질의분석 (analyze)",
+        "retrieve": "문서검색 (retrieve)",
+        "generate": "답변생성 (generate)",
+    }
+    _with_lat = [q for q in pq if q.get("latencies")]
+    _n = len(_with_lat)
+    _avg = {k: sum(q["latencies"].get(k, 0) for q in _with_lat) / _n if _n else 0 for k in _stages}
+    _total = sum(_avg.values())
+
+    def _bar(ratio: float, color: str = "#3b82f6") -> str:
+        w = max(2, round(ratio * 120))
+        return f'<span style="display:inline-block;width:{w}px;height:6px;border-radius:3px;background:{color};opacity:0.7;vertical-align:middle;margin-left:6px"></span>'
+
+    _colors = {"analyze_query": "#3b82f6", "retrieve": "#06b6d4", "generate": "#22c55e"}
+    _lat_rows = "".join(
+        f'<tr><td style="color:#d1d5db">{_stage_ko[k]}</td>'
+        f'<td style="font-weight:700;color:#f3f4f6">{_avg[k]:.2f}s</td>'
+        f'<td style="color:#6b7280">{_avg[k] / _total * 100:.0f}%{_bar(_avg[k] / _total, _colors[k])}</td></tr>'
+        for k in _stages
+    ) if _total > 0 else "<tr><td colspan='3' style='color:#6b7280'>데이터 없음</td></tr>"
+    _lat_tooltip = (
+        f'<div class="tt-title">평균 레이턴시 · 단계별 분해</div>'
+        f'<div class="tt-desc">전체 파이프라인 평균 소요 시간 ({_n}개 질문 기준)</div>'
+        f'<table class="tt-table"><tr><th>단계</th><th>평균</th><th>비중</th></tr>{_lat_rows}</table>'
+        f'<div style="margin-top:0.5rem;font-size:0.74rem;color:#6b7280">합계: <strong style="color:#f3f4f6">{_total:.1f}s</strong></div>'
+    )
+    _lat_value = f"{_total:.1f}s"
+
+    meta = results.get("meta", {})
+    # 채점자가 함께 받은 것(기준, 지시문 등). meta에 있을 때만 보여준다.
+    _grading_info = "".join(
+        f'<details class="grading-info"><summary>{title}</summary><pre>{_esc(meta[key])}</pre></details>'
+        for key, title in (("rubric", "채점 입력: 채점 기준(rubric.md) 전문"), ("instruction", "채점 입력: 채점 지시문"),
+                           ("grader_note", "채점 입력: 지시문 밖에서 채점자에게 전달된 것"))
+        if meta.get(key)
+    )
+
+    _top_k = int(S.get("top_k", 5) or 5)
+    _static_cards = [query_card(q, _top_k) for q in pq]
 
     # JS 렌더 실패 환경에서도 상세 결과가 보이도록 서버사이드에서 토글 카드를 선렌더한다.
     _static_query_cards_html = "".join(_static_cards)
@@ -269,139 +409,7 @@ def build_html(results: dict) -> str:
 <title>BiddingMate RAG 평가 리포트</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"><\/script>
 <style>
-  :root {{
-    --bg: #0a0a0a; --surface: #141414; --surface2: #1e1e1e;
-    --border: #2a2a2a; --text: #e5e5e5; --text2: #a1a1a1;
-    --accent: #3b82f6; --green: #22c55e; --yellow: #eab308;
-    --red: #ef4444; --purple: #a855f7; --cyan: #06b6d4;
-  }}
-  * {{ margin: 0; padding: 0; box-sizing: border-box; }}
-  body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }}
-  .container {{ max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; }}
-
-  .header {{ text-align: center; margin-bottom: 3rem; }}
-  .header h1 {{ font-size: 1.75rem; font-weight: 700; margin-bottom: 0.5rem; }}
-  .header .subtitle {{ color: var(--text2); font-size: 0.9rem; }}
-  .badge {{ display: inline-block; padding: 0.2rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin: 0.5rem 0.25rem; }}
-  .badge-blue {{ background: rgba(59,130,246,0.15); color: var(--accent); }}
-  .badge-green {{ background: rgba(34,197,94,0.15); color: var(--green); }}
-  .badge-purple {{ background: rgba(168,85,247,0.15); color: var(--purple); }}
-
-  .cards {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }}
-  .card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; text-align: center; position: relative; cursor: default; }}
-  .card:hover {{ border-color: #3a3a3a; }}
-  .tooltip-box {{
-    display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
-    background: #111827; border: 1px solid #374151; border-radius: 10px; padding: 1rem;
-    min-width: 300px; max-width: 380px; z-index: 999;
-    box-shadow: 0 12px 40px rgba(0,0,0,0.7); font-size: 0.78rem; line-height: 1.6; text-align: left; white-space: normal;
-  }}
-  .card:hover .tooltip-box {{ display: block; }}
-  .tooltip-box .tt-title {{ font-size: 0.88rem; font-weight: 700; color: #f3f4f6; margin-bottom: 0.4rem; }}
-  .tooltip-box .tt-desc {{ color: #93c5fd; font-style: italic; margin-bottom: 0.6rem; border-left: 2px solid #3b82f6; padding-left: 0.5rem; }}
-  .tooltip-box .tt-kv {{ color: #9ca3af; margin-bottom: 0.25rem; font-size: 0.76rem; }}
-  .tooltip-box .tt-kv strong {{ color: #d1d5db; }}
-  .tooltip-box .tt-formula {{ font-family: monospace; background: #1f2937; border-radius: 4px; padding: 0.2rem 0.4rem; color: #6ee7b7; font-size: 0.74rem; display: inline-block; margin-top: 0.3rem; }}
-  .tt-table {{ width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.74rem; }}
-  .tt-table th {{ color: #6b7280; font-weight: 600; padding: 0.2rem 0.5rem; border-bottom: 1px solid #374151; text-align: left; }}
-  .tt-table td {{ padding: 0.25rem 0.5rem; color: #9ca3af; border-bottom: 1px solid #1f2937; }}
-  .tt-table td:first-child {{ font-weight: 700; color: #e5e7eb; min-width: 2rem; text-align: center; }}
-  .card .label {{ font-size: 0.75rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }}
-  .card .value {{ font-size: 2rem; font-weight: 700; }}
-  .card .max {{ font-size: 0.85rem; color: var(--text2); }}
-
-  .charts {{ display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2.5rem; }}
-  .chart-box {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }}
-  .chart-box h3 {{ font-size: 0.9rem; color: var(--text2); margin-bottom: 1rem; }}
-
-  .insights {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 2.5rem; }}
-  .insights h2 {{ font-size: 1.1rem; margin-bottom: 1rem; }}
-  .insight-item {{ display: flex; gap: 0.75rem; margin-bottom: 0.75rem; padding: 0.75rem; background: var(--surface2); border-radius: 8px; }}
-  .insight-icon {{ font-size: 1.2rem; flex-shrink: 0; }}
-  .insight-text {{ font-size: 0.85rem; }}
-  .insight-text strong {{ color: var(--text); }}
-  .insight-text span {{ color: var(--text2); }}
-
-  .table-section {{ margin-bottom: 2.5rem; }}
-  .table-section h2 {{ font-size: 1.1rem; margin-bottom: 1rem; }}
-
-  /* Query Cards */
-  .query-card {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1rem; overflow: hidden; }}
-  .query-header {{ display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; cursor: pointer; user-select: none; }}
-  .query-header:hover {{ background: var(--surface2); }}
-  .query-id {{ font-weight: 700; font-size: 0.85rem; min-width: 3rem; color: var(--accent); }}
-  .query-q {{ flex: 1; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
-  .query-scores {{ display: flex; gap: 0.5rem; flex-shrink: 0; }}
-  .query-chevron {{ color: var(--text2); transition: transform 0.2s; font-size: 0.8rem; }}
-  .query-card.open .query-chevron {{ transform: rotate(90deg); }}
-
-  .query-body {{ display: none; padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); }}
-  .query-card.open .query-body {{ display: block; padding-top: 1.25rem; }}
-
-  .answer-grid {{ display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }}
-  .answer-box {{ background: var(--surface2); border-radius: 8px; padding: 1rem; }}
-  .answer-box .box-label {{ font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); margin-bottom: 0.5rem; font-weight: 600; }}
-  .answer-box .box-content {{ font-size: 0.82rem; line-height: 1.7; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow-y: auto; }}
-  .answer-box.expected .box-label {{ color: var(--green); }}
-  .answer-box.generated .box-label {{ color: var(--accent); }}
-
-  .context-box {{ margin-bottom: 1rem; }}
-  .context-box .box-label {{ color: var(--yellow); }}
-  .grading-info {{ background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; }}
-  .grading-info summary {{ cursor: pointer; font-size: 0.85rem; }}
-  .grading-info pre {{ white-space: pre-wrap; word-break: break-word; font-size: 0.78rem; color: var(--text2); margin-top: 0.6rem; }}
-
-  .judge-grid {{ display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.75rem; }}
-  .judge-item {{ background: var(--surface2); border-radius: 8px; padding: 0.75rem; }}
-  .judge-item .j-header {{ display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }}
-  .judge-item .j-label {{ font-size: 0.75rem; font-weight: 600; color: var(--text2); text-transform: uppercase; }}
-  .judge-item .j-reason {{ font-size: 0.78rem; color: var(--text2); line-height: 1.5; }}
-
-  .meta-row {{ display: flex; gap: 1.5rem; margin-bottom: 1rem; font-size: 0.8rem; color: var(--text2); }}
-  .meta-row strong {{ color: var(--text); }}
-
-  .score-pill {{ display: inline-block; min-width: 1.8rem; padding: 0.15rem 0.45rem; border-radius: 6px; font-weight: 700; text-align: center; font-size: 0.8rem; }}
-  .s5 {{ background: rgba(34,197,94,0.2); color: var(--green); }}
-  .s4 {{ background: rgba(34,197,94,0.1); color: #86efac; }}
-  .s3 {{ background: rgba(234,179,8,0.15); color: var(--yellow); }}
-  .s2 {{ background: rgba(249,115,22,0.15); color: #fb923c; }}
-  .s1 {{ background: rgba(239,68,68,0.15); color: var(--red); }}
-  .s0 {{ background: rgba(239,68,68,0.2); color: var(--red); }}
-
-  .type-tag {{ font-size: 0.7rem; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 600; }}
-  .type-single {{ background: rgba(59,130,246,0.15); color: var(--accent); }}
-  .type-multi {{ background: rgba(168,85,247,0.15); color: var(--purple); }}
-  .type-comparison {{ background: rgba(6,182,212,0.15); color: var(--cyan); }}
-  .type-csv {{ background: rgba(234,179,8,0.15); color: #eab308; }}
-
-  .hit-badge {{ font-size: 0.75rem; font-weight: 600; }}
-  .hit-yes {{ color: var(--green); }}
-  .hit-no {{ color: var(--red); }}
-  .j-label-ko {{ font-size: 0.65rem; color: var(--text2); font-weight: 400; margin-left: 0.2rem; }}
-  .latency-row {{ font-size: 0.78rem; color: var(--text2); font-family: monospace; }}
-
-  .latency-section {{ background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 2.5rem; }}
-  .latency-section h2 {{ font-size: 1.1rem; margin-bottom: 1rem; }}
-  .latency-table {{ width: 100%; border-collapse: collapse; font-size: 0.83rem; }}
-  .latency-table th {{ text-align: left; color: var(--text2); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }}
-  .latency-table td {{ padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); color: var(--text); }}
-  .latency-table tr:last-child td {{ border-bottom: none; }}
-  .latency-table tr.total-row td {{ font-weight: 700; color: var(--accent); background: rgba(59,130,246,0.05); }}
-  .latency-table .stage-col {{ color: var(--text2); font-size: 0.78rem; }}
-  .latency-bar {{ display: inline-block; height: 6px; border-radius: 3px; margin-left: 0.4rem; vertical-align: middle; opacity: 0.6; }}
-
-  .footer {{ text-align: center; color: var(--text2); font-size: 0.75rem; padding: 2rem 0 1rem; border-top: 1px solid var(--border); }}
-
-  .expand-all {{ background: var(--surface2); border: 1px solid var(--border); color: var(--text2); padding: 0.4rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; margin-bottom: 1rem; }}
-  .expand-all:hover {{ color: var(--text); border-color: var(--text2); }}
-
-  @media (max-width: 768px) {{
-    .charts {{ grid-template-columns: 1fr; }}
-    .cards {{ grid-template-columns: repeat(2, 1fr); }}
-    .answer-grid {{ grid-template-columns: 1fr; }}
-    .judge-grid {{ grid-template-columns: 1fr; }}
-  }}
-</style>
+{STYLE}</style>
 </head>
 <body>
 <div class="container">

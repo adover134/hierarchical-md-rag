@@ -6,12 +6,12 @@
 
 - **GPT(local `gpt-oss:20b`)는 답변 생성 전용이다.** 질의응답, 근거 압축 등 RAG process의 생성 호출에만 쓴다.
 - **채점(Judge)은 항상 Claude가 한다.** `gpt-oss:20b`로 채점하지 않는다. 성능이 낮고, 자기가 만든 답변을 스스로 채점하게 되기 때문이다.
-- 별도의 API 키를 쓰지 않고, **격리한 Claude 호출로 채점한다**(`scripts/judge_grade.py`: 지시 파일·memory·도구 없는 `claude -p`). 저장된 답변을 시스템·실행 식별 없이 섞어 넘기고, 같은 rubric(`src/evaluation/llm_judge.py`의 4개 축, 0\~5점)으로 채점한다. 내보내기와 가져오기는 `scripts/claude_judge.py`.
+- 별도의 API 키를 쓰지 않고, **격리한 Claude 호출로 채점한다**(`scripts/judge_grade.py`: 지시 파일·memory·도구 없는 `claude -p`). 저장된 답변을 시스템·실행 식별 없이 섞어 넘기고, 같은 rubric(`src/evaluation/llm_judge.py`의 4개 축, 0\~5점)으로 채점한다. 내보내기는 `scripts/claude_judge.py`, 점수는 채점 폴더의 `results.json`에만 둔다.
 - 채점 전에 원본 검증 결과를 채점 입력에 붙인다(`scripts/judge_verify.py`). 검증자에게는 질문만 준다.
 - 채점 전에 질문만 보고 사용자가 묻는 정보를 정해 채점 입력에 붙인다(`scripts/judge_ask.py`). Correctness와 Answer coverage는 이것으로 판단한다.
 - 채점자, 검증자, 질문 단계의 지시문은 `.claude/agents/rag-judge.md`, `rag-verifier.md`, `rag-asker.md`에만 둔다.
-- 보고하는 모든 점수 문서에 "심사: Claude(격리 호출)"을 명시한다. 예전 `gpt-oss:20b` 채점값은 참고용으로 표시해서만 남긴다.
-- `scripts/run_experiment.py evaluate`는 Claude 채점 cache가 없으면 gpt-oss로 대신 채점하지 않고 멈춘다. `scripts/eval_retrieval.py`의 `--judge_model` 경로는 팀에서 가져온 것이라 보고용 점수에 쓰지 않는다.
+- 보고하는 모든 점수 문서에 "심사: Claude(격리 호출)"을 명시한다. `gpt-oss:20b` 채점값은 채점기와 생성기를 나누는 원칙을 어긴 잘못된 채점이라 남기지 않는다(2026-12-09 삭제).
+- `scripts/run_experiment.py evaluate`는 Claude 채점 폴더(`eval_resources/claude_judge/round*`)에 점수가 없으면 gpt-oss로 대신 채점하지 않고 멈춘다. `scripts/eval_retrieval.py`의 `--judge_model` 경로는 팀에서 가져온 것이라 보고용 점수에 쓰지 않는다.
 - 최종 채점 결과도, 추가 개선 여부의 판단도 항상 Claude 채점을 기준으로 한다(2026-11-02 사용자 확정). gpt-oss 채점은 Correctness를 평균 0.1점 낮게 매기고(같은 답변 120건 중 차이 난 26건에서 19건) Context relevance는 크게 후하게 매겼다.
 
 ## 현재 점수의 위치
@@ -27,7 +27,9 @@
 
 - `main`은 `two_stage` 경로만, `multi-agent`는 전부를 담는 별개의 branch다. 작업은 `multi-agent`에서 한다.
 - 버전을 확정하면 그 commit에 tag `v<버전>`을 붙이고, 같은 commit에서 `release_multi_agent/<버전>` branch를 만든다(예: `release_multi_agent/1.4.2`). 이전 버전은 모두 이 이름의 branch가 있다.
-- 채점 폴더(`eval_resources/claude_judge/<회차>`)마다 `meta.json`(채점 시점, 직전 공식 채점, 직전과의 차이)과 HTML 보고서(`report_*.html`, 팀 보고서 형식)를 둔다. `scripts/judge_grade.py`가 채점 뒤에 만든다(`--why`로 이유 한 줄).
+- 채점 폴더(`eval_resources/claude_judge/<회차>`)의 파일은 정보마다 한 곳에만 둔다: `items.json`(채점 입력), `mapping.json`, `prompt.md`(보낸 system prompt), `meta.json`(시점, 이유, 직전 공식 채점과의 차이, 붙인 전처리 폴더, 호출 기록), `results.json`(점수), `report.html`.
+- 사람이 보는 채점 기록은 `report.html` 하나다(팀 보고서 형식, 채점 기록 → 점수 → 질문별 상세 → prompt → 맨 밑에 시간과 비용). `scripts/judge_grade.py`가 채점 뒤에 만든다(`--why`로 이유 한 줄).
+- 원본 검증·질문 단계의 결과는 채점 폴더에 복사하지 않는다. `attach`는 meta.json에 폴더 이름만 적고, 채점할 때 붙인다.
 - 색인은 버전 단위다(`eval_resources/claude_judge/index/`). 각 버전은 직전 버전의 마지막 공식 채점(초기 상태)에서 시작해 그 버전의 마지막 채점까지만 적는다.
 - 버전을 확정할 때 순서:
   1. tag를 붙이고 `python scripts/judge_index.py release --version v<버전>`으로 그 버전의 색인을 만들어 commit한다.

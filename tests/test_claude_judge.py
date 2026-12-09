@@ -119,24 +119,24 @@ def test_rubric_is_the_team_prompt_followed_only_by_the_five_approved_criteria()
 """
 
 
-def test_import_writes_the_scores_and_keeps_the_v6_cache(tmp_path, monkeypatch):
-    import argparse
+def test_grader_input_follows_the_attach_order_and_copies_nothing(tmp_path):
     import json as _json
 
     import claude_judge as cj
 
-    cache = tmp_path / "runs" / "r1" / "judge_cache" / "sys"
-    cache.mkdir(parents=True)
-    (cache / "new20__m1__1.json").write_text('{"old": true}', encoding="utf-8")
-    out = tmp_path / "round"
-    (out / "results").mkdir(parents=True)
-    (out / "rubric_version.txt").write_text("v6.3\n", encoding="utf-8")
-    origin = {"run": "r1", "system": "sys", "dataset": "new20", "id": "m1", "repeat": 1}
-    (out / "mapping.json").write_text(_json.dumps({"j0001": origin}), encoding="utf-8")
-    axes = {ax: {"score": 5, "reason": "ok"} for ax in cj.AXES}
-    (out / "results" / "batch_01.json").write_text(_json.dumps({"j0001": axes}), encoding="utf-8")
-    monkeypatch.setattr(cj, "RUNS_DIR", tmp_path / "runs")
-
-    cj.cmd_import(argparse.Namespace(out_dir=str(out)))
-    assert (tmp_path / "runs" / "r1" / "judge_cache_v6_ref" / "sys" / "new20__m1__1.json").exists()
-    assert _json.loads((cache / "new20__m1__1.json").read_text(encoding="utf-8"))["correctness"]["score"] == 5
+    rd = tmp_path / "round1"
+    items = [{"item_id": f"j{n}", "question": f"질문 {n}"} for n in (1, 2, 3)]
+    mapping = {f"j{n}": {"run": "r", "system": "s", "dataset": "new20", "id": f"m{n}", "repeat": 1} for n in (1, 2, 3)}
+    cj.start_round(rd, items, mapping, batch_size=2)
+    for folder, name, data in (("asked01", "asked.json", {f"new20/m{n}": {"question": f"질문 {n}", "asked": "a", "enough": "e"} for n in (1, 2, 3)}),
+                               ("verify01", "verification.json", {f"new20/m{n}": {"result": {"answer": str(n)}} for n in (1, 2, 3)})):
+        (tmp_path / folder).mkdir()
+        cj.write_json(tmp_path / folder / name, data)
+    cj.attach_source(rd, "asked", tmp_path / "asked01" / "asked.json")
+    cj.attach_source(rd, "verify", tmp_path / "verify01" / "verification.json")
+    batches = cj.grader_batches(rd)
+    assert [name for name, _ in batches] == ["batch_01", "batch_02"]
+    first = _json.loads(batches[0][1])[0]
+    assert list(first) == ["item_id", "question", cj.ASKED_KEY, cj.ENOUGH_KEY, cj.VERIFY_KEY]
+    assert batches[0][1] == _json.dumps(_json.loads(batches[0][1]), ensure_ascii=False, indent=1)
+    assert sorted(p.name for p in rd.iterdir()) == ["items.json", "mapping.json", "meta.json", "prompt.md"]

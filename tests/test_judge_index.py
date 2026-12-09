@@ -13,13 +13,12 @@ import judge_index  # noqa: E402
 
 def _round(root: Path, name: str, rubric: str, run: str, graded_at: str, version: str, instruction: str = "지시") -> Path:
     d = root / name
-    (d / "batches").mkdir(parents=True)
-    (d / "rubric.md").write_text(f"루브릭 {rubric}", encoding="utf-8")
-    (d / "instruction.txt").write_text(instruction, encoding="utf-8")
-    (d / "rubric_version.txt").write_text(rubric + "\n", encoding="utf-8")
-    (d / "batches" / "batch_01.json").write_text(json.dumps([{"item_id": "j0001", "question": "q"}]), encoding="utf-8")
+    d.mkdir(parents=True)
+    (d / "prompt.md").write_text(f"루브릭 {rubric}{judge_index.PROMPT_SPLIT}{instruction}", encoding="utf-8")
+    (d / "items.json").write_text(json.dumps([{"item_id": "j0001", "question": "q"}]), encoding="utf-8")
     (d / "mapping.json").write_text(json.dumps({"j0001": {"run": run, "system": "two_stage", "dataset": "new20", "id": "m1"}}), encoding="utf-8")
-    (d / "meta.json").write_text(json.dumps({"graded_at": graded_at, "graded_at_source": "기록", "version": version}), encoding="utf-8")
+    (d / "meta.json").write_text(json.dumps({"graded_at": graded_at, "graded_at_source": "기록", "version": version,
+                                             "rubric": rubric, "attached": {}}), encoding="utf-8")
     return d
 
 
@@ -96,3 +95,14 @@ def test_prune_keeps_baseline_current_and_what_they_use(judge_dir):
     nxt = (judge_dir / "index" / "next.md").read_text(encoding="utf-8")
     assert "`round3` (초기 상태)" in nxt and "`round4`" in nxt
     assert "`round1`: 시험 원본" in (judge_dir / "index" / "README.md").read_text(encoding="utf-8")
+
+
+def test_unfinished_folders_are_not_indexed_and_the_index_links_the_record(judge_dir):
+    d = _round(judge_dir, "round1", "v1", "runA", "2026-01-01T00:00:00+09:00", judge_index.NEXT)
+    judge_index.record(d)
+    (d / "report.html").write_text("<html></html>", encoding="utf-8")
+    (judge_dir / "round2").mkdir()
+    (judge_dir / "round2" / "meta.json").write_text(json.dumps({"rubric": "v1", "attached": {}}), encoding="utf-8")
+    judge_index.build()
+    nxt = (judge_dir / "index" / "next.md").read_text(encoding="utf-8")
+    assert "[채점 기록](../round1/report.html)" in nxt and "round2" not in nxt

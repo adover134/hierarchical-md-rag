@@ -1,16 +1,21 @@
-"""Claude 서브에이전트 채점용 내보내기 / 가져오기.
+"""Claude 채점의 내보내기와 채점 폴더 읽기.
 
-생성은 로컬 gpt-oss:20b가 하고, 채점은 항상 Claude가 한다(별도 API 키 없이 서브에이전트가 채점). 이 스크립트는 그 중간 단계다.
+생성은 로컬 gpt-oss:20b가 하고, 채점은 항상 Claude가 한다(`scripts/judge_grade.py`의 격리 호출).
 
-  export  저장된 답변(`<run>/<system>_raw.json`)을 시스템·실행 식별 없이 섞어 배치 파일로 내보낸다. 루브릭(`rubric.md`)과 매핑도 함께 쓴다.
-          루브릭은 팀 rubric(`src/evaluation/llm_judge.py`)에 추가 기준 5개를 붙인 것으로, `.claude/agents/rag-judge.md`에 있다.
-          서브에이전트는 배치 파일마다 채점해 `results/batch_XX.json`을 쓴다.
-  import  결과를 검증하고 `run_experiment.py evaluate`가 읽는 캐시(`<run>/judge_cache/<system>/…json`)로 옮긴다.
-          기존 gpt-oss 채점 캐시는 `judge_cache_gptoss_ref/`로 옮겨 참고용으로 남기고, 기존 summary.json도 `summary_gptoss_ref.json`으로 둔다.
+  export  저장된 답변(`<run>/<system>_raw.json`)을 시스템·실행 식별 없이 섞어 채점 폴더를 만든다.
+
+채점 폴더(`eval_resources/claude_judge/<회차>`)의 파일은 정보마다 한 곳에만 둔다.
+  items.json    채점 입력(질문, 기대 답변, context, 생성 답변). 이름을 가린 번호만 있다
+  mapping.json  번호 → (run, system, dataset, id, repeat)
+  prompt.md     채점자에게 보낸 system prompt(루브릭 + 채점 지시)
+  meta.json     시점, 이유, 루브릭 버전, 붙인 전처리 폴더(`attached`), batch 크기, 호출 기록, 직전 채점과의 차이
+  results.json  번호 → 4개 축의 점수와 사유
+  report.html   사람이 보는 채점 기록(`scripts/judge_report_html.py`)
+원본 검증과 질문 단계의 결과는 복사하지 않고, 채점할 때 `attached`의 폴더에서 붙인다(`grader_batches`).
+`run_experiment.py evaluate`는 이 폴더의 results.json에서 점수를 읽는다(`load_scores`).
 
 사용 예:
-    python scripts/claude_judge.py export --runs dbcmp3:proc_on_cur_db dbcmp4:proc_on_cur_db --out-dir eval_resources/claude_judge/round1
-    python scripts/claude_judge.py import --out-dir eval_resources/claude_judge/round1
+    python scripts/claude_judge.py export --runs eval_20261129:current_default --out-dir eval_resources/claude_judge/round30
 """
 
 from __future__ import annotations
@@ -19,7 +24,6 @@ import argparse
 import csv
 import json
 import random
-import shutil
 import sys
 from pathlib import Path
 from typing import Any
@@ -32,7 +36,11 @@ from judge_agents import judge_sections  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 RUNS_DIR = REPO_ROOT / "eval_resources" / "experiment_runs"
+JUDGE_DIR = REPO_ROOT / "eval_resources" / "claude_judge"
 DATASETS = ("eval_resources/eval_dataset_new20.yaml", "eval_resources/eval_dataset_new20_v2.yaml")
+VERIFY_KEY = "검증 결과"
+ASKED_KEY = "질문이 묻는 정보"
+ENOUGH_KEY = "질문이 해결되는 조건"
 AXES = ("correctness", "answer_coverage", "faithfulness", "context_relevance")
 # 큰 번호는 프로젝트 버전이 바뀔 때만 올리고, 같은 프로젝트 버전 안의 변경은 소수점 뒤를 올린다.
 RUBRIC_VERSION = "v6.3"
@@ -139,6 +147,124 @@ def _load_dataset_items() -> dict[tuple[str, str], dict]:
     return out
 
 
+def read_json(path: Path, default: Any = None) -> Any:
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
+
+
+def write_json(path: Path, data: Any) -> None:
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+
+
+def read_meta(round_dir: Path) -> dict:
+    return read_json(round_dir / "meta.json", {})
+
+
+def write_meta(round_dir: Path, meta: dict) -> None:
+    write_json(round_dir / "meta.json", meta)
+
+
+def base_prompt() -> str:
+    """루브릭(`.claude/agents/rag-judge.md`) 뒤에 기본 채점 지시를 붙인 system prompt."""
+    rubric, instruction = judge_sections()[:2]
+    return f"{rubric.rstrip(chr(10))}\n\n## 채점 지시\n{instruction}"
+
+
+def start_round(out: Path, items: list[dict], mapping: dict, batch_size: int, rubric: str = RUBRIC_VERSION) -> None:
+    """채점 폴더를 만든다. 전처리 결과는 `judge_verify.py attach`, `judge_ask.py attach`로 붙인다."""
+    out.mkdir(parents=True, exist_ok=True)
+    write_json(out / "items.json", items)
+    write_json(out / "mapping.json", mapping)
+    (out / "prompt.md").write_text(base_prompt(), encoding="utf-8")
+    write_meta(out, {**read_meta(out), "rubric": rubric, "batch_size": batch_size, "attached": {}})
+
+
+def entry_key(origin: dict) -> str:
+    return f"{origin['dataset']}/{origin['id']}"
+
+
+def attach_source(round_dir: Path, kind: str, source_file: Path) -> None:
+    """전처리 폴더(원본 검증 `verify`, 질문 단계 `asked`)를 채점 폴더에 연결한다. 붙이는 순서가 채점 입력의 key 순서다."""
+    source_file = Path(source_file).resolve()
+    if source_file.parent.parent != JUDGE_DIR.resolve() and source_file.parent.parent != round_dir.resolve().parent:
+        raise ValueError(f"전처리 결과는 채점 폴더들과 같은 곳(<claude_judge>/<폴더>/)에 있어야 한다: {source_file}")
+    data = read_json(source_file)
+    mapping = read_json(round_dir / "mapping.json")
+    questions = {i["item_id"]: i["question"] for i in read_json(round_dir / "items.json")}
+    for item_id, origin in mapping.items():
+        entry = data.get(entry_key(origin))
+        if entry is None:
+            raise ValueError(f"{entry_key(origin)}: {source_file.name}에 없다")
+        if kind == "asked" and entry["question"] != questions[item_id]:
+            raise ValueError(f"{origin['id']}: 질문이 달라 붙일 수 없다")
+    meta = read_meta(round_dir)
+    attached = meta.setdefault("attached", {})
+    attached.pop(kind, None)
+    attached[kind] = source_file.parent.name
+    write_meta(round_dir, meta)
+
+
+SOURCE_FILES = {"verify": "verification.json", "asked": "asked.json"}
+
+
+def grader_items(round_dir: Path) -> list[dict]:
+    """채점자가 받는 항목: items.json에 붙인 전처리 결과를 붙인 순서대로 더한 것."""
+    meta, mapping = read_meta(round_dir), read_json(round_dir / "mapping.json")
+    root = round_dir.parent
+    sources = {kind: read_json(root / folder / SOURCE_FILES[kind]) for kind, folder in (meta.get("attached") or {}).items()}
+    out = []
+    for item in read_json(round_dir / "items.json"):
+        item = dict(item)
+        key = entry_key(mapping[item["item_id"]])
+        for kind, data in sources.items():
+            if kind == "verify":
+                item[VERIFY_KEY] = data[key]["result"]
+            else:
+                item[ASKED_KEY] = data[key]["asked"]
+                if "enough" in data[key]:
+                    item[ENOUGH_KEY] = data[key]["enough"]
+        out.append(item)
+    return out
+
+
+def grader_batches(round_dir: Path) -> list[tuple[str, str]]:
+    """(batch 이름, 채점자에게 보내는 message). 한 번의 호출이 batch 하나를 채점한다."""
+    size = read_meta(round_dir).get("batch_size", 10)
+    return [(f"batch_{n:02d}", json.dumps(batch, ensure_ascii=False, indent=1))
+            for n, batch in enumerate(split_batches(grader_items(round_dir), size), 1)]
+
+
+def load_results(round_dir: Path) -> dict[str, Any]:
+    return read_json(round_dir / "results.json", {})
+
+
+def official_rounds(judge_dir: Path | None = None) -> list[Path]:
+    """채점이 끝난 공식 채점(`round*`), 오래된 것부터."""
+    judge_dir = judge_dir or JUDGE_DIR
+    rows = []
+    for d in judge_dir.glob("round*"):
+        meta = read_meta(d)
+        if meta.get("graded_at") and (d / "results.json").exists():
+            rows.append((meta["graded_at"], d.name, d))
+    return [d for *_, d in sorted(rows)]
+
+
+def load_scores(run: str, system: str, round_name: str | None = None, judge_dir: Path | None = None) -> tuple[str, dict]:
+    """(run, system)의 점수를 채점 폴더에서 읽는다. 기본은 그 답을 채점한 가장 최근 공식 채점이다.
+
+    돌려주는 것: (채점 폴더 이름, {(dataset, id, repeat): 4개 축}).
+    """
+    judge_dir = judge_dir or JUDGE_DIR
+    candidates = [judge_dir / round_name] if round_name else list(reversed(official_rounds(judge_dir)))
+    for d in candidates:
+        mapping = read_json(d / "mapping.json", {})
+        results = load_results(d)
+        scores = {(o["dataset"], o["id"], o.get("repeat", 1)): {ax: results[i][ax] for ax in AXES}
+                  for i, o in mapping.items() if (o.get("run"), o.get("system")) == (run, system) and i in results}
+        if scores:
+            return d.name, scores
+    raise LookupError(f"{run}:{system}를 채점한 공식 채점이 없다" + (f"({round_name})" if round_name else ""))
+
+
 def cmd_export(a: argparse.Namespace) -> None:
     records = {}
     for spec in a.runs:
@@ -148,50 +274,8 @@ def cmd_export(a: argparse.Namespace) -> None:
     items, mapping = build_items(records, _load_dataset_items(), a.k, a.seed,
                                  chunks=chunk_metadata(data_index / "chroma_B"),
                                  rows=shortcut_metadata(data_index / "metadata.csv"))
-    out = Path(a.out_dir)
-    (out / "batches").mkdir(parents=True, exist_ok=True)
-    (out / "results").mkdir(exist_ok=True)
-    (out / "rubric.md").write_text(rubric_text(), encoding="utf-8")
-    (out / "rubric_version.txt").write_text(RUBRIC_VERSION + "\n", encoding="utf-8")
-    (out / "mapping.json").write_text(json.dumps(mapping, ensure_ascii=False, indent=1), encoding="utf-8")
-    batches = split_batches(items, a.batch_size)
-    for n, batch in enumerate(batches, start=1):
-        (out / "batches" / f"batch_{n:02d}.json").write_text(json.dumps(batch, ensure_ascii=False, indent=1), encoding="utf-8")
-    print(f"항목 {len(items)}개 → 배치 {len(batches)}개 ({a.batch_size}개씩), 출력 {out}")
-
-
-def cmd_import(a: argparse.Namespace) -> None:
-    out = Path(a.out_dir)
-    mapping = json.loads((out / "mapping.json").read_text(encoding="utf-8"))
-    merged: dict[str, Any] = {}
-    for f in sorted((out / "results").glob("batch_*.json")):
-        merged.update(json.loads(f.read_text(encoding="utf-8")))
-    problems = validate_results(merged, list(mapping))
-    if problems:
-        print("검증 실패:\n  " + "\n  ".join(problems[:40]))
-        raise SystemExit(1)
-    touched = set()
-    # 이전 캐시를 어디에 남기는지: 지금 버전의 채점이면 이전 v6 채점을 `judge_cache_v6_ref`에,
-    # 그 밖에는 이전 gpt-oss 채점을 `judge_cache_gptoss_ref`에 둔다.
-    version_file = out / "rubric_version.txt"
-    version = version_file.read_text(encoding="utf-8").strip() if version_file.exists() else ""
-    previous = "v6" if version == RUBRIC_VERSION else "gptoss"
-    ref_name, summary_ref = f"judge_cache_{previous}_ref", f"summary_{previous}_ref.json"
-    for item_id, origin in mapping.items():
-        run_dir = RUNS_DIR / origin["run"]
-        cache = run_dir / "judge_cache" / origin["system"]
-        ref = run_dir / ref_name / origin["system"]
-        if (origin["run"], origin["system"]) not in touched:
-            touched.add((origin["run"], origin["system"]))
-            if cache.exists() and not ref.exists():
-                ref.parent.mkdir(parents=True, exist_ok=True)
-                shutil.move(str(cache), str(ref))
-            if (run_dir / "summary.json").exists() and not (run_dir / summary_ref).exists():
-                shutil.copy(run_dir / "summary.json", run_dir / summary_ref)
-            cache.mkdir(parents=True, exist_ok=True)
-        (cache / f"{origin['dataset']}__{origin['id']}__{origin['repeat']}.json").write_text(
-            json.dumps({ax: merged[item_id][ax] for ax in AXES}, ensure_ascii=False), encoding="utf-8")
-    print(f"캐시 {len(mapping)}건 저장, 대상 {sorted(touched)}")
+    start_round(Path(a.out_dir), items, mapping, a.batch_size)
+    print(f"항목 {len(items)}개 ({a.batch_size}개씩 채점), 출력 {a.out_dir}")
 
 
 def main() -> None:
@@ -205,9 +289,6 @@ def main() -> None:
     e.add_argument("--seed", type=int, default=20261102)
     e.add_argument("--data-index", default=str(REPO_ROOT / "data_index"), help="실행에 쓴 DB 폴더(머리글의 metadata를 읽는다)")
     e.set_defaults(fn=cmd_export)
-    i = sub.add_parser("import")
-    i.add_argument("--out-dir", required=True)
-    i.set_defaults(fn=cmd_import)
     a = ap.parse_args()
     a.fn(a)
 

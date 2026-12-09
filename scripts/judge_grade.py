@@ -1,12 +1,13 @@
-"""채점 2단계: 격리한 Claude가 batch 파일을 채점한다.
+"""채점 2단계: 격리한 Claude가 채점 폴더의 항목을 batch 단위로 채점한다.
 
 채점자는 `claude -p`로 부른다. 지시 파일, memory, hook, git 상태, 도구 없이 빈 폴더에서
-system prompt(루브릭 + 채점 지시)와 batch 하나만 받는다. 한 번의 호출이 batch 하나를 채점한다.
+system prompt(`prompt.md`)와 batch 하나(`claude_judge.grader_batches`)만 받는다. 한 번의 호출이 batch 하나를 채점한다.
 
 사용 예:
     python scripts/judge_grade.py --round-dir eval_resources/claude_judge/<round> --why "<이 채점을 한 이유>"
 
-모든 batch를 채점하면 회차 폴더에 HTML 보고서를 만들고, `scripts/judge_index.py`로 그 폴더의 meta.json(시점, 직전 채점, 차이)을 적고 버전별 색인을 다시 만든다.
+점수는 `results.json`, 호출 기록은 `meta.json`의 `calls`에 둔다. 모두 채점하면 `scripts/judge_index.py`로
+meta.json(시점, 직전 채점, 차이)을 적고 색인을 다시 만든 뒤, 사람이 보는 채점 기록 `report.html`을 만든다.
 """
 
 from __future__ import annotations
@@ -23,24 +24,18 @@ from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from claude_judge import AXES, validate_results  # noqa: E402
-from judge_agents import judge_sections  # noqa: E402
-
-BASE_INSTRUCTION = judge_sections()[1]  # .claude/agents/rag-judge.md
-ASKED_KEY = "질문이 묻는 정보"  # judge_ask.KEY와 같다(judge_ask가 이 module을 import하므로 여기서 가져오지 않는다)
+from claude_judge import ASKED_KEY, AXES, grader_batches, load_results, read_meta, validate_results, write_json, write_meta  # noqa: E402
 
 
 def system_prompt(round_dir: Path) -> str:
-    rubric = (round_dir / "rubric.md").read_text(encoding="utf-8").rstrip("\n")
-    return f"{rubric}\n\n## 채점 지시\n{(round_dir / 'instruction.txt').read_text(encoding='utf-8')}"
+    return (round_dir / "prompt.md").read_text(encoding="utf-8")
 
 
-def require_asked(round_dir: Path) -> None:
+def require_asked(round_dir: Path, batches: list[tuple[str, str]]) -> None:
     """채점 지시가 "질문이 묻는 정보"를 쓰는데 붙지 않은 항목이 있으면 채점하지 않는다(judge_ask.py attach)."""
-    if f'"{ASKED_KEY}"' not in (round_dir / "instruction.txt").read_text(encoding="utf-8"):
+    if f'"{ASKED_KEY}"' not in system_prompt(round_dir):
         return
-    missing = [item["item_id"] for path in sorted((round_dir / "batches").glob("batch_*.json"))
-               for item in json.loads(path.read_text(encoding="utf-8")) if not str(item.get(ASKED_KEY, "")).strip()]
+    missing = [item["item_id"] for _, message in batches for item in json.loads(message) if not str(item.get(ASKED_KEY, "")).strip()]
     if missing:
         raise RuntimeError(f"'{ASKED_KEY}'가 없는 항목 {len(missing)}개: {missing[:5]}")
 
@@ -73,29 +68,30 @@ def claude_ask(calls: list[dict], model: str = "opus") -> Callable[[str, str, di
 
 
 def grade_round(round_dir: Path, ask: Callable[[str, str, dict], dict], workers: int = 4) -> None:
-    """결과가 없는 batch만 채점한다. 검증을 통과하지 못한 응답은 쓰지 않고, 끝에 실패한 batch를 알린다."""
-    results = round_dir / "results"
-    results.mkdir(exist_ok=True)
+    """results.json에 없는 batch만 채점한다. 검증을 통과하지 못한 응답은 쓰지 않고, 끝에 실패한 batch를 알린다."""
     system = system_prompt(round_dir)
-    require_asked(round_dir)
-    todo = [p for p in sorted((round_dir / "batches").glob("batch_*.json")) if not (results / p.name).exists()]
+    batches = grader_batches(round_dir)
+    require_asked(round_dir, batches)
+    results = load_results(round_dir)
+    todo = [(name, message) for name, message in batches if not all(i["item_id"] in results for i in json.loads(message))]
     failed: list[str] = []
     lock = threading.Lock()
 
-    def one(path: Path) -> None:
-        message = path.read_text(encoding="utf-8")
+    def one(job: tuple[str, str]) -> None:
+        name, message = job
         ids = [item["item_id"] for item in json.loads(message)]
         try:
             reply = ask(system, message, batch_schema(ids))
             problems = validate_results(reply, ids)
         except Exception as e:  # 한 batch의 실패가 다른 batch의 결과를 버리지 않게 한다
             problems = [str(e)]
-        if problems:
-            with lock:
-                failed.append(f"{path.stem}: {problems[:3]}")
-            return
-        (results / path.name).write_text(json.dumps(reply, ensure_ascii=False, indent=1), encoding="utf-8")
-        print(path.stem, f"{len(ids)}항목", flush=True)
+        with lock:
+            if problems:
+                failed.append(f"{name}: {problems[:3]}")
+                return
+            results.update({i: reply[i] for i in ids})
+            write_json(round_dir / "results.json", dict(sorted(results.items())))
+        print(name, f"{len(ids)}항목", flush=True)
 
     with ThreadPoolExecutor(max_workers=workers) as pool:
         list(pool.map(one, todo))
@@ -115,25 +111,16 @@ def main() -> None:
     calls: list[dict] = []
     try:
         grade_round(round_dir, claude_ask(calls, a.model), a.workers)
-        import judge_index
-        import judge_report_html
-
-        judge_report_html.write_reports(round_dir)
-        judge_index.record(round_dir, a.why, a.base)
-        judge_index.build()
     finally:
         if calls:
-            log = round_dir / "calls.json"
-            before = json.loads(log.read_text(encoding="utf-8")) if log.exists() else []
-            log.write_text(json.dumps(before + calls, ensure_ascii=False, indent=1), encoding="utf-8")
-            models = sorted({m for c in before + calls for m in c["models"]})
-            (round_dir / "grader_note.txt").write_text(
-                "격리 호출(`scripts/judge_grade.py`)로 채점했다.\n\n"
-                f"- 모델: {', '.join(models)}. 호출 {len(before + calls)}회, 호출 하나가 batch 하나를 채점했다.\n"
-                "- 채점자가 받은 것: system prompt(rubric.md + instruction.txt)와 batch 파일의 내용.\n"
-                "- 지시 파일, memory, git 상태, 도구는 붙지 않는다(`claude -p --safe-mode --tools \"\"`, 빈 폴더).\n"
-                "  Claude Code가 붙이는 계정 email과 실행 환경 정보는 남는다.\n"
-                "- 호출 기록에 haiku가 함께 남으면 Claude Code가 덧붙인 호출이다. 용도는 확인하지 못했다.\n", encoding="utf-8")
+            meta = read_meta(round_dir)
+            write_meta(round_dir, {**meta, "calls": meta.get("calls", []) + calls})
+    import judge_index
+    import judge_report_html
+
+    judge_index.record(round_dir, a.why, a.base)
+    judge_index.build()
+    print(judge_report_html.write_report(round_dir))
 
 
 if __name__ == "__main__":

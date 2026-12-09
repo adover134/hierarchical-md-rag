@@ -1,8 +1,8 @@
 """3x2 비교(프로세스 3 x DB 2) 보고서 생성기.
 
-`<run>/<system>_raw.json`(저장된 답변)과 `<run>/judge_cache/<system>/`(Claude 채점)을 읽어
+`<run>/<system>_raw.json`(저장된 답변)과 Claude 채점 폴더의 results.json(`claude_judge.load_scores`)을 읽어
   1. 칸별 평균 점수 표, 2. DB 효과(프로세스별) / 프로세스 효과(DB별) 쌍체 비교, 3. 문항별 조합 답변 부록
-을 마크다운으로 쓴다. 채점은 항상 Claude 서브에이전트(`scripts/claude_judge.py`)가 만든 캐시만 읽는다.
+을 마크다운으로 쓴다. 채점은 항상 Claude가 한 것만 읽는다.
 
 사용 예:
     python scripts/grid_report.py --run-id dbcmp6 --summary-out /tmp/summary.md --answers-out docs/dbcmp6_answers.md
@@ -48,12 +48,10 @@ def paired_summary(a: list[float], b: list[float]) -> dict:
 
 
 def load_scores(run: str, system: str) -> dict[tuple[str, str], dict[str, int]]:
-    out = {}
-    for f in sorted((RUNS_DIR / run / "judge_cache" / system).glob("*.json")):
-        ds, qid, _ = f.stem.split("__")
-        j = json.loads(f.read_text(encoding="utf-8"))
-        out[(ds, qid)] = {ax: int(j[ax]["score"]) for ax in AXES}
-    return out
+    from claude_judge import load_scores as load_round_scores
+
+    _, scores = load_round_scores(run, system)
+    return {(ds, qid): {ax: int(j[ax]["score"]) for ax in AXES} for (ds, qid, _), j in scores.items()}
 
 
 def load_raw(run: str, system: str) -> dict[tuple[str, str], dict]:
