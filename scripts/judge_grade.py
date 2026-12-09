@@ -4,7 +4,9 @@
 system prompt(루브릭 + 채점 지시)와 batch 하나만 받는다. 한 번의 호출이 batch 하나를 채점한다.
 
 사용 예:
-    python scripts/judge_grade.py --round-dir eval_resources/claude_judge/<round>
+    python scripts/judge_grade.py --round-dir eval_resources/claude_judge/<round> --why "<이 채점을 한 이유>"
+
+모든 batch를 채점하면 회차 폴더에 HTML 보고서를 만들고, `scripts/judge_index.py`로 그 폴더의 meta.json(시점, 직전 채점, 차이)을 적고 버전별 색인을 다시 만든다.
 """
 
 from __future__ import annotations
@@ -106,11 +108,19 @@ def main() -> None:
     ap.add_argument("--round-dir", required=True)
     ap.add_argument("--model", default="opus")
     ap.add_argument("--workers", type=int, default=4)
+    ap.add_argument("--why", help="이 채점을 한 이유(한 줄). 채점 색인에 들어간다")
+    ap.add_argument("--base", help="채점기 시험(probe)이 기준으로 삼은 공식 채점")
     a = ap.parse_args()
     round_dir = Path(a.round_dir)
     calls: list[dict] = []
     try:
         grade_round(round_dir, claude_ask(calls, a.model), a.workers)
+        import judge_index
+        import judge_report_html
+
+        judge_report_html.write_reports(round_dir)
+        judge_index.record(round_dir, a.why, a.base)
+        judge_index.build()
     finally:
         if calls:
             log = round_dir / "calls.json"

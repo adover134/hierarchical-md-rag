@@ -1,8 +1,8 @@
 """Claude 채점 한 회차를 팀의 HTML 보고서(`scripts/build_eval_report.py`)로 만든다.
 
 채점 입력(질문, 기대 답변, context, 생성 답변)과 채점 결과(4개 축 점수와 사유)를 문항별로 보여준다.
-저장된 파일만 읽고 점수를 바꾸지 않는다. 방식마다 `eval_resources/eval_results_<label>.json`과
-`eval_resources/eval_report_<label>.html`을 만든다(둘 다 git 제외).
+저장된 파일만 읽고 점수를 바꾸지 않는다. 회차 폴더 안에 (실행, 방식)마다
+`report_<run>_<방식>.html`을 만든다. 채점 색인(`scripts/judge_index.py`)이 이 파일로 연결한다.
 
 사용 예:
     python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/round19
@@ -27,8 +27,21 @@ def _read(path: Path) -> str:
     return path.read_text(encoding="utf-8") if path.exists() else ""
 
 
-def build_results(round_dir: Path, run: str, system: str, dataset: dict, runs_dir: Path = RUNS_DIR) -> dict:
-    """한 실행의 한 방식을 팀의 `eval_results` 형식으로 바꾼다. `judge_context`는 채점자가 받은 context다."""
+def _mean(values: list) -> float | None:
+    vals = [v for v in values if v is not None]
+    return round(sum(vals) / len(vals), 4) if vals else None
+
+
+def report_name(run: str | None, system: str | None) -> str:
+    return f"report_{run or 'norun'}_{SYSTEM_NAMES.get(system, system) or 'nosystem'}.html"
+
+
+def build_results(round_dir: Path, run: str | None, system: str | None, dataset: dict, runs_dir: Path = RUNS_DIR) -> dict:
+    """한 회차의 한 (실행, 방식)을 팀의 `eval_results` 형식으로 바꾼다. `judge_context`는 채점자가 받은 context다.
+
+    채점 점수와 평균은 이 회차의 results에서 계산한다(실행 폴더의 summary는 마지막으로 가져온 채점의 값이라 쓰지 않는다).
+    검색 지표, 검색 문서, 시간은 실행 폴더가 이 컴퓨터에 있을 때만 채운다.
+    """
     mapping = json.loads(_read(round_dir / "mapping.json"))
     items, scores, batch_of = {}, {}, {}
     for f in sorted((round_dir / "batches").glob("batch_*.json")):
@@ -37,24 +50,26 @@ def build_results(round_dir: Path, run: str, system: str, dataset: dict, runs_di
     for f in sorted((round_dir / "results").glob("batch_*.json")):
         scores.update(json.loads(_read(f)))
 
-    run_dir = runs_dir / run
-    raw = {(r["dataset"], r["id"]): r for r in json.loads(_read(run_dir / f"{system}_raw.json"))}
-    summary = json.loads(_read(run_dir / "summary.json"))
-    metrics = summary["systems"][system]["metrics"]
-    rows = {(r["dataset"], r["id"]): r for r in summary["systems"][system]["per_query"]}
+    run_dir = runs_dir / run if run else None
+    raw_path = run_dir / f"{system}_raw.json" if run_dir else None
+    raw = {(r["dataset"], r["id"]): r for r in json.loads(_read(raw_path))} if raw_path and raw_path.exists() else {}
+    summary = json.loads(_read(run_dir / "summary.json")) if run_dir and (run_dir / "summary.json").exists() else {}
+    sys_summary = summary.get("systems", {}).get(system, {})
+    metrics = sys_summary.get("metrics", {})
+    rows = {(r["dataset"], r["id"]): r for r in sys_summary.get("per_query", [])}
 
     per_query = []
     for item_id, origin in mapping.items():
-        if (origin["run"], origin["system"]) != (run, system):
+        if (origin.get("run"), origin.get("system")) != (run, system) or item_id not in scores:
             continue
-        key = (origin["dataset"], origin["id"])
-        item, record, row, question = items[item_id], raw[key], rows[key], dataset[key]
+        key = (origin.get("dataset"), origin.get("id"))
+        item, record, row, question = items[item_id], raw.get(key, {}), rows.get(key, {}), dataset.get(key, {})
         sources = [str(d.get("source", "")) for d in record.get("retrieved_docs") or []]
         per_query.append({
-            "id": key[1], "question": item["question"], "query_type": question.get("query_type", "unknown"),
+            "id": key[1] or item_id, "question": item["question"], "query_type": question.get("query_type", "unknown"),
             "memo": f"{batch_of[item_id]} · {item_id}",
-            "expected_answer": item["expected_answer"], "generated_answer": item["generated_answer"],
-            "judge_context": item["context"],
+            "expected_answer": item.get("expected_answer", ""), "generated_answer": item.get("generated_answer", ""),
+            "judge_context": item.get("context", ""),
             **({"verification": item["검증 결과"]} if "검증 결과" in item else {}),
             **({"asked": {"asked": item["질문이 묻는 정보"], "enough": item.get("질문이 해결되는 조건", "")}} if "질문이 묻는 정보" in item else {}),
             **{ax: scores[item_id][ax] for ax in AXES},
@@ -65,14 +80,15 @@ def build_results(round_dir: Path, run: str, system: str, dataset: dict, runs_di
             "retrieved_sources": list(dict.fromkeys(sources)), "latencies": record.get("latencies", {}),
         })
     per_query.sort(key=lambda q: (q["id"][0], int("".join(c for c in q["id"] if c.isdigit()) or 0)))
-    label = f"{run}_{SYSTEM_NAMES.get(system, system)}"
+    avg = {ax: _mean([(q[ax] or {}).get("score") for q in per_query]) for ax in AXES}
+    label = f"{run or '(run 없음)'}_{SYSTEM_NAMES.get(system, system) or '(system 없음)'}"
     return {
         "summary": {
-            "num_queries": metrics["n_queries"], "num_evaluated": metrics["n_scored"], "top_k": summary["top_k"],
-            "avg_correctness": metrics["correctness_all"], "avg_answer_coverage": metrics["answer_coverage_all"],
-            "avg_faithfulness": metrics["faithfulness_all"], "avg_context_relevance": metrics["context_relevance_all"],
-            "recall_at_k_source": metrics["source_recall_at_k"], "ndcg_source": metrics["source_ndcg"],
-            "recall_at_k_chunk": metrics["chunk_recall_at_k"], "num_chunk_labeled_queries": metrics["chunk_recall_labeled_n"],
+            "num_queries": len(per_query), "num_evaluated": len(per_query), "top_k": summary.get("top_k", 5),
+            "avg_correctness": avg["correctness"], "avg_answer_coverage": avg["answer_coverage"],
+            "avg_faithfulness": avg["faithfulness"], "avg_context_relevance": avg["context_relevance"],
+            "recall_at_k_source": metrics.get("source_recall_at_k"), "ndcg_source": metrics.get("source_ndcg"),
+            "recall_at_k_chunk": metrics.get("chunk_recall_at_k"), "num_chunk_labeled_queries": metrics.get("chunk_recall_labeled_n"),
         },
         "per_query": per_query,
         "meta": {
@@ -84,23 +100,31 @@ def build_results(round_dir: Path, run: str, system: str, dataset: dict, runs_di
     }
 
 
-def main() -> None:
-    from claude_judge import _load_dataset_items
+def write_reports(round_dir: Path, dataset: dict | None = None, runs_dir: Path = RUNS_DIR) -> list[Path]:
+    """회차 폴더 안에 (실행, 방식)마다 HTML 보고서를 쓴다."""
+    if dataset is None:
+        from claude_judge import _load_dataset_items
 
+        dataset = _load_dataset_items()
+    mapping = json.loads(_read(round_dir / "mapping.json"))
+    out = []
+    for run, system in sorted({(o.get("run"), o.get("system")) for o in mapping.values()}, key=str):
+        results = build_results(round_dir, run, system, dataset, runs_dir)
+        if not results["per_query"]:
+            continue
+        page = build_html(results).replace("<\\/script>", "</script>")  # 팀 script의 main과 같은 후처리
+        path = round_dir / report_name(run, system)
+        path.write_text(page, encoding="utf-8")
+        out.append(path)
+    return out
+
+
+def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--round-dir", required=True)
     a = ap.parse_args()
-    round_dir = Path(a.round_dir)
-    mapping = json.loads(_read(round_dir / "mapping.json"))
-    dataset = _load_dataset_items()
-    for run, system in sorted({(o["run"], o["system"]) for o in mapping.values()}):
-        results = build_results(round_dir, run, system, dataset)
-        label = f"{run}_{SYSTEM_NAMES.get(system, system)}"
-        out = REPO_ROOT / "eval_resources"
-        (out / f"eval_results_{label}.json").write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
-        page = build_html(results).replace("<\\/script>", "</script>")  # 팀 script의 main과 같은 후처리
-        (out / f"eval_report_{label}.html").write_text(page, encoding="utf-8")
-        print(out / f"eval_report_{label}.html")
+    for path in write_reports(Path(a.round_dir)):
+        print(path)
 
 
 if __name__ == "__main__":

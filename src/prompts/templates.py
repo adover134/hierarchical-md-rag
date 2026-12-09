@@ -167,7 +167,7 @@ ANSWER_GENERATION_FROM_EVIDENCE_PROMPT = """## 질문
 #
 # 배경: EVIDENCE_REFINEMENT_PROMPT(Stage 1)가 이미 검색 랭킹으로 정렬된 컨텍스트를 다시
 # LLM 판단으로 "관련 근거만 추려서" 압축하는데, 로컬 gpt-oss:20b에서는 이 재판단이 같은
-# 입력에도 실행마다 흔들려 정답 근거를 놓치는 사례(docs/BUGFIXES.md "m2/m19 교차검증"
+# 입력에도 실행마다 흔들려 정답 근거를 놓치는 사례(release_multi_agent/1.0 branch의 docs/BUGFIXES.md "m2/m19 교차검증"
 # 참고)가 실측됐다. 이 세 프롬프트는 AI_7-team `feature/kt2` 브랜치(`version1/
 # phase2_mvp_report.md`)의 6-agent 파이프라인을 충실히 이식한 대체 경로용이다 —
 # STEP_PLANNER_PROMPT(build_cot 대응)로 복합 질의를 검색 커버리지 단위(step)로 나누고,

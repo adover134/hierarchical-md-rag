@@ -1,0 +1,40 @@
+{
+ "round": "round29",
+ "kind": "공식",
+ "version": "next",
+ "graded_at": "2026-11-30T00:40:27+09:00",
+ "graded_at_source": "복원: commit 10d49ad 시각",
+ "rubric": "v6.3",
+ "grader": {
+  "call": "격리 호출",
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-5"
+  ],
+  "verify": "verify02",
+  "asked": "asked01",
+  "rubric_sha": "731a43fdf10d",
+  "instruction_sha": "5be7cf40c3e0"
+ },
+ "target": {
+  "teamcmp_20261130:team_on_cur_db": 40
+ },
+ "prev": "round28",
+ "changes": {
+  "채점기": [],
+  "환경": [
+   "새로 만든 답변 teamcmp_20261130"
+  ],
+  "대상": [
+   "teamcmp_20261130: team_on_cur_db (40개)"
+  ]
+ },
+ "why": "팀 process를 같은 DB, 단축 경로 켬, v6.3으로 비교",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [
+   "팀 code(RAG_project ce26e16)를 현재 DB 복사본으로 실행, 생성 model gpt-oss:20b-batch256"
+  ],
+  "대상": []
+ }
+}
