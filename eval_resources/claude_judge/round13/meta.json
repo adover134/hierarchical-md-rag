@@ -34,5 +34,8 @@
    "metadata 단계 도입, DB 다시 만듦(org, project_name 5건 변경, chunk 1,207개 같음)"
   ],
   "대상": []
- }
+ },
+ "batch_size": 10,
+ "attached": {},
+ "calls": []
 }
