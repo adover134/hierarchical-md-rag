@@ -1,0 +1,722 @@
+{
+ "j0001": {
+  "correctness": {
+   "score": 5,
+   "reason": "예산 608,881,900원(부가세 포함)을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심인 예산 금액을 빠짐없이 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "금액과 부가세 포함 여부가 context의 예산 항목에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context가 해당 공고의 예산 항목을 직접 담고 있다."
+  }
+ },
+ "j0002": {
+  "correctness": {
+   "score": 5,
+   "reason": "예산 245,339,600원(부가세 포함)을 정확히 제시했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 예산 금액을 빠짐없이 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "금액이 context의 예산 항목과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context가 쏘유팜 공고의 예산 정보를 직접 담고 있다."
+  }
+ },
+ "j0003": {
+  "correctness": {
+   "score": 5,
+   "reason": "사업기간 착공일로부터 60일간을 정확히 답했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 정보를 모두 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '라. 사업기간: 착공일로부터 60일간'과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context가 해당 공사의 사업기간을 직접 담고 있다."
+  }
+ },
+ "j0004": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 228,081,000원을 정확히 답했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 값을 빠짐없이 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 기초금액 항목에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context가 해당 공사의 기초금액 정보를 직접 담고 있다."
+  }
+ },
+ "j0005": {
+  "correctness": {
+   "score": 5,
+   "reason": "공사기간 90일을 정확히 답했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 정보를 포함했다."
+  },
+  "faithfulness": {
+   "score": 4,
+   "reason": "90일은 context에 있으나 '계약서에 명시', '공고문 및 계약서에 동일 기재'라는 근거 없는 서술이 덧붙었다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context의 입찰 사항 표에 공사기간 90일이 직접 있다."
+  }
+ },
+ "j0006": {
+  "correctness": {
+   "score": 5,
+   "reason": "납품기한 2026년 12월 31일을 정확히 답했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 정보를 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '바. 납품기한 : 2026. 12. 31.'과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context가 해당 구매 건의 납품기한을 직접 담고 있다."
+  }
+ },
+ "j0007": {
+  "correctness": {
+   "score": 2,
+   "reason": "240kW 파워뱅크 2기와 디스펜서 5기라는 구성을 '7기'로 합산해 서로 다른 장비를 하나의 설치대수로 잘못 표현했다."
+  },
+  "answer_coverage": {
+   "score": 2,
+   "reason": "파워뱅크와 디스펜서의 구분 및 각 수량이 누락됐다."
+  },
+  "faithfulness": {
+   "score": 3,
+   "reason": "숫자 2와 5는 context에 있으나 이를 합산한 '7기'는 context에 없는 추론이다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context에 설치대수 항목이 직접 명시돼 있다."
+  }
+ },
+ "j0008": {
+  "correctness": {
+   "score": 5,
+   "reason": "82.495% 이상, 최저가격순 적격심사, 종합평점 85점 이상이라는 기준을 모두 정확히 답했다('예상가격'은 사소한 표현 차이)."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 조건을 빠짐없이 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '8. 낙찰자 결정' 가항과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context가 낙찰자 결정 기준을 직접 담고 있다."
+  }
+ },
+ "j0009": {
+  "correctness": {
+   "score": 5,
+   "reason": "행사 기간 2026년 10월 20일~22일, 3일간을 정확히 답했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 모든 정보를 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 행사 기간 항목과 일치한다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context가 행사 기간을 직접 담고 있다."
+  }
+ },
+ "j0010": {
+  "correctness": {
+   "score": 5,
+   "reason": "접수 마감일시 2026년 8월 12일 15:00을 정확히 답했다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 정보를 포함했다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 입찰일정 표에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context가 입찰일정 표를 직접 담고 있다."
+  }
+ },
+ "j0011": {
+  "correctness": {
+   "score": 5,
+   "reason": "공사기간 120일로 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "핵심 값인 120일을 빠짐없이 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '공사기간: 착공일로부터 120일'에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "해당 공고문의 입찰 사항이 검색되어 답에 필요한 정보가 충분하다."
+  }
+ },
+ "j0012": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 100,000,000원으로 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "핵심 값인 기초금액을 그대로 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context 표의 1지역 기초금액 100,000,000에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "필요한 표는 포함되나 다른 지역과 도로조명 문서 등 부가 내용이 섞여 있다."
+  }
+ },
+ "j0013": {
+  "correctness": {
+   "score": 5,
+   "reason": "공사기간 60일로 기대 답변과 의미가 같다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "핵심 값인 60일을 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '공사기간: 착공일로부터 60일'에서 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "해당 사업 공고문이 검색되어 답에 필요한 정보가 충분하다."
+  }
+ },
+ "j0014": {
+  "correctness": {
+   "score": 5,
+   "reason": "착수일로부터 365일로 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 내용을 모두 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '과업기간: 착수일로부터 365일'에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "해당 감리용역 공고문이 검색되어 필요한 정보가 충분하다."
+  }
+ },
+ "j0015": {
+  "correctness": {
+   "score": 3,
+   "reason": "동복 납품기한은 정확하지만 하복 납품기한(2027.5.10)이 빠져 핵심 정보의 절반만 맞다."
+  },
+  "answer_coverage": {
+   "score": 3,
+   "reason": "동복·하복 두 기한 중 하복 기한이 누락되었다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "동복 2027.2.22.(월)은 context에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context에 동복과 하복 납품기한이 모두 명시되어 있다."
+  }
+ },
+ "j0016": {
+  "correctness": {
+   "score": 5,
+   "reason": "낙찰하한율 86.245%로 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "핵심 값을 빠짐없이 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '낙찰하한율: 86.245%'에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "해당 입찰 공고문의 낙찰자 결정 조항이 검색되어 충분하다."
+  }
+ },
+ "j0017": {
+  "correctness": {
+   "score": 5,
+   "reason": "계약기간 420일로 기대 답변과 의미가 같다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "핵심 값인 420일을 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '계약기간: 계약체결일로부터 420일'에서 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "해당 입찰 공고문이 검색되어 필요한 정보가 충분하다."
+  }
+ },
+ "j0018": {
+  "correctness": {
+   "score": 5,
+   "reason": "영남영농조합법인이 더 크다는 결론과 두 예산 금액이 모두 정확하다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "결론과 두 기관의 예산을 모두 포함한다."
+  },
+  "faithfulness": {
+   "score": 4,
+   "reason": "두 금액과 차액은 context로 확인되나 '≈60% 더 많은'은 기준이 모호한 추가 계산이다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "두 공고문이 모두 검색되었으나 진주올팜, 선문대 등 무관한 문서가 섞여 있다."
+  }
+ },
+ "j0019": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 285,125,000원으로 기대 답변의 주된 값과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "핵심 값인 기초금액을 포함하며 한글 표기 생략은 사소하다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "기초금액과 부가가치세 25,920,454원 모두 context에서 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "해당 공고문의 견적에 부치는 사항이 검색되어 충분하다."
+  }
+ },
+ "j0020": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 26,750,000원으로 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "핵심 값을 빠짐없이 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '기초금액: 금26,750,000원'에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "해당 사업 공고문이 검색되어 필요한 정보가 충분하다."
+  }
+ },
+ "j0021": {
+  "correctness": {
+   "score": 5,
+   "reason": "건축 공사가 더 크다는 결론과 건축 기초금액 368,467,000원이 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "비교 대상인 통신 공사의 기초금액 24,867,000원이 누락되었다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "건축 공사 기초금액 368,467,000원과 비교 결론이 context에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context에 건축과 통신 두 공사의 기초금액이 모두 포함되어 있다."
+  }
+ },
+ "j0022": {
+  "correctness": {
+   "score": 5,
+   "reason": "주된 값인 기초금액 102,000,000원이 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "주된 값은 포함했으나 괄호 안 추정가격과 부가가치세 내역은 빠졌다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "102,000,000원이 context의 기초금액 항목에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 사업의 기초금액 정보가 있으나 질문과 무관한 공고 내용도 섞여 있다."
+  }
+ },
+ "j0023": {
+  "correctness": {
+   "score": 5,
+   "reason": "주된 값인 기초금액 50,000,000원이 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "주된 값은 포함했으나 괄호 안 추정가격과 부가가치세 내역은 빠졌다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "50,000,000원이 context의 기초금액 항목에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 사업의 기초금액 정보가 있으나 예정가격 결정 방식 등 부수 내용도 포함되어 있다."
+  }
+ },
+ "j0024": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 390,000원이 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 값을 빠짐없이 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "390,000원이 context의 기초금액 항목에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 용역의 기초금액이 포함되어 있으나 불필요한 공고 세부 내용도 많다."
+  }
+ },
+ "j0025": {
+  "correctness": {
+   "score": 5,
+   "reason": "공사기간 착공일로부터 180일이 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 정보를 모두 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "착공일로부터 180일이 context에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 공사의 공사기간 정보가 있으나 무관한 안내 내용도 섞여 있다."
+  }
+ },
+ "j0026": {
+  "correctness": {
+   "score": 5,
+   "reason": "사업예산 99,000,000원이 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "주된 값은 포함했으나 부가가치세 포함 여부 표기가 빠졌다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "99,000,000원이 context의 사업예산 항목에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 구매 건의 사업예산이 있으나 구매내역 등 부수 내용도 포함되어 있다."
+  }
+ },
+ "j0027": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 33,690,000원이 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 값을 빠짐없이 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "33,690,000원이 context의 기초금액 항목에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 사업의 기초금액이 포함되어 있으나 정산 안내 등 무관한 내용도 있다."
+  }
+ },
+ "j0028": {
+  "correctness": {
+   "score": 5,
+   "reason": "사업예산 55,800,000원(부가세 포함)이 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 금액과 부가세 포함 여부를 모두 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "55,800,000원 부가세포함이 context에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 사업의 사업예산이 있으나 제출서류 등 질문과 무관한 내용도 많다."
+  }
+ },
+ "j0029": {
+  "correctness": {
+   "score": 5,
+   "reason": "주된 값인 기초금액 78,364,000원(부가세 포함)이 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "가스감지기와 THOR 금액은 포함했으나 추정가격 71,240,000원 기준이라는 점이 빠졌다."
+  },
+  "faithfulness": {
+   "score": 4,
+   "reason": "금액은 모두 context에 있으나 기초금액이 두 품목 금액으로 구성된다는 표현은 추정가격 기준 내역을 다소 부정확하게 옮긴 추론이다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 건의 기초금액 정보가 있으나 입찰참가자격 등 부수 내용도 많다."
+  }
+ },
+ "j0030": {
+  "correctness": {
+   "score": 5,
+   "reason": "한서대학교 용역이 더 크다는 결론과 220,000,000원, 150,000,000원 두 금액이 모두 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 결론과 두 사업예산을 빠짐없이 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "두 사업예산과 VAT 포함 여부, 계약 종료일이 모두 context에서 확인된다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "두 사업의 예산 정보가 모두 있으나 다른 사업의 사업예산 55,800,000원 줄 등 무관한 내용이 섞여 있다."
+  }
+ },
+ "j0031": {
+  "correctness": {
+   "score": 5,
+   "reason": "공사기간 착공일로부터 60일로 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 핵심 정보를 빠짐없이 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '공사기간: 착공일로부터 60일'에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 공고문이 검색되어 답을 포함하나 중복·부수 내용이 섞여 있다."
+  }
+ },
+ "j0032": {
+  "correctness": {
+   "score": 5,
+   "reason": "주된 값인 기초금액 387,660원과 동복 264,660원이 정확하다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "주된 값은 포함했으나 괄호 내 하복 123,000원 내역이 빠졌다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "기초금액과 동복 금액 모두 context에 그대로 있다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 공고의 기초금액 정보가 있으나 평가항목 등 불필요한 내용이 많다."
+  }
+ },
+ "j0033": {
+  "correctness": {
+   "score": 5,
+   "reason": "공사기간 120일로 기대 답변과 의미가 같다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "핵심 값인 120일을 포함하며 '착공일로부터'의 생략은 사소하다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '공사기간: 착공일로부터 120일'과 일치한다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 공고문이 검색되어 답을 포함하나 부수 내용이 섞여 있다."
+  }
+ },
+ "j0034": {
+  "correctness": {
+   "score": 5,
+   "reason": "주된 값인 추정금액 770,250,000원과 추정가격이 정확하다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "주된 값과 추정가격은 있으나 괄호 내 부가가치세 금액이 빠졌다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "추정금액과 추정가격이 context에 그대로 있다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context가 추정금액과 그 내역을 직접 포함한다."
+  }
+ },
+ "j0035": {
+  "correctness": {
+   "score": 5,
+   "reason": "주된 값인 계약체결일로부터 365일이 정확하다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "주된 값은 포함했으나 괄호 내 단가발주 180일 조건이 빠졌다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 계약기간 문구에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 공고의 계약기간이 포함되어 있으나 부수 내용이 섞여 있다."
+  }
+ },
+ "j0036": {
+  "correctness": {
+   "score": 5,
+   "reason": "기초금액 631,400,000원(부가가치세 포함)으로 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "기대 답변의 모든 정보를 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 기초금액 문구와 일치한다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 공고의 기초금액이 있으나 부수 내용이 섞여 있다."
+  }
+ },
+ "j0037": {
+  "correctness": {
+   "score": 5,
+   "reason": "주된 값인 기초금액 50,000,000원이 정확하다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "주된 값은 있으나 괄호 내 추정가격·부가세 내역이 빠졌다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 '기초금액: 50,000,000'과 일치한다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 공고의 금액 정보가 있으나 부수 내용이 섞여 있다."
+  }
+ },
+ "j0038": {
+  "correctness": {
+   "score": 5,
+   "reason": "동복 2027년 2월 19일(금), 하복 2027년 5월 7일(금)로 기대 답변과 일치한다."
+  },
+  "answer_coverage": {
+   "score": 5,
+   "reason": "동복·하복 납품기한을 모두 포함한다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 납품기한 및 계약조항에서 직접 확인된다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "해당 학교 공고의 납품기한이 여러 곳에 명확히 포함되어 있다."
+  }
+ },
+ "j0039": {
+  "correctness": {
+   "score": 5,
+   "reason": "주된 값인 기초금액 47,820,800원이 정확하다."
+  },
+  "answer_coverage": {
+   "score": 4,
+   "reason": "주된 값은 있으나 괄호 내 추정가격·부가가치세 내역이 빠졌다."
+  },
+  "faithfulness": {
+   "score": 5,
+   "reason": "context의 기초금액 문구와 일치한다."
+  },
+  "context_relevance": {
+   "score": 4,
+   "reason": "해당 공고의 기초금액이 있으나 부수 내용이 섞여 있다."
+  }
+ },
+ "j0040": {
+  "correctness": {
+   "score": 2,
+   "reason": "기대 답변은 240kW 파워뱅크 1기와 디스펜서 2기로 구분된 값인데 성격이 다른 설비를 합산한 '총 3기'만 제시해 핵심 정보가 부정확하다."
+  },
+  "answer_coverage": {
+   "score": 2,
+   "reason": "파워뱅크·디스펜서 구분과 240kW 사양이 모두 빠졌다."
+  },
+  "faithfulness": {
+   "score": 3,
+   "reason": "1기와 2기는 context에 있으나 이를 '총 3기'로 합산한 것은 context에 없는 추론이다."
+  },
+  "context_relevance": {
+   "score": 5,
+   "reason": "context가 해당 사업의 설치대수를 직접 포함한다."
+  }
+ }
+}
