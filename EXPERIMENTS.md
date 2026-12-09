@@ -134,20 +134,6 @@ python scripts/run_experiment.py report   --run-id main1 --write   # 표 출력 
 결과 파일은 `eval_resources/experiment_runs/<run-id>/`(git 추적 안 함)에 쌓인다: `<system>_raw.json`(원시 응답),
 `<system>_chunks.json`(DB 덤프), `<system>_build.json`(색인 시간), `summary.json`(지표·문항별 점수).
 
-## 엑셀 입력의 영향 (팀 시스템)
-
-입찰공고목록 엑셀에는 금액·사업 요약·본문 컬럼이 없다. 팀 시스템은 원래 이 값들이 채워진 `data_list.csv`를 쓰는 CSV 단축 경로를
-갖고 있어서, 변환한 CSV(해당 컬럼이 빈 값)에서는 금액류 질문에 의미 없는 답을 낸다. 드라이런(6문항)에서 확인된 예:
-
-- 질문: "송림리 마을만들기사업(건축,기계)의 기초금액은 얼마인가요?" → 팀 답변: "사업비는 `사업비`입니다." (`csv_short_circuit: true`)
-
-처음 계획에서는 "단축 경로가 값이 없으면 검색 경로로 넘어간다"고 가정했지만 실제로는 그렇지 않았다. 그래서 요청한 3개 시스템의
-측정은 그대로 두고, 같은 팀 DB·코드에서 `CSV_SHORTCIRCUIT_ENABLED=false`만 바꾼 **보조 변형**(`team_final_no_csv`)을 함께 측정해
-엑셀 입력으로 인한 영향을 분리해서 볼 수 있게 했다. 결과 표를 읽을 때 팀 시스템의 금액류 문항 점수는 이 영향이 섞여 있다.
-
-드라이런에서 함께 관찰한 것(문항 6개, 전체 결과 아님): 팀 DB의 표 청크는 `사업명: 사업위치, 2026 년 …: 영동군 일원, Col3: …`
-형태로 라벨이 뒤섞여 있다 — 이 프로젝트의 표 평탄화 수정이 겨냥한 문제와 같은 형태다.
-
 ## 표 지표: 로더 검출과 평탄화 분리
 
 표 정합률(종단)은 **로더가 표를 표 구조로 내놨는가**와 **평탄화가 `라벨: 값`으로 풀었는가**의 합산이라 어느 단계
@@ -556,41 +542,6 @@ DB 구축 단계의 누락을 로더 출력의 연속 8글자 조각이 최종 �
 앱은 컨텍스트 머리글과 출처에 `p.N`을 그대로 보여 주고 걸러내지 않는다. 그런데 최신 DB는 57개 문서 중 43개(HWP/HWPX 전부)가 `page_start=1`이다.
 kordoc 4.24.29의 JSON에는 블록별 `pageNumber`와 `pages`가 있고 청커는 `<<PAGE: N>>` 마커를 이미 해석하지만, 파서 skill이 마커를 내보내지 않는다.
 한글(HWP) 실제 쪽 번호와 맞는지는 검증하지 않았으므로 적용은 미룬다.
-
-## 실행 기록과 겪은 문제 (재현 시 참고)
-
-실험을 처음 돌릴 때 실제로 막혔던 지점과 해결을 순서대로 남긴다. 같은 환경에서는 위 "직접 실행하기"만 따르면
-되고, 아래는 왜 그렇게 설정했는지의 근거다.
-
-| 단계 | 상황 | 원인 | 조치 |
-|---|---|---|---|
-| prepare | 팀 전처리기는 `.hwpx`를 처리하지 않음 | `preprocessor.py`가 `.hwp`만 PDF로 변환 | 팀 코드는 그대로 두고 hwpx 18건을 LibreOffice로 먼저 PDF 변환(`prepare`가 자동 수행) |
-| build(팀) | 57/57 성공, 약 898초 | — | 문서별 시간은 `<run-id>/team_final_build.json` |
-| build(현재) | HWP/HWPX 42건 전부 실패 | ① 이 저장소의 변환 호출이 예전 `hwp2md` 명령에 의존(이 명령은 skill이 아니라 별도 서비스 패키지의 콘솔 스크립트이고, 이 머신에서는 그 editable 설치 경로가 사라져 있었음) ② 실행기가 실패를 "색인 완료"로 보고 | 변환을 **파서 skill의 `run_pipeline.py` 직접 호출**로 교체(`scripts/parser_bridge.py`, 위치는 `HWP_SKILL_DIR`). 실행기는 성공 건수가 코퍼스 문서 수와 다르면 오류로 중단하도록 수정 |
-| build(현재) | skill을 gpt-oss:20b로 돌리면 `JSONDecodeError: Expecting value: line 1 column 1` | skill 기본 백엔드(`--backend ollama`)는 Ollama 네이티브 `/api/chat`에 `think:false`+`format:json`을 보내는데 gpt-oss는 이를 따르지 않고 빈 응답을 돌려줌 | skill 문서(SKILL.md)의 OpenAI 호환 백엔드 사용: `--backend openai --base-url http://localhost:11434/v1 --api-key ollama-local` |
-| build(현재) | 위 백엔드로도 같은 오류 | Ollama `/v1` 기본 컨텍스트 4096토큰 — 실측: `prompt_tokens 4050 + completion_tokens 46 = 4096`, `finish_reason: length`, 본문은 비고 추론(reasoning)만 채워짐 | `OLLAMA_CONTEXT_LENGTH=32768`으로 Ollama 서버를 재기동 |
-| build(현재) | HWP/HWPX 42건 중 5건 실패(`HTTP 500`, 정확히 5분 경과) | skill이 LLM 호출에 300초 제한을 두는데, 후보가 많은 문서는 한 번의 Pass1b 호출이 8GB GPU에서 그보다 오래 걸림(기본 호출당 후보 70개) | skill 문서의 `--max-candidates-per-call`을 30으로 낮춰 전체를 다시 구축(`llm.parser_max_candidates_per_call`). 그래도 실패한 5건은 10으로 낮춰 재처리. 문서별 값은 `current_default_build.json`의 `parser_batch` 필드 |
-
-원인을 확인한 방법(재현 가능):
-
-```bash
-# 컨텍스트가 모자랄 때: finish_reason이 length이고 prompt+completion이 4096에 걸린다
-curl -s localhost:11434/v1/chat/completions -H 'Content-Type: application/json' \
-  -d '{"model":"gpt-oss:20b","messages":[{"role":"user","content":"..긴 프롬프트.."}],"max_tokens":4000,"response_format":{"type":"json_object"}}' \
-  | python3 -c "import sys,json;d=json.load(sys.stdin);print(d['choices'][0]['finish_reason'], d['usage'])"
-
-# skill 단독 검증(문서 1건, 로컬 gpt-oss:20b, 약 2분): 헤더(##/###)가 삽입된 Markdown이 나와야 한다
-python ~/project/korean_official_document_parser_skill/scripts/run_pipeline.py \
-  "RAG_프로세스_테스트_데이터_원본/2026년 임도구조개량사업_충청북도 영동군.hwpx" \
-  --pipeline-root /tmp/skill_probe --model gpt-oss:20b \
-  --backend openai --base-url http://localhost:11434/v1 --api-key ollama-local -o /tmp/skill_probe/out.md
-```
-
-단독 검증 결과(2026-10-31, RTX 4060 8GB 노트북): 후보 19개 중 헤더 15개 적용(`main_section` 2, `sub_section` 13), 약 2분.
-현 버전 색인은 hwp/hwpx 42건 × 문서당 수 분(GPU가 8GB라 모델이 CPU로 일부 오프로딩됨)이라 전체 한 시간 이상 걸린다.
-
-주의: `pkill -f "ollama serve"`처럼 명령줄 패턴으로 프로세스를 끄면 그 패턴을 포함한 자기 셸까지 종료될 수 있다. 서버를
-재기동할 때는 `pgrep -x ollama`로 PID를 확인해 `kill <PID>` 하는 편이 안전하다.
 
 ## 실험 결과
 
