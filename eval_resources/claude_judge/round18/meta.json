@@ -1,0 +1,33 @@
+{
+ "round": "round18",
+ "kind": "공식",
+ "version": "v1.4.0",
+ "graded_at": "2026-11-28T01:58:42+09:00",
+ "graded_at_source": "복원: commit 21ee602 시각",
+ "rubric": "v4",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "c798c8b6d633",
+  "instruction_sha": null
+ },
+ "target": {
+  "(run 없음):(system 없음)": 56
+ },
+ "prev": "round17",
+ "changes": {
+  "채점기": [
+   "루브릭 v3 → v4"
+  ],
+  "환경": [],
+  "대상": []
+ },
+ "why": "v3에서 n15의 맞는 값이 3점이라, Correctness와 Answer coverage를 질문·기대 답변·생성 답변만으로 판단하게 한 v4로 재채점",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "round": "round16",
+ "kind": "공식",
+ "version": "v1.4.0",
+ "graded_at": "2026-11-28T01:52:10+09:00",
+ "graded_at_source": "복원: commit 2f0e7f2 시각",
+ "rubric": "v2",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "985623627120",
+  "instruction_sha": null
+ },
+ "target": {
+  "eval_20261127:current_default": 40,
+  "eval_20261127:current_multi_agent": 40
+ },
+ "prev": "round15",
+ "changes": {
+  "채점기": [],
+  "환경": [
+   "새로 만든 답변 eval_20261127(commit 3d9c004)"
+  ],
+  "대상": [
+   "eval_20261127: current_default, current_multi_agent (각 40개)"
+  ]
+ },
+ "why": "현재 결과를 07 한 곳에 두기 위한 40문항 실행(eval_20261127)",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [
+   "1.3.2 + 목록 답 수정"
+  ],
+  "대상": []
+ }
+}

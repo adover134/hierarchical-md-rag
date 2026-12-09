@@ -1,0 +1,38 @@
+{
+ "round": "round15",
+ "kind": "공식",
+ "version": "v1.4.0",
+ "graded_at": "2026-11-27T01:31:28+09:00",
+ "graded_at_source": "복원: commit 3d10835 시각",
+ "rubric": "v2",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "985623627120",
+  "instruction_sha": null
+ },
+ "target": {
+  "listfix_judge:after": 2,
+  "listfix_judge:before": 2
+ },
+ "prev": "round14",
+ "changes": {
+  "채점기": [],
+  "환경": [
+   "새로 만든 답변 listfix_judge"
+  ],
+  "대상": [
+   "listfix_judge: after, before (각 2개)"
+  ]
+ },
+ "why": "목록 답 수정 전후 2문항",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [
+   "목록 답이 후처리에서 잘리던 문제 수정"
+  ],
+  "대상": []
+ }
+}

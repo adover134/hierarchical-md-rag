@@ -1,0 +1,36 @@
+{
+ "round": "round21",
+ "kind": "공식",
+ "version": "v1.4.0",
+ "graded_at": "2026-11-28T16:10:33+09:00",
+ "graded_at_source": "복원: commit acc6b77 시각",
+ "rubric": "v5",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "ee31f90e3a30",
+  "instruction_sha": "07cd3bcb4a99"
+ },
+ "target": {
+  "eval_20261127:current_default": 40,
+  "eval_20261127:current_multi_agent": 40
+ },
+ "prev": "round19",
+ "changes": {
+  "채점기": [
+   "채점 지시 변경"
+  ],
+  "환경": [],
+  "대상": []
+ },
+ "why": "채점 context에 답변 model이 받는 것과 같은 문서 표시 줄(머리글)을 붙여 재채점",
+ "changes_manual": {
+  "채점기": [
+   "채점 context의 chunk마다 머리글(공고명, 문서, 쪽, 기관명) 추가"
+  ],
+  "환경": [],
+  "대상": []
+ }
+}

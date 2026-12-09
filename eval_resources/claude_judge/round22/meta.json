@@ -1,0 +1,41 @@
+{
+ "round": "round22",
+ "kind": "공식",
+ "version": "v1.4.0",
+ "graded_at": "2026-11-28T16:10:33+09:00",
+ "graded_at_source": "복원: commit acc6b77 시각",
+ "rubric": "v6",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "8ba90f9c41db",
+  "instruction_sha": "aa1e2280b28a"
+ },
+ "target": {
+  "eval_20261128:current_default": 40,
+  "eval_20261128:current_multi_agent": 40
+ },
+ "prev": "round21",
+ "changes": {
+  "채점기": [
+   "루브릭 v5 → v6",
+   "채점 지시 변경"
+  ],
+  "환경": [
+   "새로 만든 답변 eval_20261128(commit 5c1e49b)"
+  ],
+  "대상": [
+   "eval_20261128: current_default, current_multi_agent (각 40개)"
+  ]
+ },
+ "why": "1.4.0: 승인 없이 늘어난 규칙을 빼고 추가 기준 4를 붙인 v6, 새 실행(eval_20261128)",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [
+   "1.4.0 code로 새로 실행"
+  ],
+  "대상": []
+ }
+}

@@ -1,0 +1,26 @@
+{
+ "round": "probe_wrong_doc",
+ "kind": "시험",
+ "version": "v1.4.0",
+ "graded_at": "2026-11-28T16:10:33+09:00",
+ "graded_at_source": "복원: commit acc6b77 시각",
+ "rubric": "v6",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "8ba90f9c41db",
+  "instruction_sha": "f1f092a98cab"
+ },
+ "target": {
+  "(run 없음):current_default": 12,
+  "(run 없음):current_multi_agent": 4
+ },
+ "why": "다른 공고의 context로 바꿔 넣기(원본 검증 전)",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}
