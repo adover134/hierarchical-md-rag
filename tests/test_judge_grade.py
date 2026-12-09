@@ -9,28 +9,33 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 
 import judge_grade  # noqa: E402
-from judge_grade import BASE_INSTRUCTION, batch_schema, grade_round, system_prompt  # noqa: E402
+from claude_judge import read_meta, start_round, write_json, write_meta  # noqa: E402
+from judge_grade import batch_schema, grade_round, system_prompt  # noqa: E402
 
 AXES = ("correctness", "answer_coverage", "faithfulness", "context_relevance")
+PROMPT = '루브릭 전문\n\n## 채점 지시\n항목의 "질문이 묻는 정보"를 먼저 읽는다.\n'
 
 
-def _round(tmp_path, batches=(("j0001", "j0002"), ("j0003",))):
-    (tmp_path / "batches").mkdir(parents=True)
-    (tmp_path / "rubric.md").write_text("루브릭 전문", encoding="utf-8")
-    (tmp_path / "instruction.txt").write_text(BASE_INSTRUCTION + "\n검증 지시\n", encoding="utf-8")
-    for n, ids in enumerate(batches, 1):
-        items = [{"item_id": i, "question": f"질문 {i}", "질문이 묻는 정보": "값"} for i in ids]
-        (tmp_path / "batches" / f"batch_{n:02d}.json").write_text(json.dumps(items, ensure_ascii=False), encoding="utf-8")
-    return tmp_path
+def _round(tmp_path, ids=("j0001", "j0002", "j0003"), asked=True):
+    rd = tmp_path / "round1"
+    items = [{"item_id": i, "question": f"질문 {i}"} for i in ids]
+    mapping = {i: {"run": "r", "system": "s", "dataset": "new20", "id": f"m{n}", "repeat": 1} for n, i in enumerate(ids, 1)}
+    start_round(rd, items, mapping, batch_size=2)
+    (rd / "prompt.md").write_text(PROMPT, encoding="utf-8")
+    if asked:
+        (tmp_path / "asked01").mkdir()
+        write_json(tmp_path / "asked01" / "asked.json",
+                   {f"new20/m{n}": {"question": f"질문 {i}", "asked": "값", "enough": "알면 해결"} for n, i in enumerate(ids, 1)})
+        write_meta(rd, {**read_meta(rd), "attached": {"asked": "asked01"}})
+    return rd
 
 
 def _scores(items):
     return {i["item_id"]: {a: {"score": 5, "reason": "ok"} for a in AXES} for i in items}
 
 
-def test_system_prompt_is_the_rubric_followed_by_the_grading_instruction(tmp_path):
-    rd = _round(tmp_path)
-    assert system_prompt(rd) == "루브릭 전문\n\n## 채점 지시\n" + BASE_INSTRUCTION + "\n검증 지시\n"
+def test_system_prompt_is_the_saved_prompt(tmp_path):
+    assert system_prompt(_round(tmp_path)) == PROMPT
 
 
 def test_schema_requires_every_item_and_every_axis():
@@ -41,44 +46,48 @@ def test_schema_requires_every_item_and_every_axis():
     assert item["properties"]["correctness"]["properties"]["score"] == {"type": "integer", "minimum": 0, "maximum": 5}
 
 
-def test_each_batch_is_sent_alone_and_its_results_are_written(tmp_path):
+def test_each_batch_is_sent_alone_with_the_attached_fields_and_scores_go_to_one_file(tmp_path):
     rd, sent = _round(tmp_path), []
 
     def ask(system, message, schema):
-        sent.append((system, message, schema["required"]))
+        sent.append((system, json.loads(message), schema["required"]))
         return _scores(json.loads(message))
 
     grade_round(rd, ask, workers=1)
     assert [s[2] for s in sent] == [["j0001", "j0002"], ["j0003"]]
-    assert all(s[0] == system_prompt(rd) and "질문 j0003" not in sent[0][1] for s in sent)
-    assert set(json.loads((rd / "results" / "batch_01.json").read_text(encoding="utf-8"))) == {"j0001", "j0002"}
+    assert all(s[0] == PROMPT for s in sent)
+    assert sent[0][1][0] == {"item_id": "j0001", "question": "질문 j0001", "질문이 묻는 정보": "값", "질문이 해결되는 조건": "알면 해결"}
+    assert set(json.loads((rd / "results.json").read_text(encoding="utf-8"))) == {"j0001", "j0002", "j0003"}
+    assert not (rd / "results").exists() and not (rd / "batches").exists()
 
 
-def test_finished_batches_are_kept_and_invalid_replies_are_not_written(tmp_path):
-    rd = _round(tmp_path)
-    (rd / "results").mkdir()
-    (rd / "results" / "batch_01.json").write_text('{"kept": 1}', encoding="utf-8")
-    with pytest.raises(RuntimeError, match="batch_02"):
-        grade_round(rd, lambda system, message, schema: {}, workers=1)
-    assert (rd / "results" / "batch_01.json").read_text(encoding="utf-8") == '{"kept": 1}'
-    assert not (rd / "results" / "batch_02.json").exists()
-
-
-def test_grading_stops_when_an_item_lacks_what_the_question_asks(tmp_path):
+def test_graded_items_are_kept_and_invalid_replies_are_not_written(tmp_path):
     rd, sent = _round(tmp_path), []
-    path = rd / "batches" / "batch_02.json"
-    path.write_text(json.dumps([{"item_id": "j0003", "question": "q"}]), encoding="utf-8")
-    with pytest.raises(RuntimeError, match="j0003"):
+    kept = {"j0001": "kept", "j0002": "kept"}
+    write_json(rd / "results.json", kept)
+
+    def bad(system, message, schema):
+        sent.append(schema["required"])
+        return {}
+
+    with pytest.raises(RuntimeError, match="batch_02"):
+        grade_round(rd, bad, workers=1)
+    assert sent == [["j0003"]]
+    assert json.loads((rd / "results.json").read_text(encoding="utf-8")) == kept
+
+
+def test_grading_stops_when_the_prompt_uses_what_the_question_asks_but_it_is_not_attached(tmp_path):
+    rd, sent = _round(tmp_path, asked=False), []
+    with pytest.raises(RuntimeError, match="j0001"):
         grade_round(rd, lambda *a: sent.append(a), workers=1)
     assert sent == []  # 한 batch도 보내지 않는다
 
 
-def test_a_round_whose_instruction_does_not_use_the_field_is_graded_without_it(tmp_path):
-    rd = _round(tmp_path, batches=(("j0001",),))
-    (rd / "instruction.txt").write_text("예전 지시문\n", encoding="utf-8")
-    (rd / "batches" / "batch_01.json").write_text(json.dumps([{"item_id": "j0001", "question": "q"}]), encoding="utf-8")
+def test_a_prompt_that_does_not_use_the_field_is_graded_without_it(tmp_path):
+    rd = _round(tmp_path, ids=("j0001",), asked=False)
+    (rd / "prompt.md").write_text("예전 지시문\n", encoding="utf-8")
     grade_round(rd, lambda system, message, schema: _scores(json.loads(message)), workers=1)
-    assert (rd / "results" / "batch_01.json").exists()
+    assert "j0001" in json.loads((rd / "results.json").read_text(encoding="utf-8"))
 
 
 def test_the_grader_call_has_no_instruction_files_no_tools_and_an_empty_folder(monkeypatch):

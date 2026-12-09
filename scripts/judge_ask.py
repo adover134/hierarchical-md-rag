@@ -5,6 +5,7 @@
 사용 예:
     python scripts/judge_ask.py run --out eval_resources/claude_judge/<name>/asked.json
     python scripts/judge_ask.py attach --round-dir eval_resources/claude_judge/<round> --asked <asked.json>
+`attach`는 채점 폴더의 meta.json에 이 폴더를 적는다(결과는 복사하지 않는다). 호출 기록은 그 폴더의 meta.json `calls`에 둔다.
 """
 
 from __future__ import annotations
@@ -19,12 +20,11 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from claude_judge import DATASETS, REPO_ROOT  # noqa: E402
+from claude_judge import ASKED_KEY, DATASETS, ENOUGH_KEY, REPO_ROOT, attach_source, read_meta, write_meta  # noqa: E402
 from judge_agents import agent_body  # noqa: E402
 from judge_grade import claude_ask  # noqa: E402
 
-KEY = "질문이 묻는 정보"
-ENOUGH_KEY = "질문이 해결되는 조건"
+KEY = ASKED_KEY
 
 
 def load_questions(root: Path = REPO_ROOT) -> dict[str, str]:
@@ -50,19 +50,8 @@ def ask_questions(questions: dict[str, str], ask: Callable[[str, str, dict], dic
     return {key: {"question": questions[key], **{f: reply[i][f].strip() for f in ("asked", "enough")}} for i, key in ids.items()}
 
 
-def attach(round_dir: Path, asked: dict[str, dict]) -> None:
-    mapping = json.loads((round_dir / "mapping.json").read_text(encoding="utf-8"))
-    for path in sorted((round_dir / "batches").glob("batch_*.json")):
-        items = json.loads(path.read_text(encoding="utf-8"))
-        for item in items:
-            origin = mapping[item["item_id"]]
-            entry = asked[f"{origin['dataset']}/{origin['id']}"]
-            if entry["question"] != item["question"]:
-                raise ValueError(f"{origin['id']}: 질문이 달라 붙일 수 없다")
-            item[KEY] = entry["asked"]
-            if "enough" in entry:
-                item[ENOUGH_KEY] = entry["enough"]
-        path.write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
+def attach(round_dir: Path, asked_file: Path) -> None:
+    attach_source(round_dir, "asked", asked_file)
 
 
 def main() -> None:
@@ -76,7 +65,7 @@ def main() -> None:
     t.add_argument("--asked", required=True)
     a = ap.parse_args()
     if a.cmd == "attach":
-        attach(Path(a.round_dir), json.loads(Path(a.asked).read_text(encoding="utf-8")))
+        attach(Path(a.round_dir), Path(a.asked))
         print(f"'{KEY}'를 붙임 → {a.round_dir}")
         return
     out = Path(a.out)
@@ -84,7 +73,7 @@ def main() -> None:
     calls: list[dict] = []
     result = ask_questions(load_questions(), claude_ask(calls, a.model))
     out.write_text(json.dumps(result, ensure_ascii=False, indent=1), encoding="utf-8")
-    (out.parent / "calls.json").write_text(json.dumps(calls, ensure_ascii=False, indent=1), encoding="utf-8")
+    write_meta(out.parent, {**read_meta(out.parent), "calls": calls})
     print(f"질문 {len(result)}개 → {out}")
 
 

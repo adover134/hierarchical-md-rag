@@ -33,8 +33,6 @@ INDEX_DIR = JUDGE_DIR / "index"
 HISTORY = REPO_ROOT / "eval_resources" / "eval_history.jsonl"
 KST = timezone(timedelta(hours=9))
 NEXT = "next"
-VERIFY_KEY = "검증 결과"
-ASKED_KEY = "질문이 묻는 정보"  # judge_ask.KEY와 같다
 AUTO_KEYS = ("rubric", "grader", "target")  # record가 매번 다시 계산하는 칸
 
 
@@ -50,55 +48,35 @@ def _sort_key(name: str) -> tuple:
     return tuple(int(t) if t.isdigit() else t for t in re.split(r"(\d+)", name))
 
 
-def _hash(path: Path) -> str | None:
-    return hashlib.sha256(path.read_bytes()).hexdigest()[:12] if path.exists() else None
+def _hash(text: str | None) -> str | None:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:12] if text is not None else None
 
 
-def _items(round_dir: Path) -> list[dict]:
-    return [item for p in sorted((round_dir / "batches").glob("batch_*.json"))
-            for item in json.loads(p.read_text(encoding="utf-8"))]
-
-
-def _match_source(round_dir: Path, items: list[dict], key: str, file_name: str, field: str) -> str | None:
-    """batch에 붙은 값이 어느 전처리 폴더의 것인지 내용으로 찾는다."""
-    mapping_path = round_dir / "mapping.json"
-    attached = [i for i in items if key in i]
-    if not attached or not mapping_path.exists():
-        return None
-    mapping = json.loads(mapping_path.read_text(encoding="utf-8"))
-    for src in sorted(JUDGE_DIR.glob(f"*/{file_name}"), key=lambda p: _sort_key(p.parent.name), reverse=True):
-        data = json.loads(src.read_text(encoding="utf-8"))
-        ok = True
-        for item in attached:
-            origin = mapping.get(item["item_id"], {})
-            entry = data.get(f"{origin.get('dataset')}/{origin.get('id')}")
-            if entry is None or entry.get(field) != item[key]:
-                ok = False
-                break
-        if ok:
-            return src.parent.name
-    return "알 수 없음"
+PROMPT_SPLIT = "\n\n## 채점 지시\n"  # claude_judge.base_prompt: 루브릭 + 이 줄 + 채점 지시
 
 
 def collect(round_dir: Path) -> dict:
     """폴더의 파일에서 자동으로 알 수 있는 값."""
-    items = _items(round_dir) if (round_dir / "batches").exists() else []
-    calls_path = round_dir / "calls.json"
-    calls = json.loads(calls_path.read_text(encoding="utf-8")) if calls_path.exists() else []
-    version_file = round_dir / "rubric_version.txt"
+    meta = json.loads((round_dir / "meta.json").read_text(encoding="utf-8")) if (round_dir / "meta.json").exists() else {}
+    prompt_path = round_dir / "prompt.md"
+    rubric = instruction = None
+    if prompt_path.exists():
+        rubric, _, instruction = prompt_path.read_text(encoding="utf-8").partition(PROMPT_SPLIT)
+    calls = meta.get("calls") or []
+    attached = meta.get("attached") or {}
     target: Counter = Counter()
     if (round_dir / "mapping.json").exists():
         for v in json.loads((round_dir / "mapping.json").read_text(encoding="utf-8")).values():
             target[f"{v.get('run') or '(run 없음)'}:{v.get('system') or '(system 없음)'}"] += 1
     return {
-        "rubric": version_file.read_text(encoding="utf-8").strip() if version_file.exists() else ("v1" if items else None),
+        "rubric": meta.get("rubric"),
         "grader": {
             "call": "격리 호출" if calls else "subagent",
             "models": sorted({m for c in calls for m in c.get("models", [])}),
-            "verify": _match_source(round_dir, items, VERIFY_KEY, "verification.json", "result"),
-            "asked": _match_source(round_dir, items, ASKED_KEY, "asked.json", "asked"),
-            "rubric_sha": _hash(round_dir / "rubric.md"),
-            "instruction_sha": _hash(round_dir / "instruction.txt"),
+            "verify": attached.get("verify"),
+            "asked": attached.get("asked"),
+            "rubric_sha": _hash(rubric),
+            "instruction_sha": _hash(instruction),
         },
         "target": dict(sorted(target.items())),
     }
@@ -166,7 +144,9 @@ def target_text(target: dict[str, int]) -> str:
 def load_all() -> dict[str, dict]:
     metas = {}
     for p in JUDGE_DIR.glob("*/meta.json"):
-        metas[p.parent.name] = json.loads(p.read_text(encoding="utf-8"))
+        meta = json.loads(p.read_text(encoding="utf-8"))
+        if meta.get("graded_at"):  # 아직 채점하지 않은 폴더는 색인에 넣지 않는다
+            metas[p.parent.name] = meta
     return metas
 
 
@@ -221,9 +201,8 @@ def _changes(meta: dict, part: str) -> list[str]:
 
 
 def _reports(name: str) -> str:
-    """회차 폴더의 HTML 보고서 링크(색인 파일은 index/ 안에 있다)."""
-    files = sorted((JUDGE_DIR / name).glob("report_*.html"))
-    return "<br>".join(f"[{f.stem.removeprefix('report_')}](../{name}/{f.name})" for f in files) or "—"
+    """채점 기록(report.html) 링크(색인 파일은 index/ 안에 있다)."""
+    return f"[채점 기록](../{name}/report.html)" if (JUDGE_DIR / name / "report.html").exists() else "—"
 
 
 def _date(meta: dict) -> str:
@@ -248,7 +227,7 @@ def render_version(version: str, rows: list[dict], baseline: tuple[str, str] | N
         lines.append("- (복원): 시점은 그 폴더를 추가한 commit 날짜이고, 변경 내용은 문서에서 복원했다.")
     lines.append("")
     if official or baseline:
-        lines += ["## 공식 채점", "", "| 시점 | 채점 | 직전 | 루브릭 | 채점기 변경 | 환경 변경 | 대상 | 이유 | 결과(HTML) |", "|---|---|---|---|---|---|---|---|---|"]
+        lines += ["## 공식 채점", "", "| 시점 | 채점 | 직전 | 루브릭 | 채점기 변경 | 환경 변경 | 대상 | 이유 | 채점 기록 |", "|---|---|---|---|---|---|---|---|---|"]
     if baseline:
         b = metas[baseline[1]]
         lines.append(f"| {_date(b)} | `{b['round']}` (초기 상태) | — | {b['rubric']} | — | — | — | {baseline[0]}의 마지막 공식 채점 | {_reports(b['round'])} |")
@@ -260,7 +239,7 @@ def render_version(version: str, rows: list[dict], baseline: tuple[str, str] | N
         lines.append("")
     if probes:
         lines += ["## 채점기 시험", "",
-                  "| 시점 | 시험 | 기준 채점 | 루브릭 | 시험한 것 | 결과(HTML) |", "|---|---|---|---|---|---|"]
+                  "| 시점 | 시험 | 기준 채점 | 루브릭 | 시험한 것 | 채점 기록 |", "|---|---|---|---|---|---|"]
         for m in probes:
             lines.append(f"| {_date(m)} | `{m['round']}` | {('`' + m['base'] + '`') if m.get('base') else '—'} | {m['rubric']} | {_cell([m['why']] if m.get('why') else [])} | {_reports(m['round'])} |")
         lines.append("")

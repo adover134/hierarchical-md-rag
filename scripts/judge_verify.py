@@ -5,9 +5,10 @@
 
 사용 예:
     python scripts/judge_search.py build          # 원본 문서의 검색 자료. 공고 목록은 실행할 때 엑셀에서 읽는다
-    python scripts/judge_verify.py run --out eval_resources/claude_judge/<round>/verification.json
+    python scripts/judge_verify.py run --out eval_resources/claude_judge/<verify>/verification.json
     python scripts/judge_verify.py attach --round-dir eval_resources/claude_judge/<round> --verification <위 파일>
-`attach`는 batch의 항목마다 "검증 결과"를 붙이고 지시문에 두 줄을 더한다. 채점(2단계)은 `scripts/judge_grade.py`가 한다.
+`attach`는 채점 폴더의 meta.json에 이 검증 폴더를 적고(결과는 복사하지 않는다), 채점 지시(prompt.md)에 한 줄을 더한다.
+채점(2단계)은 `scripts/judge_grade.py`가 한다.
 """
 
 from __future__ import annotations
@@ -28,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from judge_agents import agent_body, judge_sections  # noqa: E402
 from judge_excel import excel_text, read_notices  # noqa: E402
-from judge_grade import BASE_INSTRUCTION  # noqa: E402
+from claude_judge import attach_source  # noqa: E402
 from judge_search import CORPUS_PATH, docs_text, load_corpus, search_text, show_text  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -116,19 +117,13 @@ def target_matches(result: dict, sources: list[str]) -> bool:
     return found == {_stem(s) for s in sources}
 
 
-def attach(round_dir: Path, verification: dict) -> None:
-    """batch의 항목마다 그 문항의 검증 결과를 붙이고, 지시문에 대조하라는 한 줄을 더한다."""
-    mapping = json.loads((round_dir / "mapping.json").read_text(encoding="utf-8"))
-    for path in sorted((round_dir / "batches").glob("batch_*.json")):
-        items = json.loads(path.read_text(encoding="utf-8"))
-        for item in items:
-            origin = mapping[item["item_id"]]
-            item["검증 결과"] = verification[f"{origin['dataset']}/{origin['id']}"]["result"]
-        path.write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
-    instruction = round_dir / "instruction.txt"
-    text = instruction.read_text(encoding="utf-8") if instruction.exists() else BASE_INSTRUCTION
+def attach(round_dir: Path, verification_file: Path) -> None:
+    """채점 폴더에 검증 폴더를 연결하고, 채점 지시에 검증 결과와 대조하라는 한 줄을 더한다."""
+    attach_source(round_dir, "verify", verification_file)
+    prompt = round_dir / "prompt.md"
+    text = prompt.read_text(encoding="utf-8")
     if INSTRUCTION_LINE not in text:
-        instruction.write_text(text.rstrip("\n") + "\n" + INSTRUCTION_LINE + "\n", encoding="utf-8")
+        prompt.write_text(text.rstrip("\n") + "\n" + INSTRUCTION_LINE + "\n", encoding="utf-8")
 
 
 def cmd_run(a: argparse.Namespace) -> None:
@@ -170,7 +165,7 @@ def main() -> None:
     t = sub.add_parser("attach")
     t.add_argument("--round-dir", required=True)
     t.add_argument("--verification", required=True)
-    t.set_defaults(fn=lambda a: attach(Path(a.round_dir), json.loads(Path(a.verification).read_text(encoding="utf-8"))))
+    t.set_defaults(fn=lambda a: attach(Path(a.round_dir), Path(a.verification)))
     a = ap.parse_args()
     a.fn(a)
 

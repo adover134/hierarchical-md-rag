@@ -8,7 +8,7 @@ import yaml
 import run_experiment as R
 
 
-def _setup(tmp_path):
+def _setup(tmp_path, monkeypatch):
     ds = tmp_path / "ds.yaml"
     ds.write_text(yaml.safe_dump([
         {"id": "a1", "question": "기초금액은?", "expected_answer": "기초금액은 285,125,000원입니다.",
@@ -29,7 +29,7 @@ def _setup(tmp_path):
         "systems": [{"name": "sysA", "title": "시스템 A", "kind": "current", "project_root": str(tmp_path), "env": {}}],
     }
     rd = tmp_path / "runs" / "r1"
-    (rd / "judge_cache" / "sysA").mkdir(parents=True)
+    rd.mkdir(parents=True)
     raw = [
         {"dataset": "d1", "id": "a1", "repeat": 1, "answer": "285,125,000원", "evidence": "",
          "retrieved_docs": [{"source": "문서A_기관.hwpx", "content": "기초금액 285,125,000원", "chunk_id": "c1", "score": 0.9}],
@@ -45,17 +45,27 @@ def _setup(tmp_path):
         {"id": "c3", "text": "공사기간: 착공일로부터 60일", "source": "문서B_기관.pdf", "section_level1": "N/A", "section_level2": "N/A"},
     ]
     (rd / "sysA_chunks.json").write_text(json.dumps(chunks, ensure_ascii=False), encoding="utf-8")
-    for key, score in (("a1", 5), ("a2", 1)):
-        judge = {k: {"score": score, "reason": ""} for k in ("correctness", "answer_coverage", "faithfulness", "context_relevance")}
-        (rd / "judge_cache" / "sysA" / f"d1__{key}__1.json").write_text(json.dumps(judge), encoding="utf-8")
+    import claude_judge
+
+    jd = tmp_path / "judge" / "round1"
+    jd.mkdir(parents=True)
+    axes = ("correctness", "answer_coverage", "faithfulness", "context_relevance")
+    claude_judge.write_json(jd / "mapping.json", {f"j{key}": {"run": "r1", "system": "sysA", "dataset": "d1", "id": key, "repeat": 1}
+                                                  for key in ("a1", "a2")})
+    claude_judge.write_json(jd / "results.json", {f"j{key}": {k: {"score": score, "reason": ""} for k in axes}
+                                                  for key, score in (("a1", 5), ("a2", 1))})
+    claude_judge.write_json(jd / "meta.json", {"graded_at": "2026-01-01T00:00:00+09:00"})
+    monkeypatch.setattr(claude_judge, "JUDGE_DIR", tmp_path / "judge")
     return cfg, rd
 
 
-def test_evaluate_and_report(tmp_path):
-    cfg, rd = _setup(tmp_path)
+def test_evaluate_and_report(tmp_path, monkeypatch):
+    cfg, rd = _setup(tmp_path, monkeypatch)
     args = argparse.Namespace(run_id="r1", systems=None, write=False)
     R.cmd_evaluate(cfg, args)
-    m = json.loads((rd / "summary.json").read_text(encoding="utf-8"))["systems"]["sysA"]["metrics"]
+    sysA = json.loads((rd / "summary.json").read_text(encoding="utf-8"))["systems"]["sysA"]
+    m = sysA["metrics"]
+    assert sysA["judge_round"] == "round1"
 
     assert m["n_scored"] == 2 and m["n_errors"] == 0
     assert m["correctness_all"] == 3.0 and m["correctness_existing"] == 3.0
@@ -79,8 +89,8 @@ def test_evaluate_and_report(tmp_path):
     assert "시스템 A" in text and "Context Hit Rate@3" in text and "청크 길이 평균" in text
 
 
-def test_remote_endpoint_is_not_reported_as_free(tmp_path):
-    cfg, rd = _setup(tmp_path)
+def test_remote_endpoint_is_not_reported_as_free(tmp_path, monkeypatch):
+    cfg, rd = _setup(tmp_path, monkeypatch)
     cfg["llm"]["base_url"] = "https://api.openai.com/v1"
     R.cmd_evaluate(cfg, argparse.Namespace(run_id="r1", systems=None, write=False))
     m = json.loads((rd / "summary.json").read_text(encoding="utf-8"))["systems"]["sysA"]["metrics"]

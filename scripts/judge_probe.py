@@ -1,6 +1,6 @@
 """채점기 시험: 저장된 채점 회차에서 시험 묶음을 만들고, 채점 결과가 통과 기준에 맞는지 판정한다.
 
-시험 항목은 답과 context를 일부러 바꾼 것이다. 점수는 답의 점수가 아니며 `claude_judge.py import`로 가져오지 않는다.
+시험 항목은 답과 context를 일부러 바꾼 것이다. 점수는 답의 점수가 아니다(`probe*` 폴더는 evaluate가 읽지 않는다).
 
   build  원본 회차의 감점 항목 + 사례 file의 항목에 검증 결과와 "질문이 묻는 정보"를 붙여 묶음을 만든다
   check  통과 기준: context 바꿈은 Context relevance 3점 이하, 값 바꿈은 Correctness와 Faithfulness 3점 이하,
@@ -28,8 +28,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from claude_judge import AXES, RUBRIC_VERSION, rubric_text, split_batches  # noqa: E402
-from judge_ask import ENOUGH_KEY, KEY  # noqa: E402
+from claude_judge import AXES, load_results, read_json, start_round  # noqa: E402
 from judge_ask import attach as attach_asked  # noqa: E402
 from judge_verify import attach  # noqa: E402
 
@@ -45,18 +44,14 @@ RULES = {
 }
 
 
-def _read_round(round_dir: Path, folder: str) -> list:
-    return [json.loads(p.read_text(encoding="utf-8")) for p in sorted((round_dir / folder).glob("batch_*.json"))]
-
-
-def build_probe(source: Path, verification: dict, cases: dict, out: Path, asked: dict | None = None,
+def build_probe(source: Path, verification_file: Path, cases: dict, out: Path, asked_file: Path | None = None,
                 seed: int = 20261129, batch_size: int = 10) -> None:
-    mapping = json.loads((source / "mapping.json").read_text(encoding="utf-8"))
-    results = {i: s for batch in _read_round(source, "results") for i, s in batch.items()}
+    mapping = read_json(source / "mapping.json")
+    results = load_results(source)
     by_key = {}
-    for item in (item for batch in _read_round(source, "batches") for item in batch):
+    for item in read_json(source / "items.json"):
         origin = {k: mapping[item["item_id"]][k] for k in ORIGIN_KEYS}
-        body = {k: v for k, v in item.items() if k not in ("item_id", "검증 결과", KEY, ENOUGH_KEY)}
+        body = {k: v for k, v in item.items() if k != "item_id"}
         deducted = any(results[item["item_id"]][a]["score"] < 5 for a in AXES)
         by_key[(origin["id"], origin["system"])] = (body, origin, deducted)
 
@@ -92,23 +87,19 @@ def build_probe(source: Path, verification: dict, cases: dict, out: Path, asked:
             chosen.append((body, {**origin, "kind": kind, "note": case.get("kind", "")}))
 
     random.Random(seed).shuffle(chosen)
-    (out / "batches").mkdir(parents=True)
-    (out / "results").mkdir()
+    if out.exists():
+        raise FileExistsError(out)
     items = [{"item_id": f"p{n:04d}", **body} for n, (body, _) in enumerate(chosen, 1)]
     new_mapping = {item["item_id"]: origin for item, (_, origin) in zip(items, chosen)}
-    for n, batch in enumerate(split_batches(items, batch_size), 1):
-        (out / "batches" / f"batch_{n:02d}.json").write_text(json.dumps(batch, ensure_ascii=False, indent=1), encoding="utf-8")
-    (out / "mapping.json").write_text(json.dumps(new_mapping, ensure_ascii=False, indent=1), encoding="utf-8")
-    (out / "rubric.md").write_text(rubric_text(), encoding="utf-8")
-    (out / "rubric_version.txt").write_text(RUBRIC_VERSION + "\n", encoding="utf-8")
-    attach(out, verification)
-    if asked is not None:
-        attach_asked(out, asked)
+    start_round(out, items, new_mapping, batch_size)
+    attach(out, verification_file)
+    if asked_file is not None:
+        attach_asked(out, asked_file)
 
 
 def check_probe(round_dir: Path) -> list[dict]:
-    mapping = json.loads((round_dir / "mapping.json").read_text(encoding="utf-8"))
-    results = {i: s for batch in _read_round(round_dir, "results") for i, s in batch.items()}
+    mapping = read_json(round_dir / "mapping.json")
+    results = load_results(round_dir)
     missing = sorted(set(mapping) - set(results))
     if missing:
         raise ValueError(f"빠진 결과: {missing}")
@@ -134,9 +125,8 @@ def main() -> None:
     c.add_argument("--round-dir", required=True)
     a = ap.parse_args()
     if a.cmd == "build":
-        build_probe(Path(a.source_round), json.loads(Path(a.verification).read_text(encoding="utf-8")),
-                    yaml.safe_load(Path(a.cases).read_text(encoding="utf-8")), Path(a.out_dir),
-                    asked=json.loads(Path(a.asked).read_text(encoding="utf-8")))
+        build_probe(Path(a.source_round), Path(a.verification),
+                    yaml.safe_load(Path(a.cases).read_text(encoding="utf-8")), Path(a.out_dir), asked_file=Path(a.asked))
         print(f"시험 묶음 → {a.out_dir}")
         return
     report = check_probe(Path(a.round_dir))

@@ -43,9 +43,15 @@ def test_load_scores_keeps_the_faithfulness_of_refusal_answers(tmp_path, monkeyp
 
     import grid_report as gr
 
-    cache = tmp_path / "r" / "judge_cache" / "s"
-    cache.mkdir(parents=True)
-    (cache / "new20__m1__1.json").write_text(json.dumps({ax: {"score": 1} for ax in gr.AXES}), encoding="utf-8")
+    import claude_judge
+
+    rd = tmp_path / "judge" / "round1"
+    rd.mkdir(parents=True)
+    claude_judge.write_json(rd / "mapping.json", {"j1": {"run": "r", "system": "s", "dataset": "new20", "id": "m1", "repeat": 1}})
+    claude_judge.write_json(rd / "results.json", {"j1": {ax: {"score": 1} for ax in gr.AXES}})
+    claude_judge.write_json(rd / "meta.json", {"graded_at": "2026-01-01T00:00:00+09:00"})
+    (tmp_path / "r").mkdir()
     (tmp_path / "r" / "s_raw.json").write_text(json.dumps([{"dataset": "new20", "id": "m1", "answer": "문서에서 확인되지 않습니다."}]), encoding="utf-8")
     monkeypatch.setattr(gr, "RUNS_DIR", tmp_path)
+    monkeypatch.setattr(claude_judge, "JUDGE_DIR", tmp_path / "judge")
     assert gr.load_scores("r", "s")[("new20", "m1")]["faithfulness"] == 1

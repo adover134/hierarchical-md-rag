@@ -18,14 +18,14 @@ def test_each_agent_file_has_the_required_fields_and_skips_the_instruction_files
 
 
 def test_the_judge_body_is_the_team_rubric_with_criteria_and_the_grading_instruction():
-    from claude_judge import rubric_text
-    from judge_grade import BASE_INSTRUCTION
+    from claude_judge import base_prompt
     from judge_verify import INSTRUCTION_LINE
     from src.evaluation.llm_judge import JUDGE_SYSTEM_PROMPT
 
     body = agent_body("rag-judge")
     assert body.startswith(JUDGE_SYSTEM_PROMPT)  # 팀 rubric이 바뀌면 이 file도 고쳐야 한다
-    assert body == f"{rubric_text().rstrip(chr(10))}\n\n## 채점 지시\n{BASE_INSTRUCTION}\n{INSTRUCTION_LINE}\n"
+    # 원본 검증을 붙인 채점 폴더의 prompt.md(judge_verify.attach)와 같다
+    assert body == f"{base_prompt().rstrip(chr(10))}\n{INSTRUCTION_LINE}\n"
 
 
 def test_the_verifier_body_is_the_prompt_the_code_sends():

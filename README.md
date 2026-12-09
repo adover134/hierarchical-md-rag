@@ -124,23 +124,21 @@ python scripts/gradio_app.py
 | 원본 검증 | 질문만 받은 Claude가 공고 목록 엑셀과 원본 문서를 검색해 대상 공고와 답을 찾는다. 프로젝트의 parser와 DB는 거치지 않는다 |
 | context | 답의 근거 + 검색 상위 5개 chunk. chunk마다 답변 모델이 받는 것과 같은 머리글(공고명, 문서, 쪽, 기관명) |
 | 검색 지표(code 계산) | 문서 Recall@5와 nDCG@N은 모든 문항, chunk Recall@5는 chunk를 보고 만든 답만 |
-| 결과 보기 | 문항별 채점 입력, 점수, 사유를 담은 HTML 보고서 |
+| 결과 보기 | 채점마다 HTML 채점 기록 한 장(시점, 이유, 직전과의 차이, 문항별 채점 입력·점수·사유, 시간과 비용) |
 
 ```bash
-# 저장된 답을 시스템 이름 없이 내보내기 → 질문이 묻는 정보와 원본 검증 붙이기 → 격리 채점 → 가져오기
+# 저장된 답을 시스템 이름 없이 내보내기 → 질문이 묻는 정보와 원본 검증 붙이기 → 격리 채점(채점 기록 report.html까지)
 python scripts/claude_judge.py export --runs <run-id>:<system> ... --out-dir eval_resources/claude_judge/<round>
 python scripts/judge_ask.py run --out eval_resources/claude_judge/<asked>/asked.json
 python scripts/judge_ask.py attach --round-dir eval_resources/claude_judge/<round> --asked eval_resources/claude_judge/<asked>/asked.json
 python scripts/judge_search.py build
 python scripts/judge_verify.py run --out eval_resources/claude_judge/<verify>/verification.json
 python scripts/judge_verify.py attach --round-dir eval_resources/claude_judge/<round> --verification eval_resources/claude_judge/<verify>/verification.json
-python scripts/judge_grade.py --round-dir eval_resources/claude_judge/<round>
-python scripts/claude_judge.py import --out-dir eval_resources/claude_judge/<round>
-# 평균과 검색 지표, 이력, HTML 보고서
+python scripts/judge_grade.py --round-dir eval_resources/claude_judge/<round> --why "<이 채점을 한 이유>"
+# 평균과 검색 지표(점수는 채점 폴더에서 읽는다), 이력
 python scripts/run_experiment.py evaluate --run-id <run-id> --systems <system> ... \
     --chunk-labels eval_resources/retrieval/chunk_synced_new20.yaml eval_resources/retrieval/chunk_synced_new20_v2.yaml
 python scripts/eval_history.py --run-id <run-id> --commit <답변을 만든 commit> --rubric "v6.3+원본검증+질문정보+격리"
-python scripts/judge_report_html.py --round-dir eval_resources/claude_judge/<round>
 ```
 
 채점자, 검증자, 질문 단계의 지시문은 `.claude/agents/`의 `rag-judge.md`, `rag-verifier.md`, `rag-asker.md`에 있다.

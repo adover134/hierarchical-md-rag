@@ -473,6 +473,7 @@ def cmd_evaluate(cfg: dict, args: argparse.Namespace) -> None:
             print(f"[{system['name']}] 원시 결과 없음 — 건너뜀")
             continue
         raw = json.loads(raw_path.read_text(encoding="utf-8"))
+        judge_round, scores = load_claude_scores(args.run_id, system["name"], getattr(args, "judge_round", None))
         chunks_path = rd / f"{system['name']}_chunks.json"
         chunks = json.loads(chunks_path.read_text(encoding="utf-8")) if chunks_path.exists() else []
         lookup = _chunk_lookup(chunks)
@@ -488,10 +489,9 @@ def cmd_evaluate(cfg: dict, args: argparse.Namespace) -> None:
             gt_sources = item.get("ground_truth", {}).get("sources", [])
             expected = item.get("expected_answer", "")
 
-            judge_cache = rd / "judge_cache" / system["name"]
-            judge_cache.mkdir(parents=True, exist_ok=True)
-            cache_file = judge_cache / f"{rec['dataset']}__{rec['id']}__{rec.get('repeat', 1)}.json"
-            judge = load_claude_judgment(cache_file)
+            judge = scores.get((rec["dataset"], rec["id"], rec.get("repeat", 1)))
+            if judge is None:
+                raise SystemExit(f"{judge_round}에 {system['name']} {rec['dataset']}/{rec['id']}의 채점이 없다")
 
             key_values = M.extract_key_values(expected)
             kv_pos = M.calculate_key_value_hit_position(texts, key_values) if key_values else None
@@ -526,6 +526,7 @@ def cmd_evaluate(cfg: dict, args: argparse.Namespace) -> None:
 
         summary["systems"][system["name"]] = {
             "title": system["title"],
+            "judge_round": judge_round,
             "metrics": aggregate(per_query, cfg, table_samples, chunks, rd, system, pass_score, k),
             "per_query": per_query,
         }
@@ -535,18 +536,20 @@ def cmd_evaluate(cfg: dict, args: argparse.Namespace) -> None:
     print(f"요약 저장: {rd / 'summary.json'}")
 
 
-def load_claude_judgment(cache_file: Path) -> dict[str, Any]:
-    """Claude가 채점해 넣어 둔 캐시를 읽는다. 없으면 로컬 gpt-oss로 대신 채점하지 않고 멈춘다.
+def load_claude_scores(run_id: str, system: str, judge_round: str | None = None) -> tuple[str, dict]:
+    """Claude 채점 폴더(`eval_resources/claude_judge/<회차>/results.json`)에서 점수를 읽는다.
 
-    채점은 항상 Claude가 한다(생성은 gpt-oss). 캐시는 `scripts/claude_judge.py export` → 서브에이전트 채점 → `import`로 만든다.
+    기본은 그 답을 채점한 가장 최근 공식 채점(`round*`)이다. 없으면 로컬 gpt-oss로 대신 채점하지 않고 멈춘다.
+    채점은 `scripts/claude_judge.py export` → `judge_ask.py attach`, `judge_verify.py attach` → `judge_grade.py`로 한다.
     """
-    if not cache_file.exists():
-        raise SystemExit(
-            f"채점 캐시가 없다: {cache_file}\n채점은 Claude 서브에이전트로 한다. "
-            "`python scripts/claude_judge.py export --runs <run>:<system> --out-dir <dir>` 후 서브에이전트가 채점하고 "
-            "`python scripts/claude_judge.py import --out-dir <dir>`로 가져온 다음 evaluate를 다시 실행한다."
-        )
-    return json.loads(cache_file.read_text(encoding="utf-8"))
+    sys.path.insert(0, str(REPO_ROOT / "scripts"))
+    from claude_judge import load_scores
+
+    try:
+        return load_scores(run_id, system, judge_round)
+    except LookupError as e:
+        raise SystemExit(f"{e}\n채점은 Claude 격리 호출로 한다. `python scripts/claude_judge.py export --runs {run_id}:{system} "
+                         "--out-dir eval_resources/claude_judge/<round>` 후 전처리를 붙이고 `scripts/judge_grade.py`로 채점한다.") from e
 
 
 def _mean(values: list[float]) -> float | None:
@@ -740,6 +743,7 @@ def main() -> None:
     ap.add_argument("--project-root"); ap.add_argument("--questions"); ap.add_argument("--out")
     ap.add_argument("--top-k", type=int)
     ap.add_argument("--chunk-labels", nargs="*", help="evaluate: 현재 DB에 맞춘 평가셋 사본(chunk 라벨)")
+    ap.add_argument("--judge-round", help="evaluate: 점수를 읽을 채점 폴더(기본: 그 답을 채점한 가장 최근 공식 채점)")
     args = ap.parse_args()
 
     if args.command == "_execute":
