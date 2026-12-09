@@ -1,0 +1,34 @@
+{
+ "round": "round10",
+ "kind": "공식",
+ "version": "v1.2.0",
+ "graded_at": "2026-11-03T01:14:11+09:00",
+ "graded_at_source": "복원: commit f58bd16 시각",
+ "rubric": "v2",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "b36bdad68ed5",
+  "instruction_sha": null
+ },
+ "target": {
+  "dbcmp7:multi_csv_on_team_db": 40,
+  "dbcmp7:team_csv_on_team_db": 40
+ },
+ "prev": "round9",
+ "changes": {
+  "채점기": [],
+  "환경": [],
+  "대상": [
+   "dbcmp7: multi_csv_on_team_db, team_csv_on_team_db (각 40개)"
+  ]
+ },
+ "why": "루브릭 v2 검증 2: 라벨과 거부 답변 규칙",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}
