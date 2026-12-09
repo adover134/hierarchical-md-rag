@@ -156,11 +156,14 @@ def _cards_section(groups: list[dict]) -> str:
     return "".join(parts)
 
 
-def _prompt_section(round_dir: Path) -> str:
+def _prompt_section(round_dir: Path, meta: dict) -> str:
     prompt = (round_dir / "prompt.md").read_text(encoding="utf-8") if (round_dir / "prompt.md").exists() else ""
+    isolated = (meta.get("grader") or {}).get("call") == "격리 호출"
+    note = meta.get("note") or (GRADER_NOTE if isolated else "Claude subagent가 채점 기준 파일과 batch 파일을 읽고 채점했다.")
+    what = "system prompt(아래 전문)와 batch 하나의 항목 목록" if isolated else "채점 기준과 지시(아래 전문)와 batch 파일 하나의 항목 목록"
     return ('<div class="table-section"><h2>채점자에게 보낸 것</h2>'
-            f'<p class="note">system prompt(아래 전문)와 batch 하나의 항목 목록(질문별 상세의 "채점 입력"들). {_esc(GRADER_NOTE)}</p>'
-            f'<details class="grading-info"><summary>system prompt 전문 (prompt.md)</summary><pre>{_esc(prompt)}</pre></details></div>')
+            f'<p class="note">{what}(질문별 상세의 "채점 입력"들).</p><pre class="note">{_esc(note)}</pre>'
+            f'<details class="grading-info"><summary>전문 (prompt.md)</summary><pre>{_esc(prompt)}</pre></details></div>')
 
 
 def _cost_section(groups: list[dict], meta: dict) -> str:
@@ -222,7 +225,7 @@ def build_report(round_dir: Path, dataset: dict, runs_dir: Path = RUNS_DIR) -> s
   {_record_section(round_dir, meta)}
   {_summary_section(groups)}
   {_cards_section(groups)}
-  {_prompt_section(round_dir)}
+  {_prompt_section(round_dir, meta)}
   {_cost_section(groups, meta)}
 </div>
 <script>
