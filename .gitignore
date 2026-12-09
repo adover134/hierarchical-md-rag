@@ -17,3 +17,5 @@ eval_resources/gradio_query_log.jsonl
 RAG_프로세스_테스트_데이터_원본/
 eval_resources/experiment_runs/
 experiments/work/
+
+research/
