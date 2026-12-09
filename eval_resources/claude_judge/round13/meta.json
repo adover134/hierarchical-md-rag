@@ -1,0 +1,38 @@
+{
+ "round": "round13",
+ "kind": "공식",
+ "version": "v1.3.0",
+ "graded_at": "2026-11-24T21:27:35+09:00",
+ "graded_at_source": "복원: commit 96719a4 시각",
+ "rubric": "v2",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "985623627120",
+  "instruction_sha": null
+ },
+ "target": {
+  "v13b:current_default": 40,
+  "v13b:current_multi_agent": 40
+ },
+ "prev": "round11",
+ "changes": {
+  "채점기": [],
+  "환경": [
+   "새로 만든 답변 v13b"
+  ],
+  "대상": [
+   "v13b: current_default, current_multi_agent (각 40개)"
+  ]
+ },
+ "why": "1.3.0: metadata 단계 뒤 40문항(v13b)",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [
+   "metadata 단계 도입, DB 다시 만듦(org, project_name 5건 변경, chunk 1,207개 같음)"
+  ],
+  "대상": []
+ }
+}
