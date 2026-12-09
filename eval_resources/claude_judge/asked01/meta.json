@@ -1,0 +1,8 @@
+{
+ "round": "asked01",
+ "kind": "전처리",
+ "version": "v1.4.2",
+ "graded_at": "2026-11-29T03:43:37+09:00",
+ "graded_at_source": "복원: commit d653202 시각",
+ "why": "질문이 묻는 정보와 해결 조건 40문항"
+}
