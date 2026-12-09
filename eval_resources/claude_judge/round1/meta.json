@@ -1,0 +1,37 @@
+{
+ "round": "round1",
+ "kind": "공식",
+ "version": "v1.1.0",
+ "graded_at": "2026-11-02T05:13:11+09:00",
+ "graded_at_source": "복원: commit 4ac2518 시각",
+ "rubric": "v1",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "4f8db8dc60dc",
+  "instruction_sha": null
+ },
+ "target": {
+  "dbcmp3:proc_on_cur_db": 40,
+  "dbcmp3:proc_on_team_db": 40,
+  "dbcmp4:proc_on_cur_db": 40
+ },
+ "prev": null,
+ "changes": {
+  "채점기": [],
+  "환경": [],
+  "대상": [
+   "dbcmp3: proc_on_cur_db, proc_on_team_db (각 40개); dbcmp4: proc_on_cur_db (40개)"
+  ]
+ },
+ "why": "dbcmp3, dbcmp4: 현재 DB와 팀 DB에서 현재 process 비교",
+ "changes_manual": {
+  "채점기": [
+   "채점을 gpt-oss:20b에서 Claude(subagent)로 바꿈"
+  ],
+  "환경": [],
+  "대상": []
+ }
+}

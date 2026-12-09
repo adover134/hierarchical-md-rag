@@ -1,0 +1,40 @@
+{
+ "round": "round3",
+ "kind": "공식",
+ "version": "v1.1.0",
+ "graded_at": "2026-11-02T17:35:46+09:00",
+ "graded_at_source": "복원: commit 93172a2 시각",
+ "rubric": "v1",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "4f8db8dc60dc",
+  "instruction_sha": null
+ },
+ "target": {
+  "dbcmp6:multi_on_cur_db": 40,
+  "dbcmp6:multi_on_team_db": 40,
+  "dbcmp6:proc_on_cur_db": 40,
+  "dbcmp6:proc_on_team_db": 40,
+  "dbcmp6:team_on_cur_db": 40,
+  "dbcmp6:team_on_team_db": 40
+ },
+ "prev": "round2",
+ "changes": {
+  "채점기": [],
+  "환경": [
+   "새로 만든 답변 dbcmp6"
+  ],
+  "대상": [
+   "dbcmp6: multi_on_cur_db, multi_on_team_db, proc_on_cur_db, proc_on_team_db, team_on_cur_db, team_on_team_db (각 40개)"
+  ]
+ },
+ "why": "process 3개 × DB 2개 비교(dbcmp6)",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}
