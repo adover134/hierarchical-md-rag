@@ -1,0 +1,33 @@
+{
+ "round": "round6",
+ "kind": "공식",
+ "version": "v1.2.0",
+ "graded_at": "2026-11-02T22:04:09+09:00",
+ "graded_at_source": "복원: commit 99ead74 시각",
+ "rubric": "v1",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "4f8db8dc60dc",
+  "instruction_sha": null
+ },
+ "target": {
+  "dbcmp7:multi_csv_on_team_db": 40
+ },
+ "prev": "round5",
+ "changes": {
+  "채점기": [],
+  "환경": [],
+  "대상": [
+   "dbcmp7: multi_csv_on_team_db (40개)"
+  ]
+ },
+ "why": "CSV를 켠 비교(dbcmp7)의 multi_agent, 팀 DB 칸",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}
