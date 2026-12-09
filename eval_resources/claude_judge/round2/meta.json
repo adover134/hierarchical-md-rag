@@ -1,0 +1,35 @@
+{
+ "round": "round2",
+ "kind": "공식",
+ "version": "v1.1.0",
+ "graded_at": "2026-11-02T05:13:11+09:00",
+ "graded_at_source": "복원: commit 4ac2518 시각",
+ "rubric": "v1",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "4f8db8dc60dc",
+  "instruction_sha": null
+ },
+ "target": {
+  "dbcmp5:proc_on_cur_db": 40
+ },
+ "prev": "round1",
+ "changes": {
+  "채점기": [],
+  "환경": [
+   "새로 만든 답변 dbcmp5"
+  ],
+  "대상": [
+   "dbcmp5: proc_on_cur_db (40개)"
+  ]
+ },
+ "why": "dbcmp5 실행 채점",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}
