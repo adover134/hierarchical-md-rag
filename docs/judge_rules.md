@@ -1,6 +1,6 @@
 # 채점기 규칙 (현재: 루브릭 v2)
 
-이 문서는 **지금 쓰는 채점 규칙**의 기준 문서다. 규칙이 바뀐 이유와 검증은 [`judge_improvement.md`](judge_improvement.md)에 있다. 아래 "루브릭 전문"은 코드(`scripts/claude_judge.py`의 `INSTRUCTIONS_V2`와 `src/evaluation/llm_judge.py`의 `JUDGE_SYSTEM_PROMPT`)에서 그대로 가져온 것이고, 서브에이전트가 읽는 `rubric.md`(`--rubric v2`)와 같다. 규칙을 고칠 때는 코드와 이 문서를 같이 고친다.
+이 문서는 **지금 쓰는 채점 규칙**의 기준 문서다. 규칙이 바뀐 이유와 검증은 `release_multi_agent/1.2.0` branch의 `docs/judge_improvement.md`에 있다. 아래 "루브릭 전문"은 코드(`scripts/claude_judge.py`의 `INSTRUCTIONS_V2`와 `src/evaluation/llm_judge.py`의 `JUDGE_SYSTEM_PROMPT`)에서 그대로 가져온 것이고, 서브에이전트가 읽는 `rubric.md`(`--rubric v2`)와 같다. 규칙을 고칠 때는 코드와 이 문서를 같이 고친다.
 
 ## 원칙
 
