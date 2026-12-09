@@ -31,10 +31,8 @@
 - 사람이 보는 채점 기록은 `report.html` 하나다(팀 보고서 형식, 채점 기록 → 점수 → 질문별 상세 → prompt → 맨 밑에 시간과 비용). `scripts/judge_grade.py`가 채점 뒤에 만든다(`--why`로 이유 한 줄).
 - 원본 검증·질문 단계의 결과는 채점 폴더에 복사하지 않는다. `attach`는 meta.json에 폴더 이름만 적고, 채점할 때 붙인다.
 - 색인은 버전 단위다(`eval_resources/claude_judge/index/`). 각 버전은 직전 버전의 마지막 공식 채점(초기 상태)에서 시작해 그 버전의 마지막 채점까지만 적는다.
-- 버전을 확정할 때 순서:
-  1. tag를 붙이고 `python scripts/judge_index.py release --version v<버전>`으로 그 버전의 색인을 만들어 commit한다.
-  2. 그 commit에서 `release_multi_agent/<버전>` branch를 만든다.
-  3. `multi-agent`에서 `python scripts/judge_index.py prune`으로 이전 버전의 채점 폴더와 색인을 지우고, 문서에서 이전 버전의 내용을 지운다. 남는 것은 새 버전의 초기 상태, 그 채점이 쓴 원본 검증·질문 단계, `keep.json`의 폴더(지금 절차가 쓰는 것)다. 먼저 `--dry-run`으로 목록을 보인다.
+- 버전 확정은 사용자가 `/release-version <버전>`을 부를 때만 한다(절차는 `.claude/skills/release-version/SKILL.md`).
+- push, tag, release branch 생성, branch 삭제, `reset --hard`, `clean -f`는 `.claude/hooks/git_guard.py`가 실행 전에 사용자에게 묻는다.
 
 ## 문서는 버전 단위로 관리한다
 
