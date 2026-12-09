@@ -1,0 +1,26 @@
+{
+ "round": "probe_verify",
+ "kind": "시험",
+ "version": "v1.4.1",
+ "graded_at": "2026-11-28T18:54:59+09:00",
+ "graded_at_source": "복원: commit e2662dc 시각",
+ "rubric": "v6",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": "verify01",
+  "asked": null,
+  "rubric_sha": "8ba90f9c41db",
+  "instruction_sha": "da09c17d2bf8"
+ },
+ "target": {
+  "(run 없음):current_default": 12,
+  "(run 없음):current_multi_agent": 4
+ },
+ "why": "원본 검증",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}

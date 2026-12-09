@@ -1,0 +1,31 @@
+{
+ "round": "probe_v6_2",
+ "kind": "시험",
+ "version": "v1.4.1",
+ "graded_at": "2026-11-29T00:22:48+09:00",
+ "graded_at_source": "복원: commit 6fca4e7 시각",
+ "rubric": "v6.2",
+ "grader": {
+  "call": "격리 호출",
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-5"
+  ],
+  "verify": "verify02",
+  "asked": null,
+  "rubric_sha": "0cce99735aa3",
+  "instruction_sha": "04b2add58485"
+ },
+ "target": {
+  "(run 없음):current_default": 6,
+  "(run 없음):current_multi_agent": 2,
+  "eval_20261128:current_default": 25,
+  "eval_20261128:current_multi_agent": 13
+ },
+ "why": "추가 기준 5",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}

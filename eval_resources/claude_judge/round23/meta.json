@@ -1,0 +1,35 @@
+{
+ "round": "round23",
+ "kind": "공식",
+ "version": "v1.4.1",
+ "graded_at": "2026-11-28T18:54:59+09:00",
+ "graded_at_source": "복원: commit e2662dc 시각",
+ "rubric": "v6",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": "verify01",
+  "asked": null,
+  "rubric_sha": "8ba90f9c41db",
+  "instruction_sha": "208f3a25ed90"
+ },
+ "target": {
+  "eval_20261128:current_default": 40,
+  "eval_20261128:current_multi_agent": 40
+ },
+ "prev": "round22",
+ "changes": {
+  "채점기": [
+   "채점 지시 변경",
+   "원본 검증 없음 → verify01"
+  ],
+  "환경": [],
+  "대상": []
+ },
+ "why": "원본 검증 결과를 채점 입력에 붙여 같은 답 80개 재채점",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}
