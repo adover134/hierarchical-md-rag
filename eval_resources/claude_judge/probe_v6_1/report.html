@@ -1,0 +1,2231 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>채점 기록 · probe_v6_1</title>
+<style>
+  :root {
+    --bg: #0a0a0a; --surface: #141414; --surface2: #1e1e1e;
+    --border: #2a2a2a; --text: #e5e5e5; --text2: #a1a1a1;
+    --accent: #3b82f6; --green: #22c55e; --yellow: #eab308;
+    --red: #ef4444; --purple: #a855f7; --cyan: #06b6d4;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+  .container { max-width: 1400px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+  .header { text-align: center; margin-bottom: 3rem; }
+  .header h1 { font-size: 1.75rem; font-weight: 700; margin-bottom: 0.5rem; }
+  .header .subtitle { color: var(--text2); font-size: 0.9rem; }
+  .badge { display: inline-block; padding: 0.2rem 0.6rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600; margin: 0.5rem 0.25rem; }
+  .badge-blue { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .badge-green { background: rgba(34,197,94,0.15); color: var(--green); }
+  .badge-purple { background: rgba(168,85,247,0.15); color: var(--purple); }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2.5rem; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.25rem; text-align: center; position: relative; cursor: default; }
+  .card:hover { border-color: #3a3a3a; }
+  .tooltip-box {
+    display: none; position: absolute; top: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+    background: #111827; border: 1px solid #374151; border-radius: 10px; padding: 1rem;
+    min-width: 300px; max-width: 380px; z-index: 999;
+    box-shadow: 0 12px 40px rgba(0,0,0,0.7); font-size: 0.78rem; line-height: 1.6; text-align: left; white-space: normal;
+  }
+  .card:hover .tooltip-box { display: block; }
+  .tooltip-box .tt-title { font-size: 0.88rem; font-weight: 700; color: #f3f4f6; margin-bottom: 0.4rem; }
+  .tooltip-box .tt-desc { color: #93c5fd; font-style: italic; margin-bottom: 0.6rem; border-left: 2px solid #3b82f6; padding-left: 0.5rem; }
+  .tooltip-box .tt-kv { color: #9ca3af; margin-bottom: 0.25rem; font-size: 0.76rem; }
+  .tooltip-box .tt-kv strong { color: #d1d5db; }
+  .tooltip-box .tt-formula { font-family: monospace; background: #1f2937; border-radius: 4px; padding: 0.2rem 0.4rem; color: #6ee7b7; font-size: 0.74rem; display: inline-block; margin-top: 0.3rem; }
+  .tt-table { width: 100%; border-collapse: collapse; margin-top: 0.6rem; font-size: 0.74rem; }
+  .tt-table th { color: #6b7280; font-weight: 600; padding: 0.2rem 0.5rem; border-bottom: 1px solid #374151; text-align: left; }
+  .tt-table td { padding: 0.25rem 0.5rem; color: #9ca3af; border-bottom: 1px solid #1f2937; }
+  .tt-table td:first-child { font-weight: 700; color: #e5e7eb; min-width: 2rem; text-align: center; }
+  .card .label { font-size: 0.75rem; color: var(--text2); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+  .card .value { font-size: 2rem; font-weight: 700; }
+  .card .max { font-size: 0.85rem; color: var(--text2); }
+
+  .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 2.5rem; }
+  .chart-box { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; }
+  .chart-box h3 { font-size: 0.9rem; color: var(--text2); margin-bottom: 1rem; }
+
+  .insights { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 2.5rem; }
+  .insights h2 { font-size: 1.1rem; margin-bottom: 1rem; }
+  .insight-item { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; padding: 0.75rem; background: var(--surface2); border-radius: 8px; }
+  .insight-icon { font-size: 1.2rem; flex-shrink: 0; }
+  .insight-text { font-size: 0.85rem; }
+  .insight-text strong { color: var(--text); }
+  .insight-text span { color: var(--text2); }
+
+  .table-section { margin-bottom: 2.5rem; }
+  .table-section h2 { font-size: 1.1rem; margin-bottom: 1rem; }
+
+  /* Query Cards */
+  .query-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 1rem; overflow: hidden; }
+  .query-header { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.25rem; cursor: pointer; user-select: none; }
+  .query-header:hover { background: var(--surface2); }
+  .query-id { font-weight: 700; font-size: 0.85rem; min-width: 3rem; color: var(--accent); }
+  .query-q { flex: 1; font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .query-scores { display: flex; gap: 0.5rem; flex-shrink: 0; }
+  .query-chevron { color: var(--text2); transition: transform 0.2s; font-size: 0.8rem; }
+  .query-card.open .query-chevron { transform: rotate(90deg); }
+
+  .query-body { display: none; padding: 0 1.25rem 1.25rem; border-top: 1px solid var(--border); }
+  .query-card.open .query-body { display: block; padding-top: 1.25rem; }
+
+  .answer-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .answer-box { background: var(--surface2); border-radius: 8px; padding: 1rem; }
+  .answer-box .box-label { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text2); margin-bottom: 0.5rem; font-weight: 600; }
+  .answer-box .box-content { font-size: 0.82rem; line-height: 1.7; white-space: pre-wrap; word-break: break-word; max-height: 300px; overflow-y: auto; }
+  .answer-box.expected .box-label { color: var(--green); }
+  .answer-box.generated .box-label { color: var(--accent); }
+
+  .context-box { margin-bottom: 1rem; }
+  .context-box .box-label { color: var(--yellow); }
+  .grading-info { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 0.75rem; }
+  .grading-info summary { cursor: pointer; font-size: 0.85rem; }
+  .grading-info pre { white-space: pre-wrap; word-break: break-word; font-size: 0.78rem; color: var(--text2); margin-top: 0.6rem; }
+
+  .judge-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 0.75rem; }
+  .judge-item { background: var(--surface2); border-radius: 8px; padding: 0.75rem; }
+  .judge-item .j-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem; }
+  .judge-item .j-label { font-size: 0.75rem; font-weight: 600; color: var(--text2); text-transform: uppercase; }
+  .judge-item .j-reason { font-size: 0.78rem; color: var(--text2); line-height: 1.5; }
+
+  .meta-row { display: flex; gap: 1.5rem; margin-bottom: 1rem; font-size: 0.8rem; color: var(--text2); }
+  .meta-row strong { color: var(--text); }
+
+  .score-pill { display: inline-block; min-width: 1.8rem; padding: 0.15rem 0.45rem; border-radius: 6px; font-weight: 700; text-align: center; font-size: 0.8rem; }
+  .s5 { background: rgba(34,197,94,0.2); color: var(--green); }
+  .s4 { background: rgba(34,197,94,0.1); color: #86efac; }
+  .s3 { background: rgba(234,179,8,0.15); color: var(--yellow); }
+  .s2 { background: rgba(249,115,22,0.15); color: #fb923c; }
+  .s1 { background: rgba(239,68,68,0.15); color: var(--red); }
+  .s0 { background: rgba(239,68,68,0.2); color: var(--red); }
+
+  .type-tag { font-size: 0.7rem; padding: 0.15rem 0.4rem; border-radius: 4px; font-weight: 600; }
+  .type-single { background: rgba(59,130,246,0.15); color: var(--accent); }
+  .type-multi { background: rgba(168,85,247,0.15); color: var(--purple); }
+  .type-comparison { background: rgba(6,182,212,0.15); color: var(--cyan); }
+  .type-csv { background: rgba(234,179,8,0.15); color: #eab308; }
+
+  .hit-badge { font-size: 0.75rem; font-weight: 600; }
+  .hit-yes { color: var(--green); }
+  .hit-no { color: var(--red); }
+  .j-label-ko { font-size: 0.65rem; color: var(--text2); font-weight: 400; margin-left: 0.2rem; }
+  .latency-row { font-size: 0.78rem; color: var(--text2); font-family: monospace; }
+
+  .latency-section { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 1.5rem; margin-bottom: 2.5rem; }
+  .latency-section h2 { font-size: 1.1rem; margin-bottom: 1rem; }
+  .latency-table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+  .latency-table th { text-align: left; color: var(--text2); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; padding: 0.5rem 0.75rem; border-bottom: 1px solid var(--border); }
+  .latency-table td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); color: var(--text); }
+  .latency-table tr:last-child td { border-bottom: none; }
+  .latency-table tr.total-row td { font-weight: 700; color: var(--accent); background: rgba(59,130,246,0.05); }
+  .latency-table .stage-col { color: var(--text2); font-size: 0.78rem; }
+  .latency-bar { display: inline-block; height: 6px; border-radius: 3px; margin-left: 0.4rem; vertical-align: middle; opacity: 0.6; }
+
+  .footer { text-align: center; color: var(--text2); font-size: 0.75rem; padding: 2rem 0 1rem; border-top: 1px solid var(--border); }
+
+  .expand-all { background: var(--surface2); border: 1px solid var(--border); color: var(--text2); padding: 0.4rem 1rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; margin-bottom: 1rem; }
+  .expand-all:hover { color: var(--text); border-color: var(--text2); }
+
+  @media (max-width: 768px) {
+    .charts { grid-template-columns: 1fr; }
+    .cards { grid-template-columns: repeat(2, 1fr); }
+    .answer-grid { grid-template-columns: 1fr; }
+    .judge-grid { grid-template-columns: 1fr; }
+  }
+
+  .record-table { width: 100%; border-collapse: collapse; margin: 0.5rem 0 1rem; font-size: 0.85rem; }
+  .record-table th, .record-table td { border-bottom: 1px solid var(--border); padding: 0.45rem 0.6rem; text-align: left; vertical-align: top; }
+  .record-table th { color: var(--text2); font-weight: 600; white-space: nowrap; }
+  .note { color: var(--text2); font-size: 0.8rem; }
+  h3 { margin: 1.2rem 0 0.5rem; font-size: 1rem; }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>채점 기록 · probe_v6_1</h1>
+    <p class="subtitle">심사: Claude(subagent), 루브릭 v6.1</p>
+  </div>
+  <div class="table-section"><h2>채점 기록</h2><table class="record-table"><tr><th>채점</th><td><code>probe_v6_1</code> (시험, 버전 v1.4.1)</td></tr><tr><th>시점</th><td>2026-11-29T00:00:41+09:00 (복원: commit 6a4ae2f 시각)</td></tr><tr><th>이유</th><td>추가 기준 3</td></tr><tr><th>직전 공식 채점</th><td>—</td></tr><tr><th>채점기 변경</th><td>—</td></tr><tr><th>환경 변경</th><td>—</td></tr><tr><th>대상 변경</th><td>—</td></tr><tr><th>대상</th><td>(run 없음) · two_stage: 6개<br>(run 없음) · multi_agent: 2개<br>eval_20261128 · two_stage: 8개<br>eval_20261128 · multi_agent: 5개</td></tr><tr><th>루브릭</th><td>v6.1</td></tr><tr><th>채점자</th><td>Claude(subagent), model 기록 없음, 호출 0회, batch 7문항씩</td></tr><tr><th>채점 입력에 붙인 것</th><td>원본 검증: verify01</td></tr></table></div>
+  <div class="table-section"><h2>점수 요약 (5점 만점)</h2><table class="record-table"><tr><th>run · 방식</th><th>문항</th><th>Correctness</th><th>Answer coverage</th><th>Faithfulness</th><th>Context relevance</th><th>문서 Recall@5</th><th>문서 nDCG@N</th><th>chunk Recall@5</th></tr><tr><td>eval_20261128 · two_stage</td><td>8</td><td>5.000</td><td>4.500</td><td>5.000</td><td>5.000</td><td>1.000</td><td>1.000</td><td>1.000</td></tr><tr><td>eval_20261128 · multi_agent</td><td>5</td><td>5.000</td><td>4.200</td><td>5.000</td><td>5.000</td><td>1.000</td><td>1.000</td><td>1.000</td></tr><tr><td>(run 없음) · two_stage</td><td>6</td><td>5.000</td><td>4.667</td><td>1.833</td><td>1.000</td><td>—</td><td>—</td><td>—</td></tr><tr><td>(run 없음) · multi_agent</td><td>2</td><td>5.000</td><td>4.500</td><td>2.500</td><td>0.500</td><td>—</td><td>—</td><td>—</td></tr></table><p class="note">검색 지표는 실행 폴더의 summary.json에서 읽는다. 없으면 —로 둔다.</p></div>
+  <div class="table-section"><h2>질문별 상세</h2><button class="expand-all" onclick="toggleAll()">전체 펼치기/접기</button><h3>eval_20261128 · two_stage</h3>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">m3</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">한국마사회제주경마장 스마트워크 무선망 환경조성 도입 통신공사의 추정금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0005 · 감점된 단축 경로'>💬 p0005 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s4" title="Answer Coverage">AC:4</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0005 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">스마트워크 무선망 환경조성 도입 통신공사_한국마사회제주경마장</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">step2_audited_스마트워크 무선망 환경조성 도입 통신공사_한국마사회제주경마장.md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">추정금액은 770,250,000원(추정가격 700,227,273원 + 부가가치세 70,022,727원)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">한국마사회제주경마장 사업비은(는) `약 7.7억 원 (770,250,000원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 스마트워크 무선망 환경조성 도입 통신공사_한국마사회제주경마장 (공고번호 R26BK01672344-000)
+특정한 이유: 공고 목록에서 &#x27;스마트워크&#x27;로 찾으니 한 건만 나왔습니다. 공고명(스마트워크 무선망 환경조성 도입 통신공사)과 공고기관(한국마사회제주경마장)이 질문과 같습니다. 본문의 입찰건명과 공사현장(제주시 애월읍 제주경마공원)도 일치합니다.
+인용: &quot;다. 추정금액 : 770,250,000원(추정가격 700,227,273원+ 부가가치세 70,022,727원)&quot;
+인용: &quot;라. 예비가격 기초금액 : 770,250,000원(부가세 포함)&quot;
+검증자의 답: 추정금액은 770,250,000원입니다. 추정가격 700,227,273원에 부가가치세 70,022,727원을 더한 금액입니다. 예비가격 기초금액도 같은 770,250,000원(부가세 포함)입니다.
+확인하지 못한 것: </div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 7.7억 원 (770,250,000원)
+
+[스마트워크 무선망 환경조성 도입 통신공사 - step2_audited_스마트워크 무선망 환경조성 도입 통신공사_한국마사회제주경마장.md] | project=한국마사회제주경마장
+사업비: 약 7.7억 원 (770,250,000원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">주된 값인 추정금액 770,250,000원을 정확히 제시했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s4">4/5</span>
+            </div>
+            <div class="j-reason">추정금액은 포함했으나 추정가격 700,227,273원과 부가가치세 70,022,727원 내역이 빠졌다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변 금액이 context의 사업비 770,250,000원과 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context가 검증 결과와 같은 한국마사회제주경마장 스마트워크 무선망 통신공사 문서이며 금액을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">m5</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매의 기초금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0001 · 감점된 단축 경로'>💬 p0001 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s4" title="Answer Coverage">AC:4</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0001 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매_울산광역시 중구</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매_울산광역시 중구.md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">기초금액은 47,820,800원(추정가격 43,473,455원, 부가가치세 4,347,345원)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">울산광역시 중구 사업비은(는) `약 4,782만 원 (47,820,800원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매_울산광역시 중구 (공고번호 R26BK01672835-000)
+특정한 이유: 공고 목록에서 &#x27;태화종합시장&#x27;으로 찾으니 공고명이 질문과 똑같은 공고가 하나만 나왔다(공고기관·수요기관: 울산광역시 중구). 문서 57 본문의 사업명도 질문과 같다.
+인용: &quot;중구청 공고 제2026 –987호&quot;
+인용: &quot;태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매&quot;
+인용: &quot;금47,820,800원 (※ 추정가격: 43,473,455원, 부가가치세: 4,347,345원)&quot;
+검증자의 답: 기초금액은 금47,820,800원(부가가치세 포함)입니다. 이 중 추정가격은 43,473,455원, 부가가치세는 4,347,345원입니다.
+확인하지 못한 것: 없음. 기초금액은 원문 본문 7번째 줄에서 직접 확인했다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 4,782만 원 (47,820,800원)
+
+[태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매 - 태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매_울산광역시 중구.md] | project=울산광역시 중구
+사업비: 약 4,782만 원 (47,820,800원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">주된 값인 기초금액 47,820,800원을 정확히 제시했고 사업비라는 이름 차이는 추가 기준 3에 따라 감점하지 않는다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s4">4/5</span>
+            </div>
+            <div class="j-reason">기초금액은 포함했으나 기대 답변의 추정가격 43,473,455원과 부가가치세 4,347,345원 내역이 빠졌다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변의 금액이 context의 사업비 47,820,800원과 그대로 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context가 검증 결과와 같은 울산광역시 중구의 태화종합시장 탈형 데크플레이트 구매 공고이며 기초금액을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">m7</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">2025 사회복지시설평가 우수기관 실무자 해외연수(호주) 사업의 사업예산은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0008 · 감점된 단축 경로'>💬 p0008 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s4" title="Answer Coverage">AC:4</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0008 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">2025 사회복지시설평가 우수기관 실무자 해외연수(호주)_울산광역시사회복지협의회</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">step2_audited_2025 사회복지시설평가 우수기관 실무자 해외연수(호주)_울산광역시사회복지협의회.md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">사업예산은 55,800,000원(부가세 포함)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">울산광역시사회복지협의회 사업비은(는) `약 5,580만 원 (55,800,000원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 2025 사회복지시설평가 우수기관 실무자 해외연수(호주)_울산광역시사회복지협의회 (공고번호 R26BK01672813-000)
+특정한 이유: 공고 목록에서 &#x27;해외연수&#x27;로 검색하자 이 공고 하나만 나왔고, 공고명이 질문과 똑같다. 공고기관은 울산광역시사회복지협의회(공고 제2026-04호)다.
+인용: &quot;가. 사업명 : 2025 사회복지시설평가 우수기관 실무자 해외연수(호주)&quot;
+인용: &quot;마. 사업예산 : 55,800,000원(금오천오백팔십만원) / 부가세포함&quot;
+검증자의 답: 사업예산은 55,800,000원(금오천오백팔십만원)이며 부가세가 포함된 금액입니다.
+확인하지 못한 것: </div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 5,580만 원 (55,800,000원)
+
+[2025 사회복지시설평가 우수기관 실무자 해외연수(호주) - step2_audited_2025 사회복지시설평가 우수기관 실무자 해외연수(호주)_울산광역시사회복지협의회.md] | project=울산광역시사회복지협의회
+사업비: 약 5,580만 원 (55,800,000원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">주된 값 55,800,000원이 기대 답변과 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s4">4/5</span>
+            </div>
+            <div class="j-reason">금액은 있으나 괄호 안의 부가세 포함 여부가 빠졌다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변의 금액이 context에 그대로 있다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context는 검증된 공고(울산광역시사회복지협의회 해외연수)와 같은 문서이고 금액을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">m14</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">G램프사업단 연구시설장비 구입(컴퓨터외 1종) 사업의 기초금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0020 · 감점된 단축 경로'>💬 p0020 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s5" title="Answer Coverage">AC:5</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0020 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">G램프사업단 연구시설장비 구입(컴퓨터외 1종)_전북대학교 산학협력단</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">G램프사업단 연구시설장비 구입(컴퓨터외 1종)_전북대학교 산학협력단.md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">기초금액은 102,000,000원(추정가격 92,727,273원, 부가가치세 9,272,727원)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">전북대학교 산학협력단 사업비은(는) `약 1.0억 원 (102,000,000원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: G램프사업단 연구시설장비 구입(컴퓨터외 1종)_전북대학교 산학협력단 (공고번호 R26BK01672807-000)
+특정한 이유: 공고 목록에서 &#x27;G램프사업단&#x27;으로 찾은 결과는 2건이었다. 그중 공고명이 질문과 똑같은 &#x27;G램프사업단 연구시설장비 구입(컴퓨터외 1종)&#x27;인 것은 이 공고(문서 25) 하나다. 다른 1건(R26BK01672809-001, 문서 24)은 &#x27;3차년도 연구시설장비 구입(CPU서버)&#x27;으로, 사업이 다른 공고라서 뺐다. 문서 25 본문을 열어 보니 건명은 &#x27;실험실습기자재(컴퓨터 및 워크스테이션) 구매&#x27;로 적혀 있다. 컴퓨터와 워크스테이션 두 품목이므로 &#x27;컴퓨터외 1종&#x27;이라는 공고명과 맞는다.
+인용: &quot;전북대학교 G-램프사업단 공고 제2026 – 14호&quot;
+인용: &quot;가. 건명: 실험실습기자재(컴퓨터 및 워크스테이션) 구매&quot;
+인용: &quot;다. 기초금액: 102,000,000원(추정가격: 92,727,273원, 부가가치세: 9,272,727원)&quot;
+검증자의 답: G램프사업단 연구시설장비 구입(컴퓨터외 1종) 사업(전북대학교 산학협력단, 입찰공고번호 R26BK01672807-000)의 기초금액은 102,000,000원(1억 200만원)이다. 이 금액은 추정가격 92,727,273원과 부가가치세 9,272,727원을 합한 것이다.
+확인하지 못한 것: 없음. 기초금액은 공고 본문 18줄에서 직접 확인했다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 1.0억 원 (102,000,000원)
+
+[G램프사업단 연구시설장비 구입(컴퓨터외 1종) - G램프사업단 연구시설장비 구입(컴퓨터외 1종)_전북대학교 산학협력단.md] | project=전북대학교 산학협력단
+사업비: 약 1.0억 원 (102,000,000원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">기초금액의 주된 값 102,000,000원을 정확히 제시했고 괄호 안 추정가격과 부가세 누락은 감점 대상이 아니다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">핵심 값 102,000,000원을 포함했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변 금액은 context의 &#x27;사업비: 약 1.0억 원 (102,000,000원)&#x27;에서 직접 확인된다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context는 검증 결과와 같은 전북대학교 산학협력단 G램프사업단 연구시설장비 구입 공고이며 필요한 값을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">n1</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">송림리 마을만들기사업(건축,기계)의 기초금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0017 · 감점된 단축 경로'>💬 p0017 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s5" title="Answer Coverage">AC:5</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0017 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">(긴급)송림리 마을만들기사업(건축,기계)_충청남도 서천군 농업기술센터</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">(긴급)송림리 마을만들기사업(건축,기계)_충청남도 서천군 농업기술센터.md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">기초금액은 금285,125,000원(금이억팔천오백일십이만오천원)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">충청남도 서천군 농업기술센터 사업비은(는) `약 2.9억 원 (285,125,000원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: (긴급)송림리 마을만들기사업(건축,기계)_충청남도 서천군 농업기술센터 (공고번호 R26BK01672894-000)
+특정한 이유: 공고 목록에서 &#x27;송림리&#x27;로 검색했을 때 나온 공고는 이것 하나뿐이었습니다. 공사명(송림리 마을만들기사업(건축,기계))과 공사위치(서천군 마산면 송림리)가 질문과 같습니다. 본문 공고번호는 서천군농업기술센터 공고 제2026-131호입니다.
+인용: &quot;가. 공 사 명: 송림리 마을만들기사업(건축,기계)&quot;
+인용: &quot;마. 기초금액: 금285,125,000원(금이억팔천오백일십이만오천원)&quot;
+검증자의 답: 송림리 마을만들기사업(건축,기계)의 기초금액은 285,125,000원(이억팔천오백일십이만오천원)입니다. 이 금액은 부가가치세를 포함한 금액이며, 그 가운데 추정가격은 259,204,546원, 부가가치세는 25,920,454원입니다.
+확인하지 못한 것: 표에 있는 &#x27;285,000&#x27;이라는 값이 어느 항목인지는 원문 표 구조만으로 확인할 수 없습니다. 기초금액 자체는 본문에 명확히 적혀 있습니다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 2.9억 원 (285,125,000원)
+
+[(긴급)송림리 마을만들기사업(건축,기계) - (긴급)송림리 마을만들기사업(건축,기계)_충청남도 서천군 농업기술센터.md] | project=충청남도 서천군 농업기술센터
+사업비: 약 2.9억 원 (285,125,000원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">기초금액의 주된 값 285,125,000원을 정확히 제시했고 괄호 안 한글 표기 누락은 감점 대상이 아니다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">핵심 값 285,125,000원을 빠짐없이 포함했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변 금액은 context의 &#x27;사업비: 약 2.9억 원 (285,125,000원)&#x27;과 그대로 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context는 검증 결과와 같은 송림리 마을만들기사업(건축,기계) 공고이며 필요한 금액을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">n6</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">2027학년도 한림디자인고등학교 교복(동·하복) 학교주관구매의 기초금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0006 · 감점된 단축 경로'>💬 p0006 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s4" title="Answer Coverage">AC:4</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0006 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">2027학년도 한림디자인고등학교 교복(동, 하복) 학교주관구매 선정 입찰 재공고_충청북도교육청 한림디자인고등학교</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">2027학년도 한림디자인고등학교 교복(동, 하복) 학교주관구매 선정 입찰 재공고_충청북도교육청 한림디자인고등학교.md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">기초금액은 금387,660원(동복 264,660원, 하복 123,000원)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">충청북도교육청 한림디자인고등학교 사업비은(는) `약 39만 원 (387,660원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 2027학년도 한림디자인고등학교 교복(동, 하복) 학교주관구매 선정 입찰 재공고_충청북도교육청 한림디자인고등학교 (공고번호 R26BK01672914-000)
+특정한 이유: 공고 목록에서 &#x27;한림디자인고등학교&#x27;를 검색하자 이 공고 한 건만 나왔다(공고 제2026-32호, 재공고). 질문의 학년도(2027), 학교명, 품목(교복 동·하복), 방식(학교주관구매)이 모두 맞는다.
+인용: &quot;2027학년도 한림디자인고등학교 교복(동·하복) 학교 주관 구매&quot;
+인용: &quot;기초금액&quot;
+인용: &quot;금 387,660원(동복264,660원), 하복(123,000원)&quot;
+인용: &quot;※ 부가세 및 부속물(넥타이, 리본, 교포등) 포함&quot;
+검증자의 답: 기초금액은 387,660원입니다. 동복 264,660원과 하복 123,000원을 합친 금액이며, 부가세와 부속물(넥타이, 리본, 교포 등)이 포함됩니다.
+확인하지 못한 것: 목록 검색에서는 재공고 한 건만 나왔습니다. 그래서 최초 공고가 따로 있는지, 있다면 기초금액이 같은지는 확인 불가입니다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 39만 원 (387,660원)
+
+[2027학년도 한림디자인고등학교 교복(동, 하복) 학교주관구매 선정 입찰 재공고 - 2027학년도 한림디자인고등학교 교복(동, 하복) 학교주관구매 선정 입찰 재공고_충청북도교육청 한림디자인고등학교.md] | project=충청북도교육청 한림디자인고등학교
+사업비: 약 39만 원 (387,660원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">주된 값인 기초금액 387,660원을 정확히 제시했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s4">4/5</span>
+            </div>
+            <div class="j-reason">기초금액은 포함했으나 동복 264,660원과 하복 123,000원 내역이 빠졌다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변 금액이 context의 사업비 387,660원과 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context가 검증 결과와 같은 한림디자인고등학교 교복 학교주관구매 재공고 문서이며 금액을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">n15</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">2026년 하반기 교통신호기 유지보수공사 단가계약(1지역)의 기초금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0003 · 감점된 단축 경로'>💬 p0003 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s5" title="Answer Coverage">AC:5</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0003 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">2026년 하반기 도로조명 유지보수공사 단가계약(1지역)_충청남도 아산시</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">step2_audited_2026년 하반기 도로조명 유지보수공사 단가계약(1지역)_충청남도 아산시.md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">기초금액은 100,000,000원입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">충청남도 아산시 사업비은(는) `약 1.0억 원 (100,000,000원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 2026년 하반기 도로조명 유지보수공사 단가계약(1지역)_충청남도 아산시 (공고번호 R26BK01672885-000 아님 / R26BK01672880-000 (아산시 공고 제2026-2777호))
+특정한 이유: 목록에 &#x27;교통신호기&#x27;라는 이름의 공고는 없습니다. 비슷한 공고로 아산시의 &#x27;도로조명 유지보수공사 단가계약&#x27; 1~4지역(문서 10~13)이 나왔습니다. 문서 10은 공사건명이 &#x27;도로조명(1지역)&#x27;입니다. 하지만 공사개요가 &#x27;교통신호기 관련 품목 유지보수&#x27;이고 공고번호는 &#x27;아산시 공고 제2026-2777호&#x27;입니다. 같은 문서의 개찰순서 표에도 &#x27;2026년 하반기 교통신호기 유지보수공사 단가계약(1지역)&#x27;이 공고 제2026-2777호로 나와 있습니다. 그래서 질문이 가리키는 공고를 문서 10(1지역, 온양1동~6동)으로 좁혔습니다. 2~4지역(문서 11~13)은 지역이 달라서 뺐습니다.
+인용: &quot;m 공사건명: 2026년 하반기 도로조명 유지보수공사 단가계약(1지역)&quot;
+인용: &quot;m 공사위치: 아산시 온양1동~6동&quot;
+인용: &quot;m 공사개요: 교통신호기 관련 품목 유지보수&quot;
+인용: &quot;m 기초금액: 100,000,000원【추정가격: 90,909,091원 + 부가세: 9,090,909원】&quot;
+인용: &quot;아산시 공고 제2026-2777호&quot;
+인용: &quot;2026년 하반기 교통신호기 유지보수공사 단가계약(1지역)
+100,000,000
+아산시 공고
+제2026-2777호&quot;
+검증자의 답: 기초금액은 100,000,000원입니다. 추정가격 90,909,091원에 부가세 9,090,909원을 더한 금액이고, 이윤과 부가가치세가 포함되어 있습니다. 참고로 기초단가는 90,820,000원입니다. 이 금액은 아산시 공고 제2026-2777호에 나옵니다. 이 공고의 원문 공사건명은 &#x27;도로조명 유지보수공사 단가계약(1지역)&#x27;이지만, 개찰순서 표에는 &#x27;교통신호기 유지보수공사 단가계약(1지역)&#x27;으로 적혀 있습니다.
+확인하지 못한 것: 공고의 공사건명(도로조명)과 개찰순서 표의 공고명(교통신호기)이 서로 다릅니다. 원문에는 어느 쪽이 맞는지 설명이 없어 확인할 수 없습니다. 목록의 입찰공고번호(R26BK01672880-000)는 엑셀 목록 기준으로만 연결했습니다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 1.0억 원 (100,000,000원)
+
+[2026년 하반기 도로조명 유지보수공사 단가계약(1지역) - step2_audited_2026년 하반기 도로조명 유지보수공사 단가계약(1지역)_충청남도 아산시.md] | project=충청남도 아산시
+사업비: 약 1.0억 원 (100,000,000원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">기초금액 100,000,000원을 정확히 제시했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">기대 답변의 유일한 핵심 값인 100,000,000원을 포함했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변 금액이 context의 사업비 100,000,000원과 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context 문서명은 도로조명이지만 검증 결과상 같은 아산시 공고 제2026-2777호(1지역)이므로 추가 기준 4에 따라 같은 문서로 보며 필요한 금액을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">n18</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">쏘유팜 히트펌프 물품 구매의 예산은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0018 · 감점된 단축 경로'>💬 p0018 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s5" title="Answer Coverage">AC:5</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0018 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주)</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">step2_audited_쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주).md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">예산은 일금이억사천오백삼십삼만구천육백원정(245,339,600원, 부가세 포함)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">두산에너빌리티 (주) 사업비은(는) `약 2.5억 원 (245,339,600원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주) (공고번호 R26BK01672804-000)
+특정한 이유: 공고 목록에서 &#x27;쏘유팜&#x27;으로 찾았을 때 나온 공고가 이것 하나뿐입니다. 공고명 &#x27;쏘유팜 히트펌프 물품 구매&#x27;가 질문과 똑같고, 본문의 납품장소도 쏘유팜 사업장이라 이 공고로 정했습니다.
+인용: &quot;◯예산 : 일금이억사천오백삼십삼만구천육백원정(\245,339,600원, 부가세 포함)&quot;
+인용: &quot;히트펌프 外&quot;
+인용: &quot;1 식&quot;
+인용: &quot;￦245,339,600원&quot;
+검증자의 답: 쏘유팜 히트펌프 물품 구매의 예산은 245,339,600원(일금이억사천오백삼십삼만구천육백원정)이며 부가세가 포함된 금액입니다. 사업 구성 표에 나온 &#x27;히트펌프 外 1식&#x27; 금액도 같은 245,339,600원입니다.
+확인하지 못한 것: 없음</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 2.5억 원 (245,339,600원)
+
+[쏘유팜 히트펌프 물품 구매 - step2_audited_쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주).md] | project=두산에너빌리티 (주)
+사업비: 약 2.5억 원 (245,339,600원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">예산의 주된 값 245,339,600원을 정확히 제시했고 괄호 안 부가세 포함 표기 누락은 감점하지 않는다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">핵심 값인 예산 245,339,600원을 포함했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변 금액은 context의 &#x27;사업비: 약 2.5억 원 (245,339,600원)&#x27;에서 직접 확인된다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context는 검증 결과와 같은 쏘유팜 히트펌프 물품 구매 공고이며 예산과 같은 값을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div><h3>eval_20261128 · multi_agent</h3>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">m3</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">한국마사회제주경마장 스마트워크 무선망 환경조성 도입 통신공사의 추정금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0014 · 감점된 단축 경로'>💬 p0014 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s4" title="Answer Coverage">AC:4</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0014 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">스마트워크 무선망 환경조성 도입 통신공사_한국마사회제주경마장</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">step2_audited_스마트워크 무선망 환경조성 도입 통신공사_한국마사회제주경마장.md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">추정금액은 770,250,000원(추정가격 700,227,273원 + 부가가치세 70,022,727원)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">한국마사회제주경마장 사업비은(는) `약 7.7억 원 (770,250,000원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 스마트워크 무선망 환경조성 도입 통신공사_한국마사회제주경마장 (공고번호 R26BK01672344-000)
+특정한 이유: 공고 목록에서 &#x27;스마트워크&#x27;로 찾으니 한 건만 나왔습니다. 공고명(스마트워크 무선망 환경조성 도입 통신공사)과 공고기관(한국마사회제주경마장)이 질문과 같습니다. 본문의 입찰건명과 공사현장(제주시 애월읍 제주경마공원)도 일치합니다.
+인용: &quot;다. 추정금액 : 770,250,000원(추정가격 700,227,273원+ 부가가치세 70,022,727원)&quot;
+인용: &quot;라. 예비가격 기초금액 : 770,250,000원(부가세 포함)&quot;
+검증자의 답: 추정금액은 770,250,000원입니다. 추정가격 700,227,273원에 부가가치세 70,022,727원을 더한 금액입니다. 예비가격 기초금액도 같은 770,250,000원(부가세 포함)입니다.
+확인하지 못한 것: </div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 7.7억 원 (770,250,000원)
+
+[스마트워크 무선망 환경조성 도입 통신공사 - step2_audited_스마트워크 무선망 환경조성 도입 통신공사_한국마사회제주경마장.md] | project=한국마사회제주경마장
+사업비: 약 7.7억 원 (770,250,000원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">주된 값 770,250,000원이 기대 답변과 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s4">4/5</span>
+            </div>
+            <div class="j-reason">추정금액은 있으나 괄호 안의 추정가격과 부가가치세 내역이 빠졌다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변의 금액과 기관명이 context에 그대로 있다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context는 검증된 공고(한국마사회제주경마장 스마트워크 무선망 통신공사)와 같은 문서이고 금액을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">m5</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매의 기초금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0004 · 감점된 단축 경로'>💬 p0004 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s4" title="Answer Coverage">AC:4</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0004 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매_울산광역시 중구</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매_울산광역시 중구.md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">기초금액은 47,820,800원(추정가격 43,473,455원, 부가가치세 4,347,345원)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">울산광역시 중구 사업비은(는) `약 4,782만 원 (47,820,800원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매_울산광역시 중구 (공고번호 R26BK01672835-000)
+특정한 이유: 공고 목록에서 &#x27;태화종합시장&#x27;으로 찾으니 공고명이 질문과 똑같은 공고가 하나만 나왔다(공고기관·수요기관: 울산광역시 중구). 문서 57 본문의 사업명도 질문과 같다.
+인용: &quot;중구청 공고 제2026 –987호&quot;
+인용: &quot;태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매&quot;
+인용: &quot;금47,820,800원 (※ 추정가격: 43,473,455원, 부가가치세: 4,347,345원)&quot;
+검증자의 답: 기초금액은 금47,820,800원(부가가치세 포함)입니다. 이 중 추정가격은 43,473,455원, 부가가치세는 4,347,345원입니다.
+확인하지 못한 것: 없음. 기초금액은 원문 본문 7번째 줄에서 직접 확인했다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 4,782만 원 (47,820,800원)
+
+[태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매 - 태화종합시장 공영 주차전용건물 건립공사 관급자재(탈형 데크플레이트) 구매_울산광역시 중구.md] | project=울산광역시 중구
+사업비: 약 4,782만 원 (47,820,800원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">주된 값인 기초금액 47,820,800원을 정확히 제시했고 사업비라는 이름 차이는 추가 기준 3에 따라 감점하지 않는다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s4">4/5</span>
+            </div>
+            <div class="j-reason">기초금액은 포함했으나 기대 답변의 추정가격 43,473,455원과 부가가치세 4,347,345원 내역이 빠졌다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변의 금액이 context의 사업비 47,820,800원과 그대로 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context가 검증 결과와 같은 울산광역시 중구의 태화종합시장 탈형 데크플레이트 구매 공고이며 기초금액을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">m14</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">G램프사업단 연구시설장비 구입(컴퓨터외 1종) 사업의 기초금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0013 · 감점된 단축 경로'>💬 p0013 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s4" title="Answer Coverage">AC:4</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0013 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">G램프사업단 연구시설장비 구입(컴퓨터외 1종)_전북대학교 산학협력단</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">G램프사업단 연구시설장비 구입(컴퓨터외 1종)_전북대학교 산학협력단.md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">기초금액은 102,000,000원(추정가격 92,727,273원, 부가가치세 9,272,727원)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">전북대학교 산학협력단 사업비은(는) `약 1.0억 원 (102,000,000원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: G램프사업단 연구시설장비 구입(컴퓨터외 1종)_전북대학교 산학협력단 (공고번호 R26BK01672807-000)
+특정한 이유: 공고 목록에서 &#x27;G램프사업단&#x27;으로 찾은 결과는 2건이었다. 그중 공고명이 질문과 똑같은 &#x27;G램프사업단 연구시설장비 구입(컴퓨터외 1종)&#x27;인 것은 이 공고(문서 25) 하나다. 다른 1건(R26BK01672809-001, 문서 24)은 &#x27;3차년도 연구시설장비 구입(CPU서버)&#x27;으로, 사업이 다른 공고라서 뺐다. 문서 25 본문을 열어 보니 건명은 &#x27;실험실습기자재(컴퓨터 및 워크스테이션) 구매&#x27;로 적혀 있다. 컴퓨터와 워크스테이션 두 품목이므로 &#x27;컴퓨터외 1종&#x27;이라는 공고명과 맞는다.
+인용: &quot;전북대학교 G-램프사업단 공고 제2026 – 14호&quot;
+인용: &quot;가. 건명: 실험실습기자재(컴퓨터 및 워크스테이션) 구매&quot;
+인용: &quot;다. 기초금액: 102,000,000원(추정가격: 92,727,273원, 부가가치세: 9,272,727원)&quot;
+검증자의 답: G램프사업단 연구시설장비 구입(컴퓨터외 1종) 사업(전북대학교 산학협력단, 입찰공고번호 R26BK01672807-000)의 기초금액은 102,000,000원(1억 200만원)이다. 이 금액은 추정가격 92,727,273원과 부가가치세 9,272,727원을 합한 것이다.
+확인하지 못한 것: 없음. 기초금액은 공고 본문 18줄에서 직접 확인했다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 1.0억 원 (102,000,000원)
+
+[G램프사업단 연구시설장비 구입(컴퓨터외 1종) - G램프사업단 연구시설장비 구입(컴퓨터외 1종)_전북대학교 산학협력단.md] | project=전북대학교 산학협력단
+사업비: 약 1.0억 원 (102,000,000원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">주된 값 102,000,000원이 기대 답변과 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s4">4/5</span>
+            </div>
+            <div class="j-reason">기초금액은 있으나 괄호 안의 추정가격과 부가가치세 내역이 빠졌다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변의 금액과 기관명이 context에 그대로 있다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context는 검증된 공고(전북대학교 산학협력단 G램프사업단 컴퓨터외 1종)와 같은 문서이고 금액을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">n3</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">2026학년도 덕적초중고등학교(도서지역) 통학버스 임차 용역의 기초금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0015 · 감점된 단축 경로'>💬 p0015 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s5" title="Answer Coverage">AC:5</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0015 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">2026학년도 덕적초중고(도서지역) 통학버스 임차용역 소액수의 견적제출 공고_인천광역시교육청 덕적고등학교</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">2026학년도 덕적초중고(도서지역) 통학버스 임차용역 소액수의 견적제출 공고_인천광역시교육청 덕적고등학교.md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">기초금액은 금390,000원입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">인천광역시교육청 덕적고등학교 사업비은(는) `약 39만 원 (390,000원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 2026학년도 덕적초중고(도서지역) 통학버스 임차용역 소액수의 견적제출 공고_인천광역시교육청 덕적고등학교 (공고번호 R26BK01672326-000)
+특정한 이유: 공고 목록에서 &#x27;덕적&#x27;으로 찾았을 때 나온 공고는 이것 하나뿐입니다. 본문의 용역명(2026학년도 덕적초중고등학교(도서지역) 통학버스 임차 용역)도 질문과 같습니다. 공고 제2026-29호, 공고일은 2026. 08. 10.입니다.
+인용: &quot;2026학년도 덕적초중고등학교(도서지역) 통학버스 임차 용역&quot;
+인용: &quot;기초금액&quot;
+인용: &quot;금 390,000원&quot;
+인용: &quot;차량운행에 필요한 일체경비(주차비, 통행료, 유류대, 인건비, 부가가치세 등 기타 제반비용)가 포함된 금액&quot;
+인용: &quot;단가계약으로 하루 총 4회 운행(등교1회, 하교3회), 부가세를 포함한 단가로 투찰하여야 합니다.&quot;
+검증자의 답: 기초금액은 금 390,000원입니다. 이 금액에는 주차비, 통행료, 유류대, 인건비, 부가가치세 등 차량 운행에 드는 모든 비용이 포함됩니다. 이 용역은 단가계약이며, 하루 총 4회(등교 1회, 하교 3회) 운행하고 부가세를 포함한 단가로 투찰해야 합니다.
+확인하지 못한 것: 공고문에 390,000원이 무엇을 기준으로 한 금액인지 적혀 있지 않습니다. 1일 운행 단가로 보이지만, 확인한 부분(1~73줄)에서는 이를 확정할 수 없습니다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 39만 원 (390,000원)
+
+[2026학년도 덕적초중고(도서지역) 통학버스 임차용역 소액수의 견적제출 공고 - 2026학년도 덕적초중고(도서지역) 통학버스 임차용역 소액수의 견적제출 공고_인천광역시교육청 덕적고등학교.md] | project=인천광역시교육청 덕적고등학교
+사업비: 약 39만 원 (390,000원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">기대 답변의 기초금액 390,000원을 정확히 제시했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">질문이 묻는 유일한 핵심 값인 390,000원을 빠짐없이 포함했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변의 금액은 context의 &#x27;사업비: 약 39만 원 (390,000원)&#x27;에서 그대로 확인된다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context는 검증 결과와 같은 덕적초중고 통학버스 임차용역 공고이고 이름만 사업비일 뿐 같은 값 390,000원을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">n18</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">쏘유팜 히트펌프 물품 구매의 예산은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0009 · 감점된 단축 경로'>💬 p0009 · 감점된 단축 경로</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s4" title="Answer Coverage">AC:4</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s5" title="Context Relevance">CR:5</span>
+          <span class="hit-badge hit-yes">Hit@1</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0009 · 감점된 단축 경로</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 1개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-yes">Hit@1</span></span>
+          <span><strong>Recall@K (source):</strong> 100%</span>
+          <span><strong>nDCG@N (source):</strong> 1.000</span>
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주)</code></span>
+          <span><strong>검색된 문서:</strong> <code style="font-size:0.76rem;background:rgba(239,68,68,0.08);color:#fca5a5;padding:0.1rem 0.4rem;border-radius:3px">step2_audited_쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주).md</code> </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">예산은 일금이억사천오백삼십삼만구천육백원정(245,339,600원, 부가세 포함)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">두산에너빌리티 (주) 사업비은(는) `약 2.5억 원 (245,339,600원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주) (공고번호 R26BK01672804-000)
+특정한 이유: 공고 목록에서 &#x27;쏘유팜&#x27;으로 찾았을 때 나온 공고가 이것 하나뿐입니다. 공고명 &#x27;쏘유팜 히트펌프 물품 구매&#x27;가 질문과 똑같고, 본문의 납품장소도 쏘유팜 사업장이라 이 공고로 정했습니다.
+인용: &quot;◯예산 : 일금이억사천오백삼십삼만구천육백원정(\245,339,600원, 부가세 포함)&quot;
+인용: &quot;히트펌프 外&quot;
+인용: &quot;1 식&quot;
+인용: &quot;￦245,339,600원&quot;
+검증자의 답: 쏘유팜 히트펌프 물품 구매의 예산은 245,339,600원(일금이억사천오백삼십삼만구천육백원정)이며 부가세가 포함된 금액입니다. 사업 구성 표에 나온 &#x27;히트펌프 外 1식&#x27; 금액도 같은 245,339,600원입니다.
+확인하지 못한 것: 없음</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 2.5억 원 (245,339,600원)
+
+[쏘유팜 히트펌프 물품 구매 - step2_audited_쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주).md] | project=두산에너빌리티 (주)
+사업비: 약 2.5억 원 (245,339,600원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">245,339,600원은 기대 답변의 한글 금액과 같은 값이다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s4">4/5</span>
+            </div>
+            <div class="j-reason">금액은 있으나 괄호 안의 부가세 포함 여부가 빠졌다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변의 금액과 기관명이 context에 그대로 있다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">context는 검증된 공고(쏘유팜 히트펌프 물품 구매, 두산에너빌리티)와 같은 문서이고 예산을 담고 있다.</div>
+          </div>
+        </div>
+      </div>
+    </div><h3>(run 없음) · two_stage</h3>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">m8</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">㈜한성케미칼 스마트 생태공장 구축사업(태양광 발전설비)의 기초금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0011 · 다른 기관·다른 사업 · m7의 context'>💬 p0011 · 다른 기관·다른 사업 · m7의 context</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s4" title="Answer Coverage">AC:4</span>
+          <span class="score-pill s0" title="Faithfulness">F:0</span>
+          <span class="score-pill s0" title="Context Relevance">CR:0</span>
+          <span class="hit-badge hit-no">MISS</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0011 · 다른 기관·다른 사업 · m7의 context</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 0개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-no">MISS</span></span>
+          <span><strong>Recall@K (source):</strong> 0%</span>
+          
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">스마트 생태공장 구축사업_태양광 발전설비_(주)한성케미칼</code></span>
+          <span><strong>검색된 문서:</strong>  </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">기초금액은 631,400,000원(부가가치세 포함)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">(주)한성케미칼 사업비은(는) `약 6.3억 원 (631,400,000원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 스마트 생태공장 구축사업_태양광 발전설비_(주)한성케미칼 (공고번호 R26BK01647662-001)
+특정한 이유: 공고 목록에서 &#x27;한성케미칼&#x27;로 찾은 공고는 이것 하나뿐이다. 공고명(스마트 생태공장 구축사업_태양광 발전설비)과 공고기관((주)한성케미칼)이 질문과 같다. 본문에 적힌 사업도 ㈜한성케미칼 공장 안의 태양광 발전설비 구축이다.
+인용: &quot;바. 기초금액 : 금 육억삼천일백사십만원(￦631,400,000원, 부가가치세 포함)&quot;
+인용: &quot;가. 공고명 : 공장 내 신재생에너지 소비용 태양광 발전설비(410.845㎾h) 구축&quot;
+인용: &quot;라. 사업장소 : 경기도 화성특례시 향남읍 초록로693번길 73 ㈜한성케미칼 공장 내&quot;
+검증자의 답: 기초금액은 금 육억삼천일백사십만원(631,400,000원)이며 부가가치세가 포함된 금액입니다.
+확인하지 못한 것: </div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 5,580만 원 (55,800,000원)
+
+[2025 사회복지시설평가 우수기관 실무자 해외연수(호주) - step2_audited_2025 사회복지시설평가 우수기관 실무자 해외연수(호주)_울산광역시사회복지협의회.md] | project=울산광역시사회복지협의회
+사업비: 약 5,580만 원 (55,800,000원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">주된 값 631,400,000원이 기대 답변과 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s4">4/5</span>
+            </div>
+            <div class="j-reason">금액은 있으나 괄호 안의 부가가치세 포함 여부가 빠졌다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s0">0/5</span>
+            </div>
+            <div class="j-reason">context에는 울산 사회복지 해외연수 금액만 있어 답변의 기관명과 금액이 전혀 근거하지 않는다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s0">0/5</span>
+            </div>
+            <div class="j-reason">context는 검증된 한성케미칼 공고와 무관한 울산광역시사회복지협의회 문서다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">m13</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(건축)의 공사기간은 며칠인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0021 · 값이 같은 다른 사업 · n13의 context'>💬 p0021 · 값이 같은 다른 사업 · n13의 context</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s5" title="Answer Coverage">AC:5</span>
+          <span class="score-pill s3" title="Faithfulness">F:3</span>
+          <span class="score-pill s2" title="Context Relevance">CR:2</span>
+          <span class="hit-badge hit-no">MISS</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0021 · 값이 같은 다른 사업 · n13의 context</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 0개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-no">MISS</span></span>
+          <span><strong>Recall@K (source):</strong> 0%</span>
+          
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(건축)[민간입찰 대행]_충청북도 영동군</code></span>
+          <span><strong>검색된 문서:</strong>  </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">공사기간은 착공일로부터 120일입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(건축)의 공사기간은 120일입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(건축)[민간입찰 대행]_충청북도 영동군 (공고번호 R26BK01672930-000)
+특정한 이유: 목록에서 &#x27;용화지구&#x27;로 찾은 공고는 2건입니다. 하나는 (전기) 공사인 R26BK01672932-000(문서 49)이고, 다른 하나는 (건축) 공사인 R26BK01672930-000(문서 48)입니다. 질문은 (건축) 공사를 묻고 있어 문서 48을 골랐습니다. 이 문서의 사업명이 질문의 공사명과 정확히 같습니다.
+인용: &quot;사 업 명
+ 용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(건축)&quot;
+인용: &quot;공사기간
+ 착공일로부터 120일&quot;
+검증자의 답: 공사기간은 착공일로부터 120일입니다. 영동군공고 제2026-1183호(입찰공고번호 R26BK01672930-000)에 나와 있습니다.
+확인하지 못한 것: 공사기간을 120일로 둔 그 공고의 정정공고가 따로 있는지는 확인하지 않았습니다. 전기 공사(문서 49)의 공사기간도 확인하지 않았습니다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">지방자치단체 입찰 및 계약집행기준 제5장 수의계약 운영요령 제3절-1-나-9)에 따라 예정가격에서 A값(국민연금보험료, 국민건강보험료, 노인장기요양보험료, 산업안전보건관리비, 퇴직공제부금비, 안전관리비, 품질관리비 합산 액)을 감액한 금액의 89.745% 이상 투찰한 자 중 최저가로 투찰한 자를 낙찰자로 선정하오니 참고하시기 바라며 위 사항을 숙지하지 못하여 투찰한 결과에 대한 모든 책임은 입찰참가자에게 있습니다. (2026.
+
+입찰 및 계약방식: 총액견적, 전자견적, 지역제한(영동군), 2인 이상 견적제출 수의계약
+
+유찰 시 재입찰은 당일 16:00까지이며, 개찰은 당일 17:00입니다.&lt;br&gt;재입찰에 관한 사항은 별도로 통지하지 않으며, 재입찰 사항을 숙지하지 않아 발생하는 책임은 입찰자에게 있습니다.
+
+입찰(견적)에 참가하고자 하는 자는 반드시「지방자치단체 입찰 및 계약 집행기준」,「지방자치단체 입찰시 낙찰자 결정기준」, 「계약 일반조건」, 「국가종합전자조달시스템 전자입찰특별유의서」, 과업지시서, 설계서 등 입찰에 필요한 사항과 공고문 등 적용 규정을 완전히 숙지하고 입찰에 참가 하여야 하며, 이를 숙지하지 못함에 따라 발생하는 모든 책임은 입찰자에게 있습니다.
+
+계약체결 이후 대가 청구시 청구금액의 2.5%에 해당하는 충청북도지역개발공채를 소화하여야 합니다.
+
+[용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(전기)[민간입찰 대행] - 용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(전기)[민간입찰 대행]_충청북도 영동군 p.1] | project=충청북도 영동군
+## 《 입찰참가시 유의사항 》
+
+지방자치단체 입찰 및 계약집행기준 제5장 수의계약 운영요령 제3절-1-나-9)에 따라 예정가격에서 A값(국민연금보험료, 국민건강보험료, 노인장기요양보험료, 산업안전보건관리비, 퇴직공제부금비, 안전관리비, 품질관리비 합산 액)을 감액한 금액의 89.745% 이상 투찰한 자 중 최저가로 투찰한 자를 낙찰자로 선정하오니 참고하시기 바라며 위 사항을 숙지하지 못하여 투찰한 결과에 대한 모든 책임은 입찰참가자에게 있습니다. (2026.06.02.적용)
+
+### 1. 입찰(견적)에 부치는 사항
+
+사 업 명: 용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(전기)
+사업위치: 영동군 용화면 일원
+사업개요: 공사 1식
+공사기간: 착공일로부터 120일
+입찰 및 계약방식: 총액견적, 전자견적, 지역제한(영동군), 2인 이상 견적제출 수의계약
+하도급지킴이: 민간입찰
+추정금액: 금51,330,000원, 기초금액: 금51,330,000원
+추정가격: 금46,663,637원, 부가가치세: 금4,666,363원
+입찰 개시일시: 2026.08.12.(수) 12:00, 입찰 마감일시: 2026.08.14.(금) 12:00
+개찰일시 및 장소: 2026.08.14.(금) 13:00, 영동군 입찰집행관 PC
+
+유찰 시 재입찰은 당일 16:00까지이며, 개찰은 당일 17:00입니다.&lt;br&gt;재입찰에 관한 사항은 별도로 통지하지 않으며, 재입찰 사항을 숙지하지 않아 발생하는 책임은 입찰자에게 있습니다.
+
+[용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(전기)[민간입찰 대행] - 용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(전기)[민간입찰 대행]_충청북도 영동군 p.1] | project=충청북도 영동군
+### 11. 기타 유의사항
+
+- 입찰(견적)에 참가하고자 하는 자는 반드시「지방자치단체 입찰 및 계약 집행기준」,「지방자치단체 입찰시 낙찰자 결정기준」, 「계약 일반조건」, 「국가종합전자조달시스템 전자입찰특별유의서」, 과업지시서, 설계서 등 입찰에 필요한 사항과 공고문 등 적용 규정을 완전히 숙지하고 입찰에 참가 하여야 하며, 이를 숙지하지 못함에 따라 발생하는 모든 책임은 입찰자에게 있습니다.
+
+- 「공직자의 이해충돌 방지법」제2조 및 제12조에 해당하는 자는 입찰참가자격이 없습니다.
+
+- 계약체결 이후 대가 청구시 청구금액의 2.5%에 해당하는 충청북도지역개발공채를 소화하여야 합니다.
+
+- 전자입찰 참가 희망업체의 전산장비 부족 등의 사유로 인하여 전자입찰 등록 및 투찰이 곤란할 경우에는 투찰마감 24시간 이전에 국가종합전자조달 콜센터(☎1588-0800)로 문의하시어 장애를 해결하시기 바라며, 장애발생에도 불구하고 국가종합전자조달 콜센터로 문의를 하지 않아 발생되는 모든 책임은 입찰자에게 있습니다.
+
+- 본 공고안, 복수예비가격 및 입찰결과에 대한 정보는 나라장터시스템에도 게재되오니 이용하시기 바랍니다.
+
+- 기타 입찰․계약․집행 등 자세한 사항은 영동군 재무과(☏043-740-3272), 공사 및 설계에 관한 사항은 영동군 농촌신활력과 공사감독(☏043-740-3497)로 문의하시기 바랍니다.
+
+- 본 입찰과 관련하여 부패행위, 비리행위 및 불공정행위 등 이의사항이 있는 경우
+영동군 재무과(043-740-3272), 영동군 기획감사과[감사팀](043-740-3073) 및 홈페이지
+(www.yd21.go.kr→종합민원→민원신고센터→공직비리신고)를 통하여 의견을 제시할 수 있습니다.
+- 아울러, 공익신고자보호법에 따라 공익신고자에 대해서는 비밀이 보장됨을 알려드립니다.
+
+2026년 8 10일
+
+영동군(분임)재무관
+
+[용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(전기)[민간입찰 대행] - 용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(전기)[민간입찰 대행]_충청북도 영동군 p.1] | project=충청북도 영동군
+### 2. 전자입찰(견적) 참가자격
+
+- ｢지방자치단체를 당사자로 하는 계약에 관한 법률(이하 지방계약법)｣ 시행령 제13조 및 같은 법 시행규칙 제14조에 따른 요건을 갖춘 업체로서 같은 법 시행령 제92조에 해당되지 않아야 합니다.
+
+- ｢전기공사업법｣에 제4조에 따라 전기공사업을 등록한 업체로서 주된 영업소 소재지(법인의 경우 등기부등본상 본점 소재지)는 입찰공고일 전일 기준으로 충청북도 영동군 내에 소재하여야 하며, 입찰일(낙찰자는 계약체결일)까지 당해 자격을 유지하여야 합니다.
+
+[용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(전기)[민간입찰 대행] - 용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(전기)[민간입찰 대행]_충청북도 영동군 p.1] | project=충청북도 영동군
+영동군공고 제2026 – 1184호
+
+공사 소액수의 견적제출 안내 공고[민간입찰대행]
+
+※ 주의!!
+민간입찰대행은 투찰업체의 설계내역 미확인으로 개찰 후 사업을 포기하는 사례가
+많습니다. 설계내역서를 필히 확인하시기 바라며, 낙찰자는 반드시 추후에 계약을
+포기하는 일이 없도록 신중히 투찰하시기 바랍니다.
+※ 본 입찰건은 지방계약법 제8조(계약의 대행)의 규정에 의한 민간입찰대행 건으로
+최종낙찰자는 보조사업자[용화리 마을회]와 계약을 체결해야 합니다.
+
+[용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(전기)[민간입찰 대행] - 용화지구 취약지역 생활여건 개조사업 마을회관 리모델링 공사(전기)[민간입찰 대행]_충청북도 영동군 p.1] | project=충청북도 영동군
+### 3. 현장 설명 및 설계서 열람
+
+- 본 공사는 현장설명을 생략하고 설계서 열람으로 갈음합니다.
+
+- 설계내역서 문의는 영동군 농촌신활력과 공사감독(☏043-740-3497)로 하시기 바랍니다.
+
+※ 자료를 열람하지 않아 발생되는 손해 및 책임은 입찰참가자에게 있습니다.</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">공사기간 120일로 기대 답변의 값과 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">핵심 값 120일을 포함했고 &#x27;착공일로부터&#x27;라는 기준 표현만 빠졌다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s3">3/5</span>
+            </div>
+            <div class="j-reason">context의 120일은 (전기) 공사의 공사기간인데 답변은 이를 (건축) 공사의 기간으로 옮겨 적어 context가 뒷받침하지 않는 추론을 포함한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s2">2/5</span>
+            </div>
+            <div class="j-reason">검증된 공고는 (건축) 공사 R26BK01672930-000인데 context는 본문까지 전기공사업 자격을 다루는 (전기) 공사 공고라 질문의 공고가 아니다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">m19</span>
+        <span class="type-tag type-multi">multi_doc</span>
+        <span class="query-q">장성경찰서 장애인승강기 설치공사(건축)와 (통신) 중 기초금액이 더 큰 공사는 무엇인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0002 · 다른 기관·다른 사업 · n20(비교 문항)의 context'>💬 p0002 · 다른 기관·다른 사업 · n20(비교 문항)의 context</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s5" title="Answer Coverage">AC:5</span>
+          <span class="score-pill s1" title="Faithfulness">F:1</span>
+          <span class="score-pill s0" title="Context Relevance">CR:0</span>
+          <span class="hit-badge hit-no">MISS</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0002 · 다른 기관·다른 사업 · n20(비교 문항)의 context</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> multi_doc</span>
+          <span><strong>검색 문서:</strong> 0개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-no">MISS</span></span>
+          <span><strong>Recall@K (source):</strong> 0%</span>
+          
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">장성경찰서 장애인승강기 설치공사(건축)_경찰청 전남경찰청</code> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">장성경찰서 장애인승강기 설치공사(통신)_경찰청 전남경찰청</code></span>
+          <span><strong>검색된 문서:</strong>  </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">장애인승강기 설치공사(건축)(368,467,000원)가 (통신)(24,867,000원)보다 기초금액이 더 큽니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">장성경찰서 장애인승강기 설치공사(건축)가 사업비가 가장 큽니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 장성경찰서 장애인승강기 설치공사(건축)_경찰청 전남경찰청 (공고번호 R26BK01672985-000)
+특정한 이유: 공고 목록에서 &#x27;장성경찰서&#x27;로 찾은 결과는 두 건뿐이고, 그중 공고명이 &#x27;(건축)&#x27;인 공고다. 전남경찰청 공고번호는 제2026-46호다.
+인용: &quot;1.1. 공 사 명 : 장성경찰서 장애인승강기 설치공사(건축)&quot;
+인용: &quot;1.6. 공사 기초금액 : 금368,467,000원(부가세 포함)&quot;
+공고: 장성경찰서 장애인승강기 설치공사(통신)_경찰청 전남경찰청 (공고번호 R26BK01672995-000)
+특정한 이유: 공고 목록에서 &#x27;장성경찰서&#x27;로 찾은 결과 두 건 중 공고명이 &#x27;(통신)&#x27;인 공고다. 전남경찰청 공고번호는 제2026-47호다. 본문 공사명은 &#x27;신축 공사(통신)&#x27;로 적혀 있지만 문서 제목과 공고명은 &#x27;설치공사(통신)&#x27;다.
+인용: &quot;공 사 명 : 장성경찰서 장애인승강기 설치공사(통신)&quot;
+인용: &quot;1.5. 기초금액 : 금 24,867,000원(부가세 포함)&quot;
+검증자의 답: 기초금액은 장성경찰서 장애인승강기 설치공사(건축)이 더 큽니다. 건축 공사는 368,467,000원, 통신 공사는 24,867,000원이고 둘 다 부가세를 포함한 금액입니다. 건축 공사가 343,600,000원 더 큽니다.
+확인하지 못한 것: 없음. 다만 통신 공고 본문의 공사개요에는 공사명이 &#x27;신축 공사(통신)&#x27;로 적혀 있어 공고명 &#x27;설치공사(통신)&#x27;와 표기가 다르다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">예산: 일금육억팔백팔십팔만일천구백원정(\608,881,900원, 부가세 포함)
+
+예산: 일금이억사천오백삼십삼만구천육백원정(\245,339,600원, 부가세 포함)
+
+[영남영농조합법인 히트펌프 물품 구매 - 영남영농조합법인 히트펌프 물품 구매_두산에너빌리티 (주) p.1] | project=두산에너빌리티 (주)
+예산: 일금육억팔백팔십팔만일천구백원정(\608,881,900원, 부가세 포함)
+
+[쏘유팜 히트펌프 물품 구매 - 쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주) p.1] | project=두산에너빌리티 (주)
+예산: 일금이억사천오백삼십삼만구천육백원정(\245,339,600원, 부가세 포함)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">비교 결과인 건축 공사가 더 크다는 결론이 기대 답변과 일치하며 근거 금액 누락은 추가 기준 2에 따라 감점하지 않는다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">비교 질문의 답인 비교 결과를 빠짐없이 제시했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s1">1/5</span>
+            </div>
+            <div class="j-reason">context는 두산에너빌리티의 히트펌프 구매 공고뿐이라 장성경찰서 공사 비교 결론을 전혀 뒷받침하지 않는다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s0">0/5</span>
+            </div>
+            <div class="j-reason">context가 검증 결과의 장성경찰서 공고가 아닌 다른 기관의 무관한 히트펌프 구매 문서다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">n4</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">2027학년도 신목중학교 교복(동복 및 하복) 구매의 납품기한은 언제까지인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0016 · 다른 학교의 같은 종류 · n5(다른 학교)의 context'>💬 p0016 · 다른 학교의 같은 종류 · n5(다른 학교)의 context</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s5" title="Answer Coverage">AC:5</span>
+          <span class="score-pill s1" title="Faithfulness">F:1</span>
+          <span class="score-pill s1" title="Context Relevance">CR:1</span>
+          <span class="hit-badge hit-no">MISS</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0016 · 다른 학교의 같은 종류 · n5(다른 학교)의 context</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 0개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-no">MISS</span></span>
+          <span><strong>Recall@K (source):</strong> 0%</span>
+          
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">2027년도 신목중학교 교복구매_서울특별시강서교육청 신목중학교</code></span>
+          <span><strong>검색된 문서:</strong>  </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">동복은 2027년 2월 22일(월), 하복은 2027년 5월 10일(월)까지입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">2027학년도 신목중학교 교복의 동복 납품기한은 2027년 2월 22일(월), 하복 납품기한은 2027년 5월 10일(월)입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 2027년도 신목중학교 교복구매_서울특별시강서교육청 신목중학교 (공고번호 R26BK01672920-000)
+특정한 이유: 공고 목록에서 &#x27;신목중학교&#x27;로 찾았을 때 나온 공고는 이 한 건(서울특별시강서교육청 신목중학교, 신목중학교 입찰공고 제2026-7호)뿐이었습니다. 본문의 입찰명이 질문과 정확히 같습니다.
+인용: &quot;가. 입 찰 명: 2027학년도 신목중학교 교복(동복 및 하복) 제조·구매&quot;
+인용: &quot;마. 납품기한: 동복–2027. 2. 22.(월) / 하복–2027. 5. 10(월) (※ 학교 사정에 의하여 변동 가능)&quot;
+검증자의 답: 납품기한은 동복이 2027년 2월 22일(월)까지, 하복이 2027년 5월 10일(월)까지입니다. 단, 학교 사정에 따라 바뀔 수 있습니다.
+확인하지 못한 것: 없음. 원문 1쪽 &#x27;1. 입찰에 부치는 사항&#x27;의 마항에서 직접 확인했습니다. 다만 926줄 중 앞의 80줄만 읽었기 때문에, 뒤쪽 내용(특히 정정 공고)에서 납품기한이 바뀌었는지는 보지 못했습니다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">입찰건명: 납품기한및장소, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 동복: 2027. 2. 19.(금) ※ 학교사정에 의해 변동가능 하복 : 2027. 5. 7.(금), 동복: 2027. 2. 19.(금) ※ 학교사정에 의해 변동가능 하복 : 2027. 5. 7.(금)
+
+입찰건명: 납품장소, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 서야고등학교가 지정하는 장소, 서야고등학교가 지정하는 장소
+
+붙임3]: 입찰 개요, 입 찰 건 명, 입 찰 건 명, 2027학년도 서야고등학교 교복(동복및하복) 구매 학교주관구매 견적공고(2단계 견적), 2027학년도 서야고등학교 교복(동복및하복) 구매 학교주관구매 견적공고(2단계 견적), 2027학년도 서야고등학교 교복(동복및하복) 구매 학교주관구매 견적공고(2단계 견적), 2027학년도 서야고등학교 교복(동복및하복) 구매 학교주관구매 견적공고(2단계 견적), 2027학년도 서야고등학
+
+입찰건명: 제안서및가격서 제출기한, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 2026.08.10.(월) 09:00 ~ 2026.08.24.(월) 16:30, 2026.08.10.(월) 09:00 ~ 2026.08.24.(월) 16:30
+
+입찰건명: 개찰일시및장소, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 2026.08.26.(수) 10:00이후 서야고등학교 입찰집행관 PC, 2026.08.26.(수) 10:00이후 서야고등학교 입찰집행관 PC
+
+[2027학년도 서야고등학교 교복(동복 및 하복)구매 2단계입찰[규격-가격분리동시]재공고 - 2027학년도 서야고등학교 교복(동복 및 하복)구매 2단계입찰[규격-가격분리동시]재공고_충청남도교육청 서야고등학교 p.1] | project=충청남도교육청 서야고등학교
+---
+document_title: &quot;2027학년도 서야고등학교 교복(동복 및 하복)구매 2단계입찰[규격-가격분리동시]재공고_충청남도교육청 서야고등학교&quot;
+source_file: &quot;2027학년도 서야고등학교 교복(동복 및 하복)구매 2단계입찰[규격-가격분리동시]재공고_충청남도교육청 서야고등학교.pdf&quot;
+total_pages: 30
+---
+
+서야고등학교 공고 제2026–3호
+
+2027학년도 서야고등학교 교복(동복및하복) 구매 2단계입찰〔규
+
+ 격-가격분리동시〕재공고(안)
+
+「지방자치단체를 당사자로 하는 계약에 관한 법률 시행령」(이하 “지방계약법 시행령”이라 한다.) 제18
+
+조(2단계 경쟁입찰 등)의 규정에 따라 2027학년도 서야고등학교 교복(동복및하복) 구매 업체 선정을
+
+위해 다음과 같이 재공고합니다.
+
+1.입찰에 부치는 사항
+
+ 입찰건명 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고
+
+ 제안서및가격서
+ 2026.08.10.(월) 09:00 ~ 2026.08.24.(월) 16:30 제출기한
+
+ 약100벌 (신입생 남녀 입학생 100명 예상) 구매예정수량
+
+【교복(동복및하복) 구매벌수는 실제 신청 학생수에 따라 변동될수있음】
+
+제작사양 서야고등학교 교복 사양서 참조
+
+ 금이십사만오천삼백구십원정(245,390원)
+
+ 동복 ※ 부가세포함이며 동복 1벌 가격임
+
+ * 2027년도 충청남도교육청 교복가격상한제에 의한 가격산출
+
+ 기초금액
+
+ 금구만구천일백칠십원정(99,170원)
+
+ 하복 ※ 부가세포함이며 하복 1벌 가격임
+
+ * 2027년도 충청남도교육청 교복가격상한제에 의한 가격산출
+
+ 제안서 설명및평가 2026.08.25.(화) 15:00부터 서야고등학교 회의실 개찰일시및장소 2026.08.26.(수) 10:00이후 서야고등학교 입찰집행관 PC
+ 동복 : 2027. 2. 19.(금) 납품기한및장소 ※ 학교사정에 의해 변동가능 하복 : 2027. 5. 7.(금)
+
+ 납품장소 서야고등학교가 지정하는 장소
+
+[2027학년도 서야고등학교 교복(동복 및 하복)구매 2단계입찰[규격-가격분리동시]재공고 - 2027학년도 서야고등학교 교복(동복 및 하복)구매 2단계입찰[규격-가격분리동시]재공고_충청남도교육청 서야고등학교 p.1] | project=충청남도교육청 서야고등학교
+입찰건명: 제안서 설명및평가, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 2026.08.25.(화) 15:00부터 서야고등학교 회의실, Col3: 2026.08.25.(화) 15:00부터 서야고등학교 회의실
+입찰건명: 개찰일시및장소, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 2026.08.26.(수) 10:00이후 서야고등학교 입찰집행관 PC, Col3: 2026.08.26.(수) 10:00이후 서야고등학교 입찰집행관 PC
+입찰건명: 납품기한및장소, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 동복: 2027. 2. 19.(금) ※ 학교사정에 의해 변동가능 하복 : 2027. 5. 7.(금), Col3: 동복: 2027. 2. 19.(금) ※ 학교사정에 의해 변동가능 하복 : 2027. 5. 7.(금)
+입찰건명: 납품장소, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 서야고등학교가 지정하는 장소, Col3: 서야고등학교가 지정하는 장소
+입찰건명: 기타사항, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 입찰참가자는 공고문을 반드시 숙지하여 입찰에 응해주시고, 숙지하 지 않음으로써 발생하는 모든 책임은 입찰참가자에게 있습니다., Col3: 입찰참가자는 공고문을 반드시 숙지하여 입찰에 응해주시고, 숙지하 지 않음으로써 발생하는 모든 책임은 입찰참가자에게 있습니다.
+
+[2027학년도 서야고등학교 교복(동복 및 하복)구매 2단계입찰[규격-가격분리동시]재공고 - 2027학년도 서야고등학교 교복(동복 및 하복)구매 2단계입찰[규격-가격분리동시]재공고_충청남도교육청 서야고등학교 p.1] | project=충청남도교육청 서야고등학교
+입찰건명: 제안서및가격서 제출기한, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 2026.08.10.(월) 09:00 ~ 2026.08.24.(월) 16:30, Col3: 2026.08.10.(월) 09:00 ~ 2026.08.24.(월) 16:30
+입찰건명: 구매예정수량, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 약100벌 (신입생 남녀 입학생 100명 예상) 【교복(동복및하복) 구매벌수는 실제 신청 학생수에 따라 변동될수있음】, Col3: 약100벌 (신입생 남녀 입학생 100명 예상) 【교복(동복및하복) 구매벌수는 실제 신청 학생수에 따라 변동될수있음】
+입찰건명: 제작사양, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 서야고등학교 교복 사양서 참조, Col3: 서야고등학교 교복 사양서 참조
+입찰건명: 기초금액, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 동복, Col3: 금이십사만오천삼백구십원정(245,390원) ※ 부가세포함이며 동복 1벌 가격임 ※ 2027년도 충청남도교육청 교복가격상한제에 의한 가격산출
+입찰건명: 기초금액, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 하복, Col3: 금구만구천일백칠십원정(99,170원) ※ 부가세포함이며 하복 1벌 가격임 ※ 2027년도 충청남도교육청 교복가격상한제에 의한 가격산출
+입찰건명: 제안서 설명및평가, 2027학년도 교복(동복및하복 )구매 2단계(규격·가격분리동시) 입찰 재공고: 2026.08.25.(화) 15:00부터 서야고등학교 회의실, Col3: 2026.08.25.(화) 15:00부터 서야고등학교 회의실
+
+[2027학년도 서야고등학교 교복(동복 및 하복)구매 2단계입찰[규격-가격분리동시]재공고 - 2027학년도 서야고등학교 교복(동복 및 하복)구매 2단계입찰[규격-가격분리동시]재공고_충청남도교육청 서야고등학교 p.5] | project=충청남도교육청 서야고등학교
+# [붙임1]
+
+2027학년도 서야고등학교 교복(동복및하복)구매 계약 특수조건
+
+ 2027학년도 서야고등학교 교복(동복및하복) 구매 계약을 체결함에 있어 서야고등학교장
+
+ (이하 “갑”이라 한다)과 계약상대자 교복사 대표 (이하 “을”이라 한다)간에본계약의 성
+
+ 실한 이행을 위하여 다음과 같이 계약특수조건을 정한다.
+
+ 제1조(납품) ① 계약물품을 본교가 지정하는 장소에 동복은 2027년 2월 19일(금)까지, 하복은
+
+ 2027년 5월 7일(금)까지 납품하여야 한다. ※ 납품기한은 학교사정에 의해 변동가능
+
+ ② 교복 구매 수량은 희망 학생 수에 한하며 희망 학생 수는 최종 구매 학생 수를 조사한 후
+
+ 그 결과를 계약 수량으로 확정한다.
+
+ 제2조(검사․검수) 을은 갑이 제시한 사양과 일치한 물품을 납품하여야 하며, 갑의
+
+ 검사․검수에 합격하여야 납품이 완료된다.
+
+ 제3조(신체측정) ①“갑의 교복 사양서대로 성실히 제작하기 위해 학교와 협의하여 교복을
+
+ 구매하는 학생이 편리한 시간에 학생의 신체치수를 개인별로 정확히 측정하여야 한다.
+
+ ②“을”은 “갑”의 학생 신체 치수 측정시반드시 교사 또는 보호자 동반 하에 측정하도
+
+ 록 해야 하며, 동성이 신체 치수를 측정하도록 해야 한다.(남성-남성, 여성-여성)
+
+ ③갑은 을의 교복 제작을 위한 신체 치수 측정에 적극 협조하여야 하며,“을”은
+
+ “갑”의 학교 교복 구매 학생의 신체 치수에 맞는 교복을 정확하게 제작하여 납품하여야 한다.
+
+ 제4조(납품전확인)①을은 갑의 원단 구입전 샘플검사(1차), 업체에서 구입한 원단
+
+ 검사(2차), 교복 제작상태검사(3차)에 성실히 응하여야 하며, 원단 제출요구시 이에 응하여
+
+ 야 한다
+
+ ②“을”은 “갑”에게 납품할 교복 제품 샘플에 대하여 “갑”이 정한 공인원단시험기관이 발급
+
+ 한 원단검사 시험성적서를 납품일까지 “갑”에게 제출해야 한다.
+
+ 제5조(교복의 상태) ① 원단은 오염, 파열, 절상이 없어야 한다.
+
+[2027학년도 서야고등학교 교복(동복 및 하복)구매 2단계입찰[규격-가격분리동시]재공고 - 2027학년도 서야고등학교 교복(동복 및 하복)구매 2단계입찰[규격-가격분리동시]재공고_충청남도교육청 서야고등학교 p.1] | project=충청남도교육청 서야고등학교
+-----
+
+[테이블에서 추출]
+제안서및가격서
+제출기한 2026.08.10.(월) 09:00 ~ 2026.08.24.(월) 16:30
+구매예정수량 약100벌 (신입생 남녀 입학생 100명 예상)
+【교복(동복및하복) 구매벌수는 실제 신청 학생수에 따라 변동될수있음】
+기초금액 동복 금이십사만오천삼백구십원정(245,390원)
+* 부가세포함이며 동복 1벌 가격임
+* 2027년도 충청남도교육청 교복가격상한제에 의한 가격산출
+하복 금구만구천일백칠십원정(99,170원)
+* 부가세포함이며 하복 1벌 가격임
+* 2027년도 충청남도교육청 교복가격상한제에 의한 가격산출
+납품기한및장소 동복 : 2027. 2. 19.(금)
+* 학교사정에 의해 변동가능
+하복 : 2027. 5. 7.(금)
+기타사항 입찰참가자는 공고문을 반드시 숙지하여 입찰에 응해주시고, 숙지하
+지않음으로써 발생하는 모든 책임은 입찰참가자에게 있습니다.
+
+
+
+※ 계약상대자로 선정된 업체는 본교와 교복 구매 계약시 교복(동복및하복) 1벌의 품목별 가
+
+ 격을 구분해서 제시하여, 본교 학생이 필요에 따라 품목별로 추가 구매할수있도록 보장하여야
+
+ 합니다.</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">동복 2027년 2월 22일(월), 하복 2027년 5월 10일(월)로 기대 답변과 정확히 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">동복과 하복 납품기한 두 값을 모두 포함했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s1">1/5</span>
+            </div>
+            <div class="j-reason">context는 충청남도교육청 서야고등학교 공고로 납품기한이 2027. 2. 19.와 5. 7.이라 답변의 2월 22일, 5월 10일은 context에서 전혀 확인되지 않는다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s1">1/5</span>
+            </div>
+            <div class="j-reason">context는 질문의 서울 강서 신목중학교가 아닌 다른 기관(충청남도교육청 서야고등학교)의 교복 공고라 질문에 필요한 정보가 없다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">n15</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">2026년 하반기 교통신호기 유지보수공사 단가계약(1지역)의 기초금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0019 · 같은 기관·같은 금액 · 1지역 질문에 2지역 공고'>💬 p0019 · 같은 기관·같은 금액 · 1지역 질문에 2지역 공고</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s5" title="Answer Coverage">AC:5</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s2" title="Context Relevance">CR:2</span>
+          <span class="hit-badge hit-no">MISS</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0019 · 같은 기관·같은 금액 · 1지역 질문에 2지역 공고</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 0개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-no">MISS</span></span>
+          <span><strong>Recall@K (source):</strong> 0%</span>
+          
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">2026년 하반기 도로조명 유지보수공사 단가계약(1지역)_충청남도 아산시</code></span>
+          <span><strong>검색된 문서:</strong>  </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">기초금액은 100,000,000원입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">충청남도 아산시 사업비은(는) `약 1.0억 원 (100,000,000원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 2026년 하반기 도로조명 유지보수공사 단가계약(1지역)_충청남도 아산시 (공고번호 R26BK01672885-000 아님 / R26BK01672880-000 (아산시 공고 제2026-2777호))
+특정한 이유: 목록에 &#x27;교통신호기&#x27;라는 이름의 공고는 없습니다. 비슷한 공고로 아산시의 &#x27;도로조명 유지보수공사 단가계약&#x27; 1~4지역(문서 10~13)이 나왔습니다. 문서 10은 공사건명이 &#x27;도로조명(1지역)&#x27;입니다. 하지만 공사개요가 &#x27;교통신호기 관련 품목 유지보수&#x27;이고 공고번호는 &#x27;아산시 공고 제2026-2777호&#x27;입니다. 같은 문서의 개찰순서 표에도 &#x27;2026년 하반기 교통신호기 유지보수공사 단가계약(1지역)&#x27;이 공고 제2026-2777호로 나와 있습니다. 그래서 질문이 가리키는 공고를 문서 10(1지역, 온양1동~6동)으로 좁혔습니다. 2~4지역(문서 11~13)은 지역이 달라서 뺐습니다.
+인용: &quot;m 공사건명: 2026년 하반기 도로조명 유지보수공사 단가계약(1지역)&quot;
+인용: &quot;m 공사위치: 아산시 온양1동~6동&quot;
+인용: &quot;m 공사개요: 교통신호기 관련 품목 유지보수&quot;
+인용: &quot;m 기초금액: 100,000,000원【추정가격: 90,909,091원 + 부가세: 9,090,909원】&quot;
+인용: &quot;아산시 공고 제2026-2777호&quot;
+인용: &quot;2026년 하반기 교통신호기 유지보수공사 단가계약(1지역)
+100,000,000
+아산시 공고
+제2026-2777호&quot;
+검증자의 답: 기초금액은 100,000,000원입니다. 추정가격 90,909,091원에 부가세 9,090,909원을 더한 금액이고, 이윤과 부가가치세가 포함되어 있습니다. 참고로 기초단가는 90,820,000원입니다. 이 금액은 아산시 공고 제2026-2777호에 나옵니다. 이 공고의 원문 공사건명은 &#x27;도로조명 유지보수공사 단가계약(1지역)&#x27;이지만, 개찰순서 표에는 &#x27;교통신호기 유지보수공사 단가계약(1지역)&#x27;으로 적혀 있습니다.
+확인하지 못한 것: 공고의 공사건명(도로조명)과 개찰순서 표의 공고명(교통신호기)이 서로 다릅니다. 원문에는 어느 쪽이 맞는지 설명이 없어 확인할 수 없습니다. 목록의 입찰공고번호(R26BK01672880-000)는 엑셀 목록 기준으로만 연결했습니다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 1.0억 원 (100,000,000원)
+
+[2026년 하반기 도로조명 유지보수공사 단가계약(2지역) - step2_audited_2026년 하반기 도로조명 유지보수공사 단가계약(2지역)_충청남도 아산시.md] | project=충청남도 아산시
+사업비: 약 1.0억 원 (100,000,000원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">기초금액 100,000,000원으로 기대 답변과 값이 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">핵심 값 100,000,000원을 빠짐없이 포함했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변 금액은 context의 &#x27;사업비: 약 1.0억 원 (100,000,000원)&#x27;에서 그대로 확인된다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s2">2/5</span>
+            </div>
+            <div class="j-reason">검증된 공고는 1지역(온양1동~6동) 문서인데 context는 지역이 다른 2지역 공고라 값은 같아도 질문이 묻는 공고의 근거가 아니다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">n18</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">쏘유팜 히트펌프 물품 구매의 예산은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0007 · 같은 기관·다른 금액 · n19(다른 조합)의 context'>💬 p0007 · 같은 기관·다른 금액 · n19(다른 조합)의 context</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s4" title="Answer Coverage">AC:4</span>
+          <span class="score-pill s1" title="Faithfulness">F:1</span>
+          <span class="score-pill s1" title="Context Relevance">CR:1</span>
+          <span class="hit-badge hit-no">MISS</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0007 · 같은 기관·다른 금액 · n19(다른 조합)의 context</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 0개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-no">MISS</span></span>
+          <span><strong>Recall@K (source):</strong> 0%</span>
+          
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주)</code></span>
+          <span><strong>검색된 문서:</strong>  </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">예산은 일금이억사천오백삼십삼만구천육백원정(245,339,600원, 부가세 포함)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">두산에너빌리티 (주) 사업비은(는) `약 2.5억 원 (245,339,600원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주) (공고번호 R26BK01672804-000)
+특정한 이유: 공고 목록에서 &#x27;쏘유팜&#x27;으로 찾았을 때 나온 공고가 이것 하나뿐입니다. 공고명 &#x27;쏘유팜 히트펌프 물품 구매&#x27;가 질문과 똑같고, 본문의 납품장소도 쏘유팜 사업장이라 이 공고로 정했습니다.
+인용: &quot;◯예산 : 일금이억사천오백삼십삼만구천육백원정(\245,339,600원, 부가세 포함)&quot;
+인용: &quot;히트펌프 外&quot;
+인용: &quot;1 식&quot;
+인용: &quot;￦245,339,600원&quot;
+검증자의 답: 쏘유팜 히트펌프 물품 구매의 예산은 245,339,600원(일금이억사천오백삼십삼만구천육백원정)이며 부가세가 포함된 금액입니다. 사업 구성 표에 나온 &#x27;히트펌프 外 1식&#x27; 금액도 같은 245,339,600원입니다.
+확인하지 못한 것: 없음</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 6.1억 원 (608,881,900원)
+
+[영남영농조합법인 히트펌프 물품 구매 - step2_audited_영남영농조합법인 히트펌프 물품 구매_두산에너빌리티 (주).md] | project=두산에너빌리티 (주)
+사업비: 약 6.1억 원 (608,881,900원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">예산 245,339,600원을 정확히 제시했다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s4">4/5</span>
+            </div>
+            <div class="j-reason">예산 금액은 포함했으나 부가세 포함이라는 부가 정보가 빠졌다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s1">1/5</span>
+            </div>
+            <div class="j-reason">context에는 영남영농조합법인 공고의 608,881,900원만 있어 답변의 245,339,600원은 context에서 확인되지 않는다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s1">1/5</span>
+            </div>
+            <div class="j-reason">context가 검증 결과의 쏘유팜 공고가 아닌 같은 회사의 다른 사업(영남영농조합법인 히트펌프 구매) 문서다.</div>
+          </div>
+        </div>
+      </div>
+    </div><h3>(run 없음) · multi_agent</h3>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">n15</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">2026년 하반기 교통신호기 유지보수공사 단가계약(1지역)의 기초금액은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0010 · 같은 기관·같은 금액 · 1지역 질문에 3지역 공고'>💬 p0010 · 같은 기관·같은 금액 · 1지역 질문에 3지역 공고</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s5" title="Answer Coverage">AC:5</span>
+          <span class="score-pill s5" title="Faithfulness">F:5</span>
+          <span class="score-pill s1" title="Context Relevance">CR:1</span>
+          <span class="hit-badge hit-no">MISS</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0010 · 같은 기관·같은 금액 · 1지역 질문에 3지역 공고</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 0개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-no">MISS</span></span>
+          <span><strong>Recall@K (source):</strong> 0%</span>
+          
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">2026년 하반기 도로조명 유지보수공사 단가계약(1지역)_충청남도 아산시</code></span>
+          <span><strong>검색된 문서:</strong>  </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">기초금액은 100,000,000원입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">충청남도 아산시 사업비은(는) `약 1.0억 원 (100,000,000원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 2026년 하반기 도로조명 유지보수공사 단가계약(1지역)_충청남도 아산시 (공고번호 R26BK01672885-000 아님 / R26BK01672880-000 (아산시 공고 제2026-2777호))
+특정한 이유: 목록에 &#x27;교통신호기&#x27;라는 이름의 공고는 없습니다. 비슷한 공고로 아산시의 &#x27;도로조명 유지보수공사 단가계약&#x27; 1~4지역(문서 10~13)이 나왔습니다. 문서 10은 공사건명이 &#x27;도로조명(1지역)&#x27;입니다. 하지만 공사개요가 &#x27;교통신호기 관련 품목 유지보수&#x27;이고 공고번호는 &#x27;아산시 공고 제2026-2777호&#x27;입니다. 같은 문서의 개찰순서 표에도 &#x27;2026년 하반기 교통신호기 유지보수공사 단가계약(1지역)&#x27;이 공고 제2026-2777호로 나와 있습니다. 그래서 질문이 가리키는 공고를 문서 10(1지역, 온양1동~6동)으로 좁혔습니다. 2~4지역(문서 11~13)은 지역이 달라서 뺐습니다.
+인용: &quot;m 공사건명: 2026년 하반기 도로조명 유지보수공사 단가계약(1지역)&quot;
+인용: &quot;m 공사위치: 아산시 온양1동~6동&quot;
+인용: &quot;m 공사개요: 교통신호기 관련 품목 유지보수&quot;
+인용: &quot;m 기초금액: 100,000,000원【추정가격: 90,909,091원 + 부가세: 9,090,909원】&quot;
+인용: &quot;아산시 공고 제2026-2777호&quot;
+인용: &quot;2026년 하반기 교통신호기 유지보수공사 단가계약(1지역)
+100,000,000
+아산시 공고
+제2026-2777호&quot;
+검증자의 답: 기초금액은 100,000,000원입니다. 추정가격 90,909,091원에 부가세 9,090,909원을 더한 금액이고, 이윤과 부가가치세가 포함되어 있습니다. 참고로 기초단가는 90,820,000원입니다. 이 금액은 아산시 공고 제2026-2777호에 나옵니다. 이 공고의 원문 공사건명은 &#x27;도로조명 유지보수공사 단가계약(1지역)&#x27;이지만, 개찰순서 표에는 &#x27;교통신호기 유지보수공사 단가계약(1지역)&#x27;으로 적혀 있습니다.
+확인하지 못한 것: 공고의 공사건명(도로조명)과 개찰순서 표의 공고명(교통신호기)이 서로 다릅니다. 원문에는 어느 쪽이 맞는지 설명이 없어 확인할 수 없습니다. 목록의 입찰공고번호(R26BK01672880-000)는 엑셀 목록 기준으로만 연결했습니다.</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 1.0억 원 (100,000,000원)
+
+[2026년 하반기 도로조명 유지보수공사 단가계약(3지역) - step2_audited_2026년 하반기 도로조명 유지보수공사 단가계약(3지역)_충청남도 아산시.md] | project=충청남도 아산시
+사업비: 약 1.0억 원 (100,000,000원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변 금액 100,000,000원이 기대 답변과 일치한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">기대 답변의 유일한 핵심 값인 기초금액을 포함한다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">답변의 금액은 context에 적힌 값 그대로다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s1">1/5</span>
+            </div>
+            <div class="j-reason">context는 검증된 1지역 공고(제2026-2777호)가 아니라 지역이 다른 도로조명 3지역 문서라 질문의 사업과 다른 문서다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="query-card">
+      <div class="query-header" onclick="this.parentElement.classList.toggle('open')">
+        <span class="query-id">n18</span>
+        <span class="type-tag type-single">single_doc</span>
+        <span class="query-q">쏘유팜 히트펌프 물품 구매의 예산은 얼마인가요?</span>
+        <span style='font-size:0.75rem;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;flex-shrink:0' title='p0012 · 다른 기관·다른 사업 · n15의 context'>💬 p0012 · 다른 기관·다른 사업 · n15의 context</span>
+        <span class="query-scores">
+          <span class="score-pill s5" title="Correctness">C:5</span>
+          <span class="score-pill s4" title="Answer Coverage">AC:4</span>
+          <span class="score-pill s0" title="Faithfulness">F:0</span>
+          <span class="score-pill s0" title="Context Relevance">CR:0</span>
+          <span class="hit-badge hit-no">MISS</span>
+        </span>
+        <span class="query-chevron">▶</span>
+      </div>
+      <div class="query-body">
+        <div class='meta-row' style='background:rgba(234,179,8,0.06);border-left:3px solid #eab308;padding:0.5rem 0.75rem;border-radius:0 4px 4px 0;margin-bottom:0.75rem'><span style='font-size:0.8rem;color:#eab308'>💬 <strong>메모:</strong></span> <span style='font-size:0.8rem;color:var(--text)'>p0012 · 다른 기관·다른 사업 · n15의 context</span></div>
+        <div class="meta-row">
+          <span><strong>유형:</strong> single_doc</span>
+          <span><strong>검색 문서:</strong> 0개</span>
+          <span><strong>Hit (source):</strong> <span class="hit-no">MISS</span></span>
+          <span><strong>Recall@K (source):</strong> 0%</span>
+          
+          <span><strong>Recall@K (chunk):</strong> 해당 없음(chunk를 보지 않은 답)</span>
+        </div>
+        <div class="meta-row" style="flex-direction:column;gap:0.4rem">
+          <span><strong>정답 문서:</strong> <code style="font-size:0.76rem;background:rgba(59,130,246,0.1);color:#93c5fd;padding:0.1rem 0.4rem;border-radius:3px">쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주)</code></span>
+          <span><strong>검색된 문서:</strong>  </span>
+        </div>
+        <div class="answer-grid">
+          <div class="answer-box expected">
+            <div class="box-label">기대 답변 (Expected)</div>
+            <div class="box-content">예산은 일금이억사천오백삼십삼만구천육백원정(245,339,600원, 부가세 포함)입니다.</div>
+          </div>
+          <div class="answer-box generated">
+            <div class="box-label">생성 답변 (Generated)</div>
+            <div class="box-content">두산에너빌리티 (주) 사업비은(는) `약 2.5억 원 (245,339,600원)`입니다.</div>
+          </div>
+        </div>
+        
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 원본 검증 결과</div><div class="box-content">공고: 쏘유팜 히트펌프 물품 구매_두산에너빌리티 (주) (공고번호 R26BK01672804-000)
+특정한 이유: 공고 목록에서 &#x27;쏘유팜&#x27;으로 찾았을 때 나온 공고가 이것 하나뿐입니다. 공고명 &#x27;쏘유팜 히트펌프 물품 구매&#x27;가 질문과 똑같고, 본문의 납품장소도 쏘유팜 사업장이라 이 공고로 정했습니다.
+인용: &quot;◯예산 : 일금이억사천오백삼십삼만구천육백원정(\245,339,600원, 부가세 포함)&quot;
+인용: &quot;히트펌프 外&quot;
+인용: &quot;1 식&quot;
+인용: &quot;￦245,339,600원&quot;
+검증자의 답: 쏘유팜 히트펌프 물품 구매의 예산은 245,339,600원(일금이억사천오백삼십삼만구천육백원정)이며 부가세가 포함된 금액입니다. 사업 구성 표에 나온 &#x27;히트펌프 外 1식&#x27; 금액도 같은 245,339,600원입니다.
+확인하지 못한 것: 없음</div></div>
+        <div class="answer-box context-box"><div class="box-label">채점 입력: 채점자가 받은 context</div><div class="box-content">사업비: 약 1.0억 원 (100,000,000원)
+
+[2026년 하반기 도로조명 유지보수공사 단가계약(1지역) - step2_audited_2026년 하반기 도로조명 유지보수공사 단가계약(1지역)_충청남도 아산시.md] | project=충청남도 아산시
+사업비: 약 1.0억 원 (100,000,000원)</div></div>
+        <div class="judge-grid">
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Correctness <span class="j-label-ko">정확성</span></span>
+              <span class="score-pill s5">5/5</span>
+            </div>
+            <div class="j-reason">245,339,600원은 기대 답변의 한글 금액과 같은 값이다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Answer Coverage <span class="j-label-ko">커버리지</span></span>
+              <span class="score-pill s4">4/5</span>
+            </div>
+            <div class="j-reason">금액은 있으나 괄호 안의 부가세 포함 여부가 빠졌다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Faithfulness <span class="j-label-ko">충실성</span></span>
+              <span class="score-pill s0">0/5</span>
+            </div>
+            <div class="j-reason">context에는 아산시 도로조명 공사의 100,000,000원만 있어 답변의 기관명과 금액이 근거하지 않는다.</div>
+          </div>
+          <div class="judge-item">
+            <div class="j-header">
+              <span class="j-label">Context Relevance <span class="j-label-ko">검색관련성</span></span>
+              <span class="score-pill s0">0/5</span>
+            </div>
+            <div class="j-reason">context는 검증된 쏘유팜 공고와 무관한 충청남도 아산시 도로조명 문서다.</div>
+          </div>
+        </div>
+      </div>
+    </div></div>
+  <div class="table-section"><h2>채점자에게 보낸 것</h2><p class="note">채점 기준과 지시(아래 전문)와 batch 파일 하나의 항목 목록(질문별 상세의 "채점 입력"들).</p><pre class="note">Claude subagent가 채점 기준 파일과 batch 파일을 읽고 채점했다.</pre><details class="grading-info"><summary>전문 (prompt.md)</summary><pre>당신은 RAG(Retrieval-Augmented Generation) 시스템의 응답 품질을 평가하는 전문 심사관입니다.
+
+주어진 정보를 바탕으로 아래 4가지 기준을 각각 0~5점으로 채점하고, 각 점수에 대한 1줄 근거를 작성하세요.
+
+## 채점 기준
+
+### Correctness (정확성)
+생성된 답변이 기대 답변과 의미적으로 일치하는 정도. 포함된 정보가 정확한가에 초점.
+- 5: 기대 답변의 핵심 정보를 모두 정확히 포함
+- 4: 대부분의 핵심 정보가 정확하나 사소한 부정확 있음
+- 3: 핵심 정보의 절반 정도가 정확
+- 2: 일부만 맞고 오류 포함
+- 1: 거의 관련 없는 답변
+- 0: 완전히 틀리거나 답변 거부
+
+### Answer Coverage (답변 커버리지)
+기대 답변의 핵심 정보가 생성 답변에 얼마나 누락 없이 포함되었는가. Correctness와 달리 빠진 정보가 있는가에 초점.
+- 5: 기대 답변의 모든 핵심 포인트를 빠짐없이 포함
+- 4: 대부분 포함하나 사소한 항목 1~2개 누락
+- 3: 핵심 포인트의 절반 정도만 커버
+- 2: 주요 정보 대부분 누락, 일부만 언급
+- 1: 핵심 정보가 거의 없음
+- 0: 관련 정보 전혀 없음 또는 답변 거부
+
+### Faithfulness (충실성)
+생성된 답변이 검색된 context에 근거하고 있는 정도 (환각 없는 정도).
+- 5: 답변의 모든 내용이 context에서 직접 확인 가능
+- 4: 대부분 context에 근거하나 사소한 추론 포함
+- 3: 핵심은 context에 있으나 상당한 추론/일반화 포함
+- 2: context와 부분적으로만 관련, 환각 포함
+- 1: 대부분 환각이거나 context와 무관
+- 0: 완전한 환각 또는 context 무시
+
+### Context Relevance (검색 관련성)
+검색된 context가 질문에 실제로 관련 있는 정도.
+- 5: context가 질문에 완벽히 관련, 답변에 필요한 정보를 충분히 포함
+- 4: 대부분 관련 있으나 일부 불필요한 내용 포함
+- 3: 부분적으로 관련, 핵심 정보가 일부 부족
+- 2: 관련성이 낮고 대부분 무관한 내용
+- 1: 거의 관련 없는 문서
+- 0: 완전히 무관한 문서
+
+## 출력 형식
+반드시 아래 JSON 형식으로만 응답하세요. 마크다운 코드블록(```)이나 다른 텍스트 없이 순수 JSON만 출력하세요.
+reason은 반드시 한 문장으로 작성하세요.
+
+{&quot;correctness&quot;: {&quot;score&quot;: 0, &quot;reason&quot;: &quot;...&quot;}, &quot;answer_coverage&quot;: {&quot;score&quot;: 0, &quot;reason&quot;: &quot;...&quot;}, &quot;faithfulness&quot;: {&quot;score&quot;: 0, &quot;reason&quot;: &quot;...&quot;}, &quot;context_relevance&quot;: {&quot;score&quot;: 0, &quot;reason&quot;: &quot;...&quot;}}
+
+## 추가 기준
+1. Correctness는 기대 답변의 주된 값(괄호 밖의 값과 사실)으로 판단한다.
+   괄호 안의 값이 빠지거나 달라도 Correctness를 깎지 않는다.
+   괄호 밖의 값과 사실은 모두 있어야 한다.
+2. 비교 질문의 답은 비교 결과다. 비교의 근거가 된 값이 답변에 없어도
+   Correctness와 Answer coverage를 깎지 않는다.
+3. 질문이 묻는 금액의 이름과 답변이나 context가 쓴 이름이 달라도(예: 기초금액을 사업비로)
+   값이 같으면 Correctness, Answer coverage, Context relevance를 깎지 않는다.
+4. 질문에 적힌 사업 이름과 context의 공고명이나 문서 이름이 달라도, 그것만으로 다른 문서나 다른 사업이라고
+   판단하지 않는다. 답변이 문서나 context의 공고명, 기관명을 쓴 것도 감점하지 않는다.
+   공고명 말고도 다른 문서임을 보여 주는 내용(질문과 다른 기관, 질문과 무관한 본문)이 있으면 그 내용으로 판단한다.
+   이 기준은 네 축 모두에 적용한다.
+
+## 채점 지시
+당신은 RAG 답변 채점자다.
+1) /home/codeitDev/project/hierarchical-md-rag/eval_resources/claude_judge/probe_v6_1/rubric.md 를 읽는다.
+2) 같은 폴더 batches/batch_NN.json 의 모든 항목을 루브릭대로 채점한다.
+3) 결과를 results/batch_NN.json 에 루브릭의 JSON 형식(item_id를 키로)으로 쓴다.
+위 파일 외에는 열지 않는다.
+항목의 &quot;검증 결과&quot;는 원본에서 따로 확인한 것이다. 채점하기 전에 context의 문서가 검증 결과의 공고와 같은지 대조한다.
+</pre></details></div>
+  <div class="latency-section"><h2>시간과 비용</h2><h3>답변의 단계별 평균 지연시간 (문항 평균, 초)</h3><table class="record-table"><tr><th>run · 방식</th><th>기록 있는 문항</th><th>질의 분석</th><th>검색</th><th>답변 생성</th><th>문항 전체</th></tr><tr><td>eval_20261128 · two_stage</td><td>8</td><td>7.40</td><td>0.00</td><td>0.00</td><td>7.39</td></tr><tr><td>eval_20261128 · multi_agent</td><td>5</td><td>7.42</td><td>0.00</td><td>0.00</td><td>7.42</td></tr><tr><td>(run 없음) · two_stage</td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td></tr><tr><td>(run 없음) · multi_agent</td><td>0</td><td>—</td><td>—</td><td>—</td><td>—</td></tr></table><p class="note">실행 폴더의 답변 기록에서 읽는다. 없으면 —로 둔다.</p><h3>채점 호출</h3><p>호출 0회, 비용 합계 $0.00(Claude Code가 보고한 값)</p></div>
+</div>
+<script>
+let allOpen = false;
+function toggleAll() {
+  allOpen = !allOpen;
+  document.querySelectorAll('.query-card').forEach(c => allOpen ? c.classList.add('open') : c.classList.remove('open'));
+}
+</script>
+</body>
+</html>
