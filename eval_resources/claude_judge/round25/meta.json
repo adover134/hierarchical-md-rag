@@ -1,0 +1,39 @@
+{
+ "round": "round25",
+ "kind": "공식",
+ "version": "v1.4.1",
+ "graded_at": "2026-11-29T00:00:41+09:00",
+ "graded_at_source": "복원: commit 6a4ae2f 시각",
+ "rubric": "v6.1",
+ "grader": {
+  "call": "격리 호출",
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-5"
+  ],
+  "verify": "verify02",
+  "asked": null,
+  "rubric_sha": "83433e94f217",
+  "instruction_sha": "04b2add58485"
+ },
+ "target": {
+  "eval_20261128:current_default": 40,
+  "eval_20261128:current_multi_agent": 40
+ },
+ "prev": "round24",
+ "changes": {
+  "채점기": [
+   "채점 지시 변경",
+   "원본 검증 verify01 → verify02",
+   "채점 호출 subagent → 격리 호출"
+  ],
+  "환경": [],
+  "대상": []
+ },
+ "why": "격리 호출 채점 시작(probe_v6_1c 통과 뒤)",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}

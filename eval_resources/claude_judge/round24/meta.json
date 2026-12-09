@@ -1,0 +1,35 @@
+{
+ "round": "round24",
+ "kind": "공식",
+ "version": "v1.4.1",
+ "graded_at": "2026-11-29T00:00:41+09:00",
+ "graded_at_source": "복원: commit 6a4ae2f 시각",
+ "rubric": "v6.1",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": "verify01",
+  "asked": null,
+  "rubric_sha": "83433e94f217",
+  "instruction_sha": "18c2d231402f"
+ },
+ "target": {
+  "eval_20261128:current_default": 40,
+  "eval_20261128:current_multi_agent": 40
+ },
+ "prev": "round23",
+ "changes": {
+  "채점기": [
+   "루브릭 v6 → v6.1",
+   "채점 지시 변경"
+  ],
+  "환경": [],
+  "대상": []
+ },
+ "why": "v6.1: 금액 이름 기준을 context와 Context relevance까지 넓힘(round23의 한 줄 context 감점 8개)",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}
