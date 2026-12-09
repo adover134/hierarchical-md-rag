@@ -198,7 +198,7 @@ skill 내부(kordoc 변환, 표 정규화, 헤더 후보 추출, LLM 계층 판�
 
 측정 결과(60쌍, `main2` 로더 출력): 로더 검출률은 팀 98.3%·현 버전 100%, 평탄화·정리 정합률은 팀 22.0%·현 버전 100%이다.
 다만 표본이 평탄화 결함을 찾으며 모은 표들이라 현 버전의 100%는 일반화 증거가 아니다. 표 목록과 해석은
-[`EXPERIMENTS.md`](EXPERIMENTS.md)의 "표 지표" 절, 결함 분석은 [`docs/BUGFIXES.md`](docs/BUGFIXES.md) 25번에 있다.
+[`EXPERIMENTS.md`](EXPERIMENTS.md)의 "표 지표" 절, 결함 분석은 `release_multi_agent/1.1.0` branch의 `docs/BUGFIXES.md` 25번에 있다.
 
 ## DB 구축
 
