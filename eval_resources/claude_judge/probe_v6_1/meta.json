@@ -24,5 +24,10 @@
   "채점기": [],
   "환경": [],
   "대상": []
- }
+ },
+ "batch_size": 7,
+ "attached": {
+  "verify": "verify01"
+ },
+ "calls": []
 }

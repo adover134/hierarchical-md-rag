@@ -27,5 +27,39 @@
   "채점기": [],
   "환경": [],
   "대상": []
- }
+ },
+ "batch_size": 10,
+ "attached": {
+  "verify": "verify02"
+ },
+ "calls": [
+  {
+   "cost_usd": 0.23371619999999999,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+   ]
+  },
+  {
+   "cost_usd": 0.3559448,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+   ]
+  },
+  {
+   "cost_usd": 0.3595502,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+   ]
+  },
+  {
+   "cost_usd": 0.3683296,
+   "models": [
+    "claude-haiku-5-5",
+    "claude-opus-5-5"
+   ]
+  }
+ ]
 }
