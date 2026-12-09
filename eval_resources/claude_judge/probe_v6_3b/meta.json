@@ -1,0 +1,30 @@
+{
+ "round": "probe_v6_3b",
+ "kind": "시험",
+ "version": "v1.4.2",
+ "graded_at": "2026-11-29T03:43:42+09:00",
+ "graded_at_source": "복원: commit c100cde 시각",
+ "rubric": "v6.3",
+ "grader": {
+  "call": "격리 호출",
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-5"
+  ],
+  "verify": "verify02",
+  "asked": "asked01",
+  "rubric_sha": "731a43fdf10d",
+  "instruction_sha": "5be7cf40c3e0"
+ },
+ "target": {
+  "eval_20261128:current_default": 32,
+  "eval_20261128:current_multi_agent": 16
+ },
+ "why": "질문만 보는 단계, 추가 기준 1(v6.3) 다시",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ },
+ "base": "round26"
+}

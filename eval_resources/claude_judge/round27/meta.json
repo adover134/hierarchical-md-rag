@@ -1,0 +1,41 @@
+{
+ "round": "round27",
+ "kind": "공식",
+ "version": "v1.4.2",
+ "graded_at": "2026-11-29T02:48:47+09:00",
+ "graded_at_source": "복원: commit af0c01a 시각",
+ "rubric": "v6.2",
+ "grader": {
+  "call": "격리 호출",
+  "models": [
+   "claude-haiku-5-5",
+   "claude-opus-5-5"
+  ],
+  "verify": "verify02",
+  "asked": null,
+  "rubric_sha": "0cce99735aa3",
+  "instruction_sha": "04b2add58485"
+ },
+ "target": {
+  "eval_20261129:current_default": 40,
+  "eval_20261129:current_multi_agent": 40
+ },
+ "prev": "round26",
+ "changes": {
+  "채점기": [],
+  "환경": [
+   "새로 만든 답변 eval_20261129(commit e5229e4)"
+  ],
+  "대상": [
+   "eval_20261129: current_default, current_multi_agent (각 40개)"
+  ]
+ },
+ "why": "근거 지시 문장 수정 뒤 40문항 새로 실행",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [
+   "two_stage 근거 추리기 지시에서 예시 낱말 '예산' 삭제"
+  ],
+  "대상": []
+ }
+}
