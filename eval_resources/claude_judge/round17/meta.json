@@ -1,0 +1,37 @@
+{
+ "round": "round17",
+ "kind": "공식",
+ "version": "v1.4.0",
+ "graded_at": "2026-11-28T01:52:10+09:00",
+ "graded_at_source": "복원: commit 2f0e7f2 시각",
+ "rubric": "v3",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "0cb695b46760",
+  "instruction_sha": null
+ },
+ "target": {
+  "(run 없음):(system 없음)": 56
+ },
+ "prev": "round16",
+ "changes": {
+  "채점기": [
+   "루브릭 v2 → v3"
+  ],
+  "환경": [],
+  "대상": [
+   "run 기록 없는 항목 56개"
+  ]
+ },
+ "why": "같은 입력 24문항의 점수 96개 중 19개가 두 방식 사이에서 갈려(round16) 채점 입력과 규칙을 고친 v3로 56개 재채점",
+ "changes_manual": {
+  "채점기": [
+   "채점 입력 수정"
+  ],
+  "환경": [],
+  "대상": []
+ }
+}

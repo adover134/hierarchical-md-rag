@@ -1,0 +1,35 @@
+{
+ "round": "round14",
+ "kind": "공식",
+ "version": "v1.3.0",
+ "graded_at": "2026-11-25T15:56:55+09:00",
+ "graded_at_source": "복원: commit f3a223c 시각",
+ "rubric": "v2",
+ "grader": {
+  "call": "subagent",
+  "models": [],
+  "verify": null,
+  "asked": null,
+  "rubric_sha": "985623627120",
+  "instruction_sha": null
+ },
+ "target": {
+  "v13c:current_default": 40
+ },
+ "prev": "round13",
+ "changes": {
+  "채점기": [],
+  "환경": [
+   "새로 만든 답변 v13c"
+  ],
+  "대상": [
+   "v13c: current_default (40개)"
+  ]
+ },
+ "why": "1.3.0: two_stage 다시 실행(v13c)",
+ "changes_manual": {
+  "채점기": [],
+  "환경": [],
+  "대상": []
+ }
+}
