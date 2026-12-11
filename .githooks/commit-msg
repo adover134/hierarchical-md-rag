@@ -1,0 +1,19 @@
+#!/usr/bin/env python3
+"""commit 이름이 `[종류] 내용`인지 검사한다. 종류의 목록은 여기에만 두고, 뜻은 CLAUDE.md에 적는다."""
+import re
+import sys
+from pathlib import Path
+
+KINDS = ("채점결과", "채점변경", "채점오류", "기능", "오류", "문서", "설정", "버전")
+MADE_BY_GIT = re.compile(r'Merge |Revert "|Reapply "|(fixup|squash|amend)! ')
+
+
+def problem(message: str) -> str | None:
+    subject = next((line for line in message.splitlines() if line.strip() and not line.startswith("#")), "")
+    if MADE_BY_GIT.match(subject) or re.match(rf"\[({'|'.join(KINDS)})\] \S", subject):
+        return None
+    return f"commit 이름을 고쳐 주세요: {subject!r}\n형식: [종류] 내용\n종류: {', '.join(KINDS)}"
+
+
+if __name__ == "__main__":
+    sys.exit(problem(Path(sys.argv[1]).read_text(encoding="utf-8")))
