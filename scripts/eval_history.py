@@ -3,7 +3,7 @@
 같은 run id를 다시 넣으면 그 줄을 바꿔 맨 뒤에 둔다. 마지막 줄이 현재 결과다.
 
 사용 예:
-    python scripts/eval_history.py --run-id eval_20261127 --commit 3d9c004 --rubric v5
+    python scripts/eval_history.py --run-id eval_20261127 --commit 8f95621 --rubric v5
 """
 
 from __future__ import annotations

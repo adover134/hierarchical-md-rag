@@ -3,7 +3,7 @@
  "kind": "공식",
  "version": "v1.4.1",
  "graded_at": "2026-11-29T00:22:48+09:00",
- "graded_at_source": "복원: commit 6fca4e7 시각",
+ "graded_at_source": "복원: commit 59523c6 시각",
  "rubric": "v6.2",
  "grader": {
   "call": "격리 호출",
