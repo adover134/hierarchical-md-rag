@@ -33,7 +33,7 @@
 - 원본 검증·질문 단계의 결과는 채점 폴더에 복사하지 않는다. `attach`는 meta.json에 폴더 이름만 적고, 채점할 때 붙인다.
 - 색인은 버전 단위다(`eval_resources/claude_judge/index/`). 각 버전은 직전 버전의 마지막 공식 채점(초기 상태)에서 시작해 그 버전의 마지막 채점까지만 적는다.
 - 버전 확정은 사용자가 `/release-version <버전>`을 부를 때만 한다(절차는 `.claude/skills/release-version/SKILL.md`).
-- push, tag, release branch 생성, branch 삭제, `reset --hard`, `clean -f`는 `.claude/hooks/git_guard.py`가 실행 전에 사용자에게 묻는다. 변경을 버리는 명령이면 묻기 전에 지금 파일을 `refs/restore/<시각>`에 저장한다(`git for-each-ref refs/restore`로 찾는다).
+- push, tag, release branch 생성, branch 삭제, 변경을 버리는 명령(`reset --hard`, `clean -f`, `restore .`, `stash drop` 등)은 `.claude/hooks/git_guard.py`가 실행 전에 사용자에게 묻는다. 변경을 버리는 명령이면 묻기 전에 지금 파일이나 지울 stash를 `refs/restore/<시각>`에 저장한다(`git for-each-ref refs/restore`로 찾는다).
 
 ## commit과 push
 

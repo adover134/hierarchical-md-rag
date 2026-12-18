@@ -6,8 +6,9 @@
 풀 수 없게 감싼 명령(`$(echo git) push`, `g=git; $g push`, `python -c` 등)에 git과 위험한 단어가 함께 있으면
 이유를 모른 채로 묻는다. script 파일(`bash deploy.sh`) 안의 명령은 보지 못한다.
 
-변경을 버리는 명령(`reset --hard`, `clean -f`, `checkout -- .`)이면 묻기 전에 지금 파일을
-`refs/restore/<시각>`에 저장한다. index와 작업 폴더는 바꾸지 않는다. `.gitignore`가 무시하는 파일은 저장하지 않는다.
+변경을 버리는 명령(`reset --hard`, `clean -f`, `checkout .`, `checkout -f`, `restore .`, `switch -f`)이면 묻기 전에
+지금 파일을 `refs/restore/<시각>`에 저장한다. `stash drop`, `stash clear`면 지울 stash를 저장한다. 파일 하나를 되돌리는
+명령(`restore a.txt`)은 묻지 않는다. index와 작업 폴더는 바꾸지 않는다. `.gitignore`가 무시하는 파일은 저장하지 않는다.
 """
 import json
 import os
@@ -26,14 +27,23 @@ RESTORE_REFS = "refs/restore/"
 RESTORE_KEEP = 20
 TAG_READ_ONLY = {"-l", "--list", "--points-at", "--contains", "--no-contains", "--merged", "--no-merged", "-n", "--column", "--sort"}
 
-CHECKOUT_ALL = "git checkout -- .: 작업 폴더의 변경을 버림"
+CHECKOUT_ALL = "git checkout .: 폴더 전체의 변경을 버림"
+RESTORE_ALL = "git restore .: 폴더 전체의 변경을 버림"
+FORCE_SWITCH = "git checkout -f, switch -f: 변경을 버리고 옮김"
 RESET_HARD = "git reset --hard: 변경을 버림"
 CLEAN = "git clean -f: 추적하지 않는 파일을 지움"
+STASH = "git stash drop, clear: 치워 둔 변경을 지움"
+DISCARDS = (CHECKOUT_ALL, RESTORE_ALL, FORCE_SWITCH, RESET_HARD, CLEAN, STASH)
+WHOLE = {".", "./", "*", ":/", ":/."}   # 폴더 전체를 가리키는 경로
+FORCE = re.compile(r"-[a-zA-Z]*f[a-zA-Z]*|--force")
 
 SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
 PREFIXES = ("rtk", "sudo", "env", "command", "nohup", "time", "exec", "nice", "xargs")
 INDIRECT = re.compile(r"\$\(|`|\$\{?[A-Za-z_]\w*|\beval\b|\b(?:ba|z|da|k)?sh\b[^;&|]*\s-\w*c\b|\b(?:python3?|node|perl|ruby)\b[^;&|]*\s-[ce]\b|\bsource\b|(?:^|\s)\.\s")
-RISKY_WORD = re.compile(r"\b(?:push|tag|reset|clean)\b|branch\s+-[dD]|" + re.escape(RELEASE_PREFIX))
+DISCARD_WORD = re.compile(r"\breset\b.*--hard|\bclean\b.*\s-\w*f|\bstash\s+(?:drop|clear)\b"
+                          r"|\b(?:checkout|switch)\s[^;&|\n]*(?:\s-f\b|--force\b|--discard-changes\b)"
+                          r"|\b(?:checkout|restore)\s(?![^;&|\n]*--staged)(?:[^;&|\n]*\s)?(?:\.|:/)(?=[\s'\";)]|$)", re.S)
+RISKY_WORD = re.compile(r"\b(?:push|tag|reset|clean)\b|branch\s+-[dD]|" + re.escape(RELEASE_PREFIX) + "|" + DISCARD_WORD.pattern, re.S)
 
 
 def segments(command: str) -> list[list[str]]:
@@ -79,12 +89,18 @@ def reason(args: list[str]) -> str | None:
     if sub in ("checkout", "switch"):
         if any(a in ("-b", "-B", "-c", "-C") for a in rest) and any(a.startswith(RELEASE_PREFIX) for a in rest):
             return "release branch 생성"
-        if sub == "checkout" and "--" in rest and rest[rest.index("--") + 1:] in (["."], ["*"]):
-            return CHECKOUT_ALL
-        return None
+        options = rest[:rest.index("--")] if "--" in rest else rest
+        if any(FORCE.fullmatch(a) or a == "--discard-changes" for a in options):
+            return FORCE_SWITCH
+        return CHECKOUT_ALL if sub == "checkout" and WHOLE & set(rest) else None
+    if sub == "restore":
+        staged_only = any(a in ("-S", "--staged") for a in rest) and not any(a in ("-W", "--worktree", "-SW", "-WS") for a in rest)
+        return RESTORE_ALL if WHOLE & set(rest) and not staged_only else None
+    if sub == "stash" and rest[:1] in (["drop"], ["clear"]):
+        return STASH
     if sub == "reset" and "--hard" in rest:
         return RESET_HARD
-    if sub == "clean" and any(re.fullmatch(r"-\w*f\w*|--force", a) for a in rest):
+    if sub == "clean" and any(FORCE.fullmatch(a) for a in rest):
         return CLEAN
     return None
 
@@ -140,19 +156,35 @@ def quoted_segments(command: str) -> list[list[str]]:
     return [words for words in out if words]
 
 
-def discard_folders(command: str, cwd: str, depth: int = 0) -> list[str]:
-    """변경을 버리는 git 명령이 돌 폴더. 앞의 `cd`와 `git -C`를 따라간다."""
+def discards(command: str, cwd: str, depth: int = 0) -> list[tuple[str, str | None]]:
+    """변경을 버리는 git 명령마다 (돌 폴더, 지울 stash). stash 명령이 아니면 지울 stash는 None이다. 앞의 `cd`와 `git -C`를 따라간다."""
     out = []
     for words in quoted_segments(command):
         if words[0] == "cd" and len(words) > 1:
             cwd = os.path.join(cwd, os.path.expanduser(words[1]))
         elif (args := git_args(words)) is not None:
-            if reason(args) in (CHECKOUT_ALL, RESET_HARD, CLEAN):
+            if (why := reason(args)) in DISCARDS:
                 before = words[:len(words) - len(args)]
-                out.append(os.path.join(cwd, *(b for a, b in zip(before, before[1:]) if a == "-C")))
+                folder = os.path.join(cwd, *(b for a, b in zip(before, before[1:]) if a == "-C"))
+                which = next((a for a in args[2:] if not a.startswith("-")), "0") if args[1:2] == ["drop"] else "all"
+                out.append((folder, which if why == STASH else None))
         elif depth < 5 and (sub := inner(words)) is not None:
-            out += discard_folders(sub, cwd, depth + 1)
+            out += discards(sub, cwd, depth + 1)
     return list(dict.fromkeys(out))
+
+
+def save_stashes(folder: str, which: str) -> list[str]:
+    """지울 stash를 ref로 저장하고 그 이름들을 돌려준다. which는 stash의 번호나 이름, 모두면 "all"."""
+    def git(*args):
+        return subprocess.run(["git", *args], cwd=folder, check=True, capture_output=True, text=True, timeout=60).stdout.split()
+
+    name = f"stash@{{{which}}}" if which.isdigit() else which
+    commits = git("stash", "list", "--format=%H") if which == "all" else git("rev-parse", "--verify", name)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    refs = [f"{RESTORE_REFS}{stamp}-stash-{i}" for i in range(len(commits))]
+    for ref, commit in zip(refs, commits):
+        git("update-ref", ref, commit)
+    return refs
 
 
 def save_restore_point(folder: str) -> str | None:
@@ -184,12 +216,14 @@ def save_restore_point(folder: str) -> str | None:
 
 def restore_notes(command: str, cwd: str) -> list[str]:
     notes = []
-    folders = discard_folders(command, cwd)
-    if not folders and re.search(r"\breset\b.*--hard|\bclean\b.*\s-\w*f", command, re.S):
+    found = discards(command, cwd)
+    if not found and DISCARD_WORD.search(command):
         notes.append("🔴 명령을 풀지 못해 복구 지점을 저장하지 않음")
-    for folder in folders:
+    for folder, stash in found:
         try:
-            if ref := save_restore_point(folder):
+            if stash is not None:
+                notes += [f"지울 stash를 {ref}에 저장함(되돌리기: git stash apply {ref})" for ref in save_stashes(folder, stash)]
+            elif ref := save_restore_point(folder):
                 notes.append(f"지금 파일을 {ref}에 저장함(되돌리기: git restore --source={ref} -- :/)")
         except (OSError, subprocess.SubprocessError):
             notes.append(f"🔴 복구 지점을 저장하지 못함: {folder}")

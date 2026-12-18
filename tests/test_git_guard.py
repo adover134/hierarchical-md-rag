@@ -31,6 +31,19 @@ from git_guard import check  # noqa: E402
     "git reset --hard HEAD~1",
     "git clean -fd",
     "git checkout -- .",
+    "git checkout .",
+    "git checkout HEAD -- .",
+    "git checkout -f main",
+    "git switch -f main",
+    "git switch --discard-changes main",
+    "git restore .",
+    "git restore --source=HEAD -- :/",
+    "git restore --staged --worktree .",
+    "git stash drop",
+    "git stash clear",
+    "bash -c 'git restore .'",
+    "g=git; $g restore .",
+    "g=git; $g stash drop",
     # 다른 shell이나 subshell 안에 감싼 명령
     "bash -c 'git push'",
     "sh -c \"git tag v1\"",
@@ -65,6 +78,16 @@ def test_asks(command):
     "git branch -a",
     "git checkout multi-agent",
     "git checkout -b feature/x",
+    "git checkout -b fix/f",
+    "git checkout -- a.txt",
+    "git restore a.txt",
+    "git restore --staged .",
+    "git switch feature",
+    "git stash",
+    "git stash pop",
+    "git stash list",
+    "f=a.txt; git restore --staged . && echo $f",
+    "b=main; git checkout $b && ls .",
     "git reset HEAD file.py",
     "git clean -n",
     "git diff -- .",
@@ -150,11 +173,32 @@ def test_restore_point_brings_back_discarded_files(repo):
 
 @pytest.mark.parametrize("command", [
     'git -C "저장소 a" reset --hard', 'cd "저장소 a" && git checkout -- .', "bash -c 'cd \"저장소 a\"; git clean -fd'",
+    'git -C "저장소 a" restore .', 'cd "저장소 a" && git checkout -f',
 ])
 def test_restore_point_follows_folder(repo, command):
     change(repo)
     ask(repo.parent, command)
     assert len(restore_refs(repo)) == 1
+
+
+@pytest.mark.parametrize("command, lost", [
+    ("git stash drop", ["둘째"]), ("git stash drop 1", ["첫째"]), ("git stash drop -q stash@{1}", ["첫째"]),
+    ("git stash clear", ["둘째", "첫째"]),
+])
+def test_dropped_stash_can_be_applied_again(repo, command, lost):
+    for text in ("첫째", "둘째"):
+        (repo / "a.txt").write_text(text)
+        git(repo, "stash")
+    reason = ask(repo, command)
+    assert len(git(repo, "stash", "list").splitlines()) == 2   # 아직 지우지 않았다
+    subprocess.run(command, shell=True, cwd=repo, check=True, capture_output=True)
+    refs = restore_refs(repo)
+    assert len(refs) == len(lost)
+    for ref, text in zip(refs, lost):
+        assert ref in reason
+        git(repo, "stash", "apply", ref)
+        assert (repo / "a.txt").read_text() == text
+        git(repo, "checkout", "--", "a.txt")
 
 
 def test_no_restore_point_when_nothing_is_lost(repo):
