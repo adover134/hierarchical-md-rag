@@ -31,6 +31,25 @@ from git_guard import check  # noqa: E402
     "git reset --hard HEAD~1",
     "git clean -fd",
     "git checkout -- .",
+    # 다른 shell이나 subshell 안에 감싼 명령
+    "bash -c 'git push'",
+    "sh -c \"git tag v1\"",
+    "bash -lc 'cd x && git push origin a'",
+    "bash -c \"bash -c 'git push'\"",
+    "eval git push",
+    "eval 'git reset --hard'",
+    "(git push)",
+    "(cd x; git push)",
+    "echo $(git push)",
+    "nohup git push &",
+    "timeout 30 git push",
+    "git status & git push",
+    # 풀 수 없게 감싼 명령: 이유를 모른 채로 묻는다
+    "$(echo git) push",
+    "`echo git` push",
+    "g=git; $g push",
+    "python3 -c \"import subprocess;subprocess.run(['git','push'])\"",
+    "node -e \"require('child_process').execSync('git push')\"",
 ])
 def test_asks(command):
     assert check(command)
@@ -52,6 +71,13 @@ def test_asks(command):
     "echo git push",
     "grep 'git push' README.md",
     "git commit -m 'git push later'",
+    "git commit -m 'fix (a) ok'",
+    "bash -c 'git status'",
+    "python3 -c 'print(1)'",
+    "echo $(date)",
+    "git log --format='%h (%s)'",
+    "echo $HOME; git status",
+    "source .venv/bin/activate && pytest",
 ])
 def test_passes(command):
     assert check(command) is None
