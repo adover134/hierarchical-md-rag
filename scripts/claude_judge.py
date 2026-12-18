@@ -24,6 +24,7 @@ import argparse
 import csv
 import json
 import random
+import re
 import sys
 from pathlib import Path
 from typing import Any
@@ -44,6 +45,8 @@ ENOUGH_KEY = "질문이 해결되는 조건"
 AXES = ("correctness", "answer_coverage", "faithfulness", "context_relevance")
 # 큰 번호는 프로젝트 버전이 바뀔 때만 올리고, 같은 프로젝트 버전 안의 변경은 소수점 뒤를 올린다.
 RUBRIC_VERSION = "v6.3"
+EMAIL = re.compile(r"[A-Za-z0-9._%+-]+@((?:[A-Za-z0-9-]+\.)+[A-Za-z]{2,})")
+PHONE = re.compile(r"(?<![\d.-])(0(?:2|1[016789]|[3-6]\d|70|50\d))(\)\s?|\s?-\s?|\.)\d{3,4}([-.])\d{4}(?!\d)")
 
 
 def rubric_text() -> str:
@@ -151,8 +154,18 @@ def read_json(path: Path, default: Any = None) -> Any:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else default
 
 
+def mask_contacts(data: Any) -> Any:
+    """문자열 안의 이메일은 `***@도메인`, 전화번호는 `043-***-****`로 가린다. dict와 list는 안쪽까지 본다."""
+    if isinstance(data, str):
+        return PHONE.sub(r"\1\2***\3****", EMAIL.sub(r"***@\1", data))
+    if isinstance(data, dict):
+        return {k: mask_contacts(v) for k, v in data.items()}
+    return [mask_contacts(v) for v in data] if isinstance(data, list) else data
+
+
 def write_json(path: Path, data: Any) -> None:
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    """채점 폴더에 쓴다. 채점 기록은 공개되므로 연락처를 가린다."""
+    path.write_text(json.dumps(mask_contacts(data), ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 
 
 def read_meta(round_dir: Path) -> dict:

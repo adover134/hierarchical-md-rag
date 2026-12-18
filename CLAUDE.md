@@ -28,6 +28,7 @@
 - `main`은 `two_stage` 경로만, `multi-agent`는 전부를 담는 별개의 branch다. 작업은 `multi-agent`에서 한다.
 - 버전을 확정하면 그 commit에 tag `v<버전>`을 붙이고, 같은 commit에서 `release_multi_agent/<버전>` branch를 만든다(예: `release_multi_agent/1.4.2`). 이전 버전은 모두 이 이름의 branch가 있다.
 - 채점 폴더(`eval_resources/claude_judge/<회차>`)의 파일은 정보마다 한 곳에만 둔다: `items.json`(채점 입력), `mapping.json`, `prompt.md`(보낸 system prompt), `meta.json`(시점, 이유, 직전 공식 채점과의 차이, 붙인 전처리 폴더, 호출 기록), `results.json`(점수), `report.html`.
+- 채점 폴더에 쓸 때 이메일과 전화번호를 가린다(`***@도메인`, `043-***-****`). `scripts/claude_judge.py`의 `write_json`이 하므로, 채점 폴더의 JSON은 이 함수로만 쓴다. 담당자 이름은 가리지 못한다.
 - 사람이 보는 채점 기록은 `report.html` 하나다(팀 보고서 형식, 채점 기록 → 점수 → 질문별 상세 → prompt → 맨 밑에 시간과 비용). `scripts/judge_grade.py`가 채점 뒤에 만든다(`--why`로 이유 한 줄).
 - 원본 검증·질문 단계의 결과는 채점 폴더에 복사하지 않는다. `attach`는 meta.json에 폴더 이름만 적고, 채점할 때 붙인다.
 - 색인은 버전 단위다(`eval_resources/claude_judge/index/`). 각 버전은 직전 버전의 마지막 공식 채점(초기 상태)에서 시작해 그 버전의 마지막 채점까지만 적는다.

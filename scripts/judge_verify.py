@@ -29,7 +29,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from judge_agents import agent_body, judge_sections  # noqa: E402
 from judge_excel import excel_text, read_notices  # noqa: E402
-from claude_judge import attach_source  # noqa: E402
+from claude_judge import attach_source, write_json  # noqa: E402
 from judge_search import CORPUS_PATH, docs_text, load_corpus, search_text, show_text  # noqa: E402
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
@@ -144,7 +144,7 @@ def cmd_run(a: argparse.Namespace) -> None:
         record["calls"] = calls
         with lock:
             done[key] = record
-            out.write_text(json.dumps(done, ensure_ascii=False, indent=1), encoding="utf-8")
+            write_json(out, done)
         print(key, f"호출 {len(calls)}", record["result"]["answer"][:80], flush=True)
 
     with ThreadPoolExecutor(max_workers=a.workers) as pool:

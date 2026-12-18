@@ -8,7 +8,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from claude_judge import AXES, build_items, shortcut_metadata, split_batches, validate_results  # noqa: E402
+from claude_judge import AXES, build_items, read_json, shortcut_metadata, split_batches, start_round, validate_results  # noqa: E402
 
 
 def _rec(i, answer="답", error=None):
@@ -140,3 +140,12 @@ def test_grader_input_follows_the_attach_order_and_copies_nothing(tmp_path):
     assert list(first) == ["item_id", "question", cj.ASKED_KEY, cj.ENOUGH_KEY, cj.VERIFY_KEY]
     assert batches[0][1] == _json.dumps(_json.loads(batches[0][1]), ensure_ascii=False, indent=1)
     assert sorted(p.name for p in rd.iterdir()) == ["items.json", "mapping.json", "meta.json", "prompt.md"]
+
+
+def test_grading_files_hide_contacts_and_keep_everything_else(tmp_path):
+    context = ("문의: hong.gd@example.co.kr, 재무과(☏043-740-1234)\n02)732-1234, (043) 740-1234, 010-1234-5678 "
+               "공고 R26BK01672953-000, 2026-02-1200, 금액 1,200,345,000원, 2026. 02. 1200-3000, (02-01) 2026-1200")
+    start_round(tmp_path, [{"item_id": "j0001", "context": context}], {"j0001": {"id": "m1"}}, 10)
+    assert read_json(tmp_path / "items.json")[0]["context"] == (
+        "문의: ***@example.co.kr, 재무과(☏043-***-****)\n02)***-****, (043) ***-****, 010-***-**** "
+        "공고 R26BK01672953-000, 2026-02-1200, 금액 1,200,345,000원, 2026. 02. 1200-3000, (02-01) 2026-1200")
