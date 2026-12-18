@@ -95,3 +95,92 @@ def test_hook_is_silent_for_other_commands():
     payload = {"tool_name": "Bash", "tool_input": {"command": "git status"}}
     out = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload), capture_output=True, text=True, check=True).stdout
     assert out == ""
+
+
+def git(repo, *args):
+    return subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@example.invalid", *args], cwd=repo,
+                          capture_output=True, text=True, check=True).stdout.strip()
+
+
+def ask(repo, command):
+    out = subprocess.run([sys.executable, str(HOOK)], capture_output=True, text=True, check=True,
+                         input=json.dumps({"tool_name": "Bash", "cwd": str(repo), "tool_input": {"command": command}})).stdout
+    return json.loads(out)["hookSpecificOutput"]["permissionDecisionReason"]
+
+
+def restore_refs(repo):
+    return git(repo, "for-each-ref", "--format=%(refname)", "refs/restore/").splitlines()
+
+
+@pytest.fixture
+def repo(tmp_path):
+    root = tmp_path / "저장소 a"
+    root.mkdir()
+    git(root, "init", "-q")
+    (root / "a.txt").write_text("old")
+    (root / "b.txt").write_text("old")
+    (root / ".gitignore").write_text("ignored\n")
+    git(root, "add", ".")
+    git(root, "commit", "-qm", "init")
+    return root
+
+
+def change(repo):
+    (repo / "a.txt").write_text("edited")
+    (repo / "b.txt").write_text("staged")
+    git(repo, "add", "b.txt")
+    (repo / "새 파일.txt").write_text("new")
+    (repo / "ignored").write_text("secret")
+
+
+def test_restore_point_brings_back_discarded_files(repo):
+    change(repo)
+    before = git(repo, "status", "--porcelain")
+    command = "git reset --hard && git clean -fd"
+    reason = ask(repo, command)
+    assert git(repo, "status", "--porcelain") == before  # index와 작업 폴더는 그대로
+    (ref,) = restore_refs(repo)
+    assert ref in reason
+    assert "ignored" not in git(repo, "ls-tree", "--name-only", ref)
+    subprocess.run(command, shell=True, cwd=repo, check=True, capture_output=True)
+    assert not (repo / "새 파일.txt").exists()
+    git(repo, "restore", f"--source={ref}", "--", ":/")
+    assert [(repo / n).read_text() for n in ("a.txt", "b.txt", "새 파일.txt")] == ["edited", "staged", "new"]
+
+
+@pytest.mark.parametrize("command", [
+    'git -C "저장소 a" reset --hard', 'cd "저장소 a" && git checkout -- .', "bash -c 'cd \"저장소 a\"; git clean -fd'",
+])
+def test_restore_point_follows_folder(repo, command):
+    change(repo)
+    ask(repo.parent, command)
+    assert len(restore_refs(repo)) == 1
+
+
+def test_no_restore_point_when_nothing_is_lost(repo):
+    ask(repo, "git reset --hard HEAD")
+    change(repo)
+    ask(repo, "git push")
+    assert restore_refs(repo) == []
+
+
+def test_still_asks_when_restore_point_fails(repo):
+    assert "저장하지 못함" in ask(repo, "git -C $SOMEWHERE reset --hard")
+
+
+def test_says_when_command_cannot_be_unwrapped(repo):
+    change(repo)
+    assert "저장하지 않음" in ask(repo, "g=git; $g reset --hard")
+
+
+def test_warns_that_ignored_files_are_not_saved(repo):
+    assert "무시하는 파일" in ask(repo, "git clean -fdx")
+
+
+def test_keeps_only_recent_restore_points(repo):
+    change(repo)
+    for i in range(25):
+        git(repo, "update-ref", f"refs/restore/20200101-0000{i:02}", "HEAD")
+    ask(repo, "git reset --hard")
+    refs = restore_refs(repo)
+    assert len(refs) == 20 and not refs[-1].startswith("refs/restore/2020")

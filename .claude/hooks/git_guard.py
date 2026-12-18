@@ -5,16 +5,30 @@
 앞에 붙는 것도 git 명령으로 본다. `bash -c '…'`, `sh -c`, `eval …` 안의 명령도 풀어서 검사한다.
 풀 수 없게 감싼 명령(`$(echo git) push`, `g=git; $g push`, `python -c` 등)에 git과 위험한 단어가 함께 있으면
 이유를 모른 채로 묻는다. script 파일(`bash deploy.sh`) 안의 명령은 보지 못한다.
+
+변경을 버리는 명령(`reset --hard`, `clean -f`, `checkout -- .`)이면 묻기 전에 지금 파일을
+`refs/restore/<시각>`에 저장한다. index와 작업 폴더는 바꾸지 않는다. `.gitignore`가 무시하는 파일은 저장하지 않는다.
 """
 import json
+import os
 import re
 import shlex
+import shutil
+import subprocess
 import sys
+import tempfile
+from datetime import datetime
+from pathlib import Path
 
 RELEASE_PREFIX = "release_multi_agent/"
 GLOBAL_WITH_VALUE = {"-C", "-c", "--git-dir", "--work-tree", "--namespace", "--exec-path"}
+RESTORE_REFS = "refs/restore/"
+RESTORE_KEEP = 20
 TAG_READ_ONLY = {"-l", "--list", "--points-at", "--contains", "--no-contains", "--merged", "--no-merged", "-n", "--column", "--sort"}
 
+CHECKOUT_ALL = "git checkout -- .: 작업 폴더의 변경을 버림"
+RESET_HARD = "git reset --hard: 변경을 버림"
+CLEAN = "git clean -f: 추적하지 않는 파일을 지움"
 
 SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
 PREFIXES = ("rtk", "sudo", "env", "command", "nohup", "time", "exec", "nice", "xargs")
@@ -35,7 +49,6 @@ def segments(command: str) -> list[list[str]]:
 
 
 def git_args(words: list[str]) -> list[str] | None:
-    """git 명령이면 전역 옵션 뒤의 인자(subcommand부터)를, 아니면 None."""
     i = 0
     while i < len(words) and (re.fullmatch(r"\w+=\S*", words[i]) or words[i] in PREFIXES or words[i] == "timeout"):
         i += 2 if words[i] == "timeout" else 1
@@ -67,12 +80,12 @@ def reason(args: list[str]) -> str | None:
         if any(a in ("-b", "-B", "-c", "-C") for a in rest) and any(a.startswith(RELEASE_PREFIX) for a in rest):
             return "release branch 생성"
         if sub == "checkout" and "--" in rest and rest[rest.index("--") + 1:] in (["."], ["*"]):
-            return "git checkout -- .: 작업 폴더의 변경을 버림"
+            return CHECKOUT_ALL
         return None
     if sub == "reset" and "--hard" in rest:
-        return "git reset --hard: 변경을 버림"
+        return RESET_HARD
     if sub == "clean" and any(re.fullmatch(r"-\w*f\w*|--force", a) for a in rest):
-        return "git clean -f: 추적하지 않는 파일을 지움"
+        return CLEAN
     return None
 
 
@@ -110,6 +123,81 @@ def check(command: str) -> str | None:
     return "; ".join(dict.fromkeys(found)) or None
 
 
+def quoted_segments(command: str) -> list[list[str]]:
+    """segments와 같지만 따옴표 안에서는 나누지 않는다(`bash -c 'cd x; git clean -fd'`)."""
+    lex = shlex.shlex(command, posix=True, punctuation_chars=";&|()\n")
+    lex.whitespace, lex.commenters, lex.whitespace_split = " \t\r", "", True
+    try:
+        tokens = list(lex)
+    except ValueError:
+        return segments(command)
+    out = [[]]
+    for token in tokens:
+        if set(token) <= set(";&|()\n"):
+            out.append([])
+        else:
+            out[-1].append(token)
+    return [words for words in out if words]
+
+
+def discard_folders(command: str, cwd: str, depth: int = 0) -> list[str]:
+    """변경을 버리는 git 명령이 돌 폴더. 앞의 `cd`와 `git -C`를 따라간다."""
+    out = []
+    for words in quoted_segments(command):
+        if words[0] == "cd" and len(words) > 1:
+            cwd = os.path.join(cwd, os.path.expanduser(words[1]))
+        elif (args := git_args(words)) is not None:
+            if reason(args) in (CHECKOUT_ALL, RESET_HARD, CLEAN):
+                before = words[:len(words) - len(args)]
+                out.append(os.path.join(cwd, *(b for a, b in zip(before, before[1:]) if a == "-C")))
+        elif depth < 5 and (sub := inner(words)) is not None:
+            out += discard_folders(sub, cwd, depth + 1)
+    return list(dict.fromkeys(out))
+
+
+def save_restore_point(folder: str) -> str | None:
+    """commit하지 않은 변경과 추적하지 않는 파일을 ref로 저장하고 그 이름을 돌려준다. 버릴 변경이 없으면 None."""
+    who = {f"GIT_{role}_{key}": value for role in ("AUTHOR", "COMMITTER")
+           for key, value in (("NAME", "git_guard"), ("EMAIL", "git_guard@localhost"))}
+
+    def git(*args, cwd=folder, env=None, check=True):
+        return subprocess.run(["git", *args], cwd=cwd, env={**os.environ, **who, **(env or {})}, check=check,
+                              capture_output=True, text=True, errors="replace", timeout=60).stdout.strip()
+
+    top = git("rev-parse", "--show-toplevel")
+    index = Path(git("rev-parse", "--path-format=absolute", "--git-path", "index"))
+    with tempfile.TemporaryDirectory() as tmp:
+        env = {"GIT_INDEX_FILE": os.path.join(tmp, "index")}
+        if index.exists():
+            shutil.copy(index, env["GIT_INDEX_FILE"])
+        git("add", "-A", "--sparse", ".", cwd=top, env=env)
+        tree = git("write-tree", env=env)
+    head = git("rev-parse", "-q", "--verify", "HEAD", check=False)
+    if head and tree == git("rev-parse", "HEAD^{tree}"):
+        return None
+    ref = RESTORE_REFS + datetime.now().strftime("%Y%m%d-%H%M%S")
+    git("update-ref", ref, git("commit-tree", tree, *(["-p", head] if head else []), "-m", "restore point"))
+    for old in git("for-each-ref", "--sort=-refname", "--format=%(refname)", RESTORE_REFS).splitlines()[RESTORE_KEEP:]:
+        git("update-ref", "-d", old)
+    return ref
+
+
+def restore_notes(command: str, cwd: str) -> list[str]:
+    notes = []
+    folders = discard_folders(command, cwd)
+    if not folders and re.search(r"\breset\b.*--hard|\bclean\b.*\s-\w*f", command, re.S):
+        notes.append("🔴 명령을 풀지 못해 복구 지점을 저장하지 않음")
+    for folder in folders:
+        try:
+            if ref := save_restore_point(folder):
+                notes.append(f"지금 파일을 {ref}에 저장함(되돌리기: git restore --source={ref} -- :/)")
+        except (OSError, subprocess.SubprocessError):
+            notes.append(f"🔴 복구 지점을 저장하지 못함: {folder}")
+    if re.search(r"\bclean\b[^;&|\n]*\s-\w*[xX]", command):
+        notes.append("🔴 .gitignore가 무시하는 파일(.env 등)은 저장하지 않음")
+    return notes
+
+
 def main() -> None:
     try:
         data = json.load(sys.stdin)
@@ -117,12 +205,15 @@ def main() -> None:
         return
     if data.get("tool_name") != "Bash":
         return
-    why = check((data.get("tool_input") or {}).get("command", ""))
+    command = (data.get("tool_input") or {}).get("command", "")
+    why = check(command)
     if why:
+        notes = restore_notes(command, data.get("cwd") or os.getcwd())
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "ask",
-            "permissionDecisionReason": f"확인 필요: {why}",
+            "permissionDecisionReason": ". ".join([f"확인 필요: {why}", *notes]),
+            **({"additionalContext": ". ".join(notes)} if notes else {}),
         }}, ensure_ascii=False))
 
 
