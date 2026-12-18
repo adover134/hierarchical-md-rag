@@ -1,0 +1,44 @@
+name: commit-names
+
+# local의 commit-msg hook은 --no-verify 등으로 건너뛸 수 있어, 올라온 commit의 이름을 같은 hook으로 다시 본다
+on:
+  pull_request:
+  push:
+    branches: ["multi-agent"]
+
+permissions:
+  contents: read
+
+jobs:
+  commit-names:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+      - env:
+          EVENT: ${{ github.event_name }}
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          hook="$RUNNER_TEMP/commit-msg"
+          # PR이 검사를 스스로 풀지 못하게, PR에서는 합칠 branch의 hook을 쓴다
+          if [ "$EVENT" != pull_request ] || ! git show "$BASE:.githooks/commit-msg" > "$hook" 2>/dev/null; then
+            cp .githooks/commit-msg "$hook"
+          fi
+          # 새 branch나 force push로 이전 commit이 없으면 마지막 commit만 본다
+          if git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            commits=$(git rev-list --reverse "$BASE..HEAD")
+          else
+            commits=$(git rev-parse HEAD)
+          fi
+          failed=0
+          for c in $commits; do
+            git show -s --format=%B "$c" > "$RUNNER_TEMP/message"
+            if python3 "$hook" "$RUNNER_TEMP/message"; then
+              echo "통과: $(git show -s --format=%s "$c")"
+            else
+              failed=1
+            fi
+          done
+          exit $failed
