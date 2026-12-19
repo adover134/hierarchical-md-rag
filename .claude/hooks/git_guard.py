@@ -46,7 +46,7 @@ DISCARD_WORD = re.compile(r"\breset\b.*--hard|\bclean\b.*\s-\w*f|\bstash\s+(?:dr
 RISKY_WORD = re.compile(r"\b(?:push|tag|reset|clean)\b|branch\s+-[dD]|" + re.escape(RELEASE_PREFIX) + "|" + DISCARD_WORD.pattern, re.S)
 
 
-def segments(command: str) -> list[list[str]]:
+def segments(command):
     out = []
     for part in re.split(r"&&|\|\||\$\(|[;|&\n()`]", command):
         try:
@@ -58,7 +58,7 @@ def segments(command: str) -> list[list[str]]:
     return out
 
 
-def git_args(words: list[str]) -> list[str] | None:
+def git_args(words):
     i = 0
     while i < len(words) and (re.fullmatch(r"\w+=\S*", words[i]) or words[i] in PREFIXES or words[i] == "timeout"):
         i += 2 if words[i] == "timeout" else 1
@@ -70,7 +70,7 @@ def git_args(words: list[str]) -> list[str] | None:
     return words[i:]
 
 
-def reason(args: list[str]) -> str | None:
+def reason(args):
     if not args:
         return None
     sub, rest = args[0], args[1:]
@@ -105,7 +105,7 @@ def reason(args: list[str]) -> str | None:
     return None
 
 
-def inner(words: list[str]) -> str | None:
+def inner(words):
     """`bash -c '…'`, `sh -lc '…'`, `eval …`이면 그 안의 명령 문자열."""
     i = 0
     while i < len(words) and (re.fullmatch(r"\w+=\S*", words[i]) or words[i] in PREFIXES):
@@ -122,7 +122,7 @@ def inner(words: list[str]) -> str | None:
     return None
 
 
-def found_reasons(command: str, depth: int = 0) -> list[str]:
+def found_reasons(command, depth=0):
     found = []
     for words in segments(command):
         if (args := git_args(words)) is not None and (r := reason(args)):
@@ -132,14 +132,14 @@ def found_reasons(command: str, depth: int = 0) -> list[str]:
     return found
 
 
-def check(command: str) -> str | None:
+def check(command):
     found = found_reasons(command)
     if not found and INDIRECT.search(command) and re.search(r"\bgit\b", command) and RISKY_WORD.search(command):
         found = ["감싼 명령 안에 위험할 수 있는 git 명령이 있음(풀어서 확인하지 못함)"]
     return "; ".join(dict.fromkeys(found)) or None
 
 
-def quoted_segments(command: str) -> list[list[str]]:
+def quoted_segments(command):
     """segments와 같지만 따옴표 안에서는 나누지 않는다(`bash -c 'cd x; git clean -fd'`)."""
     lex = shlex.shlex(command, posix=True, punctuation_chars=";&|()\n")
     lex.whitespace, lex.commenters, lex.whitespace_split = " \t\r", "", True
@@ -156,7 +156,7 @@ def quoted_segments(command: str) -> list[list[str]]:
     return [words for words in out if words]
 
 
-def discards(command: str, cwd: str, depth: int = 0) -> list[tuple[str, str | None]]:
+def discards(command, cwd, depth=0):
     """변경을 버리는 git 명령마다 (돌 폴더, 지울 stash). stash 명령이 아니면 지울 stash는 None이다. 앞의 `cd`와 `git -C`를 따라간다."""
     out = []
     for words in quoted_segments(command):
@@ -173,7 +173,7 @@ def discards(command: str, cwd: str, depth: int = 0) -> list[tuple[str, str | No
     return list(dict.fromkeys(out))
 
 
-def save_stashes(folder: str, which: str) -> list[str]:
+def save_stashes(folder, which):
     """지울 stash를 ref로 저장하고 그 이름들을 돌려준다. which는 stash의 번호나 이름, 모두면 "all"."""
     def git(*args):
         return subprocess.run(["git", *args], cwd=folder, check=True, capture_output=True, text=True, timeout=60).stdout.split()
@@ -187,7 +187,7 @@ def save_stashes(folder: str, which: str) -> list[str]:
     return refs
 
 
-def save_restore_point(folder: str) -> str | None:
+def save_restore_point(folder):
     """commit하지 않은 변경과 추적하지 않는 파일을 ref로 저장하고 그 이름을 돌려준다. 버릴 변경이 없으면 None."""
     who = {f"GIT_{role}_{key}": value for role in ("AUTHOR", "COMMITTER")
            for key, value in (("NAME", "git_guard"), ("EMAIL", "git_guard@localhost"))}
@@ -214,7 +214,7 @@ def save_restore_point(folder: str) -> str | None:
     return ref
 
 
-def restore_notes(command: str, cwd: str) -> list[str]:
+def restore_notes(command, cwd):
     notes = []
     found = discards(command, cwd)
     if not found and DISCARD_WORD.search(command):
@@ -232,7 +232,7 @@ def restore_notes(command: str, cwd: str) -> list[str]:
     return notes
 
 
-def main() -> None:
+def main():
     try:
         data = json.load(sys.stdin)
     except json.JSONDecodeError:

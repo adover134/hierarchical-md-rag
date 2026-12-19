@@ -1,3 +1,5 @@
+"""commit-msg가 `[종류] 내용`만 받고, 나머지는 종류 목록을 보이며 거절하는지 확인한다."""
+import runpy
 import subprocess
 import sys
 from pathlib import Path
@@ -5,6 +7,7 @@ from pathlib import Path
 import pytest
 
 HOOK = Path(__file__).resolve().parents[1] / ".githooks" / "commit-msg"
+KINDS = runpy.run_path(str(HOOK), run_name="commit_msg")["KINDS"]
 
 
 def run(tmp_path, message):
@@ -13,36 +16,34 @@ def run(tmp_path, message):
     return subprocess.run([sys.executable, str(HOOK), str(f)], capture_output=True, text=True)
 
 
+@pytest.mark.parametrize("kind", KINDS)
+def test_accepts_every_kind(tmp_path, kind):
+    assert run(tmp_path, f"[{kind}] 내용").returncode == 0
+    assert run(tmp_path, f"[{kind}] 내용\n\n본문").returncode == 0
+
+
 @pytest.mark.parametrize("message", [
-    "[채점결과] round30 공식 채점",
-    "[채점변경] 루브릭 v6.4\n\n본문",
-    "[채점오류] 빠진 결과 추가",
-    "[기능] 목록 답변",
-    "[오류] 지연 시간 기록",
-    "[문서] 08 갱신",
-    "[설정] hook 추가",
-    "[버전] 1.4.3 색인",
-    "\n# 주석\n[문서] 편집기에서 쓴 이름",
+    f"\n# 주석\n[{KINDS[0]}] 편집기에서 쓴 이름",
     "Merge branch 'x'",
-    'Revert "[문서] 08 갱신"',
-    "fixup! [문서] 08 갱신",
+    f'Revert "[{KINDS[0]}] 내용"',
+    f"fixup! [{KINDS[0]}] 내용",
 ])
-def test_accepts(tmp_path, message):
+def test_accepts_messages_made_by_git(tmp_path, message):
     assert run(tmp_path, message).returncode == 0
 
 
 @pytest.mark.parametrize("message", [
     "",
-    "08 갱신",
-    "docs: 08 갱신",
-    "[docs] 08 갱신",
-    "[채점] round30",
-    "[문서]08 갱신",
-    "[문서] ",
-    "문서 [문서] 08 갱신",
-    "08 갱신\n\n[문서] 본문에만 있는 종류",
+    "내용만 있는 이름",
+    "docs: 내용",
+    "[docs] 내용",
+    "[목록에없는종류] 내용",
+    f"[{KINDS[0]}]내용",
+    f"[{KINDS[0]}] ",
+    f"내용 [{KINDS[0]}] 내용",
+    f"내용\n\n[{KINDS[0]}] 본문에만 있는 종류",
 ])
 def test_rejects_with_the_list_of_kinds(tmp_path, message):
     result = run(tmp_path, message)
     assert result.returncode == 1
-    assert "채점결과" in result.stderr
+    assert all(kind in result.stderr for kind in KINDS)

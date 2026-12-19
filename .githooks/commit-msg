@@ -4,7 +4,7 @@ import re
 import sys
 from pathlib import Path
 
-KINDS = ("채점결과", "채점변경", "채점오류", "기능", "오류", "문서", "설정", "버전")
+KINDS = ("채점결과", "채점변경", "채점오류", "기능", "오류", "문서", "설정", "버전",)
 MADE_BY_GIT = re.compile(r'Merge |Revert "|Reapply "|(fixup|squash|amend)! ')
 
 
