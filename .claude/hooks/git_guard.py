@@ -134,6 +134,8 @@ def found_reasons(command, depth=0):
 
 def check(command):
     found = found_reasons(command)
+    if re.search(r"\binstall\.py\b[^;&|\n]*\s--(save|forget)=", command):
+        found.append("git-workflow가 넣은 파일의 변경을 내 설정으로 등록하거나 지움")
     if not found and INDIRECT.search(command) and re.search(r"\bgit\b", command) and RISKY_WORD.search(command):
         found = ["감싼 명령 안에 위험할 수 있는 git 명령이 있음(풀어서 확인하지 못함)"]
     return "; ".join(dict.fromkeys(found)) or None

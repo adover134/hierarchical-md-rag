@@ -64,6 +64,9 @@ from git_guard import RELEASE_PREFIX as P, check  # noqa: E402
     "g=git; $g push",
     "python3 -c \"import subprocess;subprocess.run(['git','push'])\"",
     "node -e \"require('child_process').execSync('git push')\"",
+    # git-workflow의 내 설정 등록: Claude가 스스로 할 수 없게 묻는다
+    "python3 /p/setup-release/scripts/install.py --update . --save=guard.sh --reason='이유'",
+    "python3 /p/setup-release/scripts/install.py --update . --forget=guard.sh",
 ])
 def test_asks(command):
     assert check(command)
@@ -92,6 +95,7 @@ def test_asks(command):
     "git reset HEAD file.py",
     "git clean -n",
     "git diff -- .",
+    "python3 /p/setup-release/scripts/install.py --update . --dry-run",
     "echo git push",
     "grep 'git push' README.md",
     "git commit -m 'git push later'",

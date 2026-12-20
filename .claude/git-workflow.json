@@ -1,6 +1,6 @@
 {
   "setup-release": {
-    "version": "0.22.2",
+    "version": "0.26.1",
     "args": {
       "work": "multi-agent",
       "prefix": "release_multi_agent/",
@@ -11,15 +11,15 @@
     },
     "section": "c3f3b2a7fe7f6f9fb0ee4bf0449684a0d09f078240d91206c4ead56851b62752",
     "files": {
-      ".claude/hooks/git_guard.py": "3c3500b49a1a3a54d6e360e7c6ff584f38ba29ca353e480b759b7c5164c0afc8",
-      "tests/test_git_guard.py": "ee245759ba8ef90f0b65e101207bcd3bb43f9d26f935900396b8812f76a9c427",
-      "tests/test_release.py": null,
-      ".claude/skills/release-version/release.py": null,
+      ".claude/hooks/git_guard.py": "b31393164cbbf08f78744a6eed47b3d6c0813004dd014cb0cdbfc715558d3e0c",
+      "tests/test_git_guard.py": "ba1f894c85faea71045f9ae2bc507f9b661aef786843b4a480c0578b26aba2d6",
+      "tests/test_release.py": "36cc30cec27221a67a21b2aff24e4328564ba3fe6efb89100df30839a878c118",
+      ".claude/skills/release-version/release.py": "0876528af6365016101a4b44a3a92c5f6754a1fef9faaac80bf1cb71240eff3f",
       ".claude/skills/release-version/SKILL.md": "6b85529f29f4312628e7ec117b6a741a976c1ae2f6d72e83ec418861bdcf991b"
     }
   },
   "setup-commit-rules": {
-    "version": "0.22.2",
+    "version": "0.26.1",
     "args": {
       "kinds": [
         "채점결과",
