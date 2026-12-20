@@ -1,26 +1,21 @@
 ---
 name: release-version
-description: 버전을 확정한다(tag, 색인, release branch, prune, 문서 정리, push).
+description: 버전을 확정한다(tag, release branch, 문서 정리, push).
 disable-model-invocation: true
-argument-hint: <버전, 예: 1.4.3>
+argument-hint: <버전>
 ---
 
-버전 `$ARGUMENTS`를 확정한다. 각 단계의 결과를 사용자에게 보이고, 승인이 필요한 단계에서는 멈춘다.
+버전 `$ARGUMENTS`를 확정한다. 각 단계의 결과를 보이고, 승인이 필요한 단계에서는 멈춘다.
 
-1. 확인
-   - 지금 branch가 `multi-agent`이고 `git status --short`가 비어 있다.
-   - `pytest tests`가 통과한다.
-   - tag `v$ARGUMENTS`와 branch `release_multi_agent/$ARGUMENTS`가 local과 원격(`git ls-remote`)에 없다.
-   - 하나라도 어긋나면 멈추고 보고한다.
-2. tag `v$ARGUMENTS`를 붙이고 `python scripts/judge_index.py release --version v$ARGUMENTS`로 그 버전의 색인을 만들어 commit한다.
-3. 그 commit에서 `release_multi_agent/$ARGUMENTS` branch를 만든다.
-4. `multi-agent`에서 `python scripts/judge_index.py prune --dry-run`의 목록을 보이고, 승인을 받은 뒤 `prune`한다.
-   남는 것은 새 버전의 초기 상태, 그 채점이 쓴 원본 검증·질문 단계, `keep.json`의 폴더다.
-5. 문서를 정리한다.
-   - 이전 버전의 내용, 이전 버전과의 비교, 이전 버전의 문서나 채점 회차를 가리키는 말을 지운다.
-   - README의 버전 표와 [08 버전과 branch](docs/08_버전과_브랜치.md)에는 이번 버전을 더한다.
-   - 개선 기록 문서(채점기 개선, 수정 기록, 실험 기록 등)는 `multi-agent`에서 지운다. release branch에는 남는다.
-   - 사라진 문서를 가리키는 code 주석은 `release_multi_agent/$ARGUMENTS`의 문서를 가리키게 고친다.
-   - diff를 보이고 승인을 받은 뒤 commit한다.
-6. commit에 비밀값이 없는지 검사한 뒤 `multi-agent`, `release_multi_agent/$ARGUMENTS`, tag `v$ARGUMENTS`를 한 번의 `git push`로 올린다.
-7. 결과를 보고한다: tag와 branch의 commit, 지운 폴더 수, 바꾼 문서.
+1. 확인: `multi-agent` branch이고 `git status --short`가 비었는지, test가 통과하는지,
+   tag `v$ARGUMENTS`와 branch `release_multi_agent/$ARGUMENTS`가 local과 원격에 없는지 본다. 어긋나면 멈춘다.
+2. 준비: 이전 버전 tag부터 지금 commit까지의 변경을 정리한다(색인과 문서를 정리한다).
+   - `python3 "${CLAUDE_SKILL_DIR}/release.py" $ARGUMENTS`로 바뀔 버전 파일과 CHANGELOG 초안을 보이고, 승인을 받은 뒤 `--write`를 붙여 쓴다.
+   - 초안은 commit 이름을 모은 것이다. 쓰는 사람에게 필요 없는 항목을 빼고 겹치는 것을 합친 diff를 보이고 승인을 받는다.
+   - lock 파일(`package-lock.json`, `uv.lock` 등)에도 버전이 있으면 그 도구의 명령으로 갱신한다.
+   - `python3 "${CLAUDE_SKILL_DIR}/release.py" $ARGUMENTS --check`가 통과하면 commit하고 tag `v$ARGUMENTS`를 붙인다.
+3. 그 commit에서 branch `release_multi_agent/$ARGUMENTS`를 만든다.
+4. `multi-agent`에서 지울 것(이전 버전의 산출물, 문서)을 목록으로 보이고 승인을 받은 뒤 지운다.
+5. 문서 diff를 보이고 승인을 받은 뒤 commit한다.
+6. 비밀값을 검사한 뒤 `multi-agent`, `release_multi_agent/$ARGUMENTS`, tag를 한 번의 `git push`로 올린다.
+7. tag와 branch의 commit, 지운 것, 바꾼 문서를 보고한다.
