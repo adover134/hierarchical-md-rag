@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+import os
 import re
 import sys
 from pathlib import Path
@@ -8,12 +9,14 @@ KINDS = ("채점결과", "채점변경", "채점오류", "기능", "오류", "�
 MADE_BY_GIT = re.compile(r'Merge |Revert "|Reapply "|(fixup|squash|amend)! ')
 
 
-def problem(message: str) -> str | None:
-    subject = next((line for line in message.splitlines() if line.strip() and not line.startswith("#")), "")
+def problem(message: str, edited: bool) -> str | None:
+    # git은 편집기로 쓴 메시지에서만 # 줄을 지운다. -m, -F로 쓴 # 줄은 이름이 된다
+    subject = next((line for line in message.splitlines() if line.strip() and not (edited and line.startswith("#"))), "")
     if MADE_BY_GIT.match(subject) or re.match(rf"\[({'|'.join(KINDS)})\] \S", subject):
         return None
     return f"commit 이름을 고쳐 주세요: {subject!r}\n형식: [종류] 내용\n종류: {', '.join(KINDS)}"
 
 
 if __name__ == "__main__":
-    sys.exit(problem(Path(sys.argv[1]).read_text(encoding="utf-8")))
+    # git은 편집기를 열지 않으면 hook에 GIT_EDITOR=:를 준다
+    sys.exit(problem(Path(sys.argv[1]).read_text(encoding="utf-8"), os.environ.get("GIT_EDITOR") != ":"))
