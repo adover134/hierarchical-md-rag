@@ -1,15 +1,3 @@
-"""PreToolUse hook: 원격에 나가거나 되돌리기 어려운 git 명령은 실행 전에 사용자에게 묻는다.
-
-막지 않고 묻기만 한다(permissionDecision "ask"). 명령을 `&&`, `||`, `;`, `|`, `&`, 줄바꿈,
-`( )`, `$( )`, backtick 단위로 나눠 각각 검사하고, `git -C 경로`, `git -c 키=값`, `rtk git …`처럼
-앞에 붙는 것도 git 명령으로 본다. `bash -c '…'`, `sh -c`, `eval …` 안의 명령도 풀어서 검사한다.
-풀 수 없게 감싼 명령(`$(echo git) push`, `g=git; $g push`, `python -c` 등)에 git과 위험한 단어가 함께 있으면
-이유를 모른 채로 묻는다. script 파일(`bash deploy.sh`) 안의 명령은 보지 못한다.
-
-변경을 버리는 명령(`reset --hard`, `clean -f`, `checkout .`, `checkout -f`, `restore .`, `switch -f`)이면 묻기 전에
-지금 파일을 `refs/restore/<시각>`에 저장한다. `stash drop`, `stash clear`면 지울 stash를 저장한다. 파일 하나를 되돌리는
-명령(`restore a.txt`)은 묻지 않는다. index와 작업 폴더는 바꾸지 않는다. `.gitignore`가 무시하는 파일은 저장하지 않는다.
-"""
 import json
 import os
 import re
@@ -106,7 +94,7 @@ def reason(args):
 
 
 def inner(words):
-    """`bash -c '…'`, `sh -lc '…'`, `eval …`이면 그 안의 명령 문자열."""
+    """bash -c나 eval로 감싼 안쪽 명령을 반환한다. 감싸지 않았으면 None을 반환한다."""
     i = 0
     while i < len(words) and (re.fullmatch(r"\w+=\S*", words[i]) or words[i] in PREFIXES):
         i += 1
@@ -142,7 +130,7 @@ def check(command):
 
 
 def quoted_segments(command):
-    """segments와 같지만 따옴표 안에서는 나누지 않는다(`bash -c 'cd x; git clean -fd'`)."""
+    """따옴표 안은 나누지 않고 명령을 나눈다."""
     lex = shlex.shlex(command, posix=True, punctuation_chars=";&|()\n")
     lex.whitespace, lex.commenters, lex.whitespace_split = " \t\r", "", True
     try:
@@ -159,7 +147,8 @@ def quoted_segments(command):
 
 
 def discards(command, cwd, depth=0):
-    """변경을 버리는 git 명령마다 (돌 폴더, 지울 stash). stash 명령이 아니면 지울 stash는 None이다. 앞의 `cd`와 `git -C`를 따라간다."""
+    """변경을 버리는 명령마다 (실행할 폴더, 지울 stash)를 반환한다."""
+    # stash 명령이 아니면 지울 stash는 None이다. 앞의 `cd`와 `git -C`를 따라간다
     out = []
     for words in quoted_segments(command):
         if words[0] == "cd" and len(words) > 1:
@@ -176,7 +165,7 @@ def discards(command, cwd, depth=0):
 
 
 def save_stashes(folder, which):
-    """지울 stash를 ref로 저장하고 그 이름들을 돌려준다. which는 stash의 번호나 이름, 모두면 "all"."""
+    """지울 stash를 ref로 저장하고 그 이름들을 반환한다. which가 "all"이면 모두 저장한다."""
     def git(*args):
         return subprocess.run(["git", *args], cwd=folder, check=True, capture_output=True, text=True, timeout=60).stdout.split()
 
@@ -190,7 +179,7 @@ def save_stashes(folder, which):
 
 
 def save_restore_point(folder):
-    """commit하지 않은 변경과 추적하지 않는 파일을 ref로 저장하고 그 이름을 돌려준다. 버릴 변경이 없으면 None."""
+    """commit하지 않은 변경을 ref로 저장하고 그 이름을 반환한다. 변경이 없으면 None을 반환한다."""
     who = {f"GIT_{role}_{key}": value for role in ("AUTHOR", "COMMITTER")
            for key, value in (("NAME", "git_guard"), ("EMAIL", "git_guard@localhost"))}
 

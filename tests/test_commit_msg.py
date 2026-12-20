@@ -1,4 +1,3 @@
-"""commit-msg가 `[종류] 내용`만 받고, 나머지는 종류 목록을 보이며 거절하는지 확인한다."""
 import runpy
 import subprocess
 import sys

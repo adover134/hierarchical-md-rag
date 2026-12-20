@@ -1,11 +1,3 @@
-"""이번 응답에서 바꾸고 commit하지 않은 파일이 있으면 응답을 끝낼 때 한 번 알린다.
-
-- UserPromptSubmit: 그때 이미 바뀌어 있던 파일을 기록한다(사용자가 고치던 파일을 Claude의 일로 보지 않으려고).
-- PostToolUse(Edit, Write): Claude가 고친 파일과 그때의 내용을 기록한다. 알림에서 Claude가 고친 파일과 아닌 파일을 나눈다.
-- Stop: 기록과 달라진 파일이 있으면 응답을 끝내지 않고 Claude에게 알린다. 다시 끝내려 할 때는 통과시킨다.
-
-commit은 하지 않는다. 기록은 `.git/commit_reminder/<session_id>.json`과 `<session_id>.edits`에 둔다.
-"""
 import hashlib
 import json
 import os
@@ -26,7 +18,7 @@ def digest_of(path: Path) -> str:
 
 
 def dirty(root: Path) -> dict[str, str]:
-    """commit하지 않은 파일마다 내용의 hash. 지운 파일은 빈 문자열."""
+    """commit하지 않은 파일의 내용 hash를 반환한다. 지운 파일은 빈 문자열이다."""
     out = {}
     for entry in git(root, "status", "--porcelain=v1", "-z", "--no-renames", "-uall").split("\0"):
         if entry:
@@ -35,7 +27,7 @@ def dirty(root: Path) -> dict[str, str]:
 
 
 def read_edits(log: Path) -> dict[str, str]:
-    """Claude가 Edit, Write로 고친 파일마다 마지막으로 고친 뒤의 hash."""
+    """Claude가 고친 파일과, 마지막으로 고친 직후의 hash를 반환한다."""
     return dict(json.loads(line) for line in log.read_text(encoding="utf-8").splitlines()) if log.exists() else {}
 
 

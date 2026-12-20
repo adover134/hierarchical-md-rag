@@ -1,12 +1,3 @@
-"""버전을 확정할 때 버전이 적힌 파일을 맞추고 CHANGELOG 초안을 쓴다.
-
-사용:
-  python3 release.py <버전>           바뀔 내용만 보인다
-  python3 release.py <버전> --write   파일에 쓴다
-  python3 release.py <버전> --check   파일의 버전이 모두 <버전>인지 확인한다(다르면 exit 1)
-
-고칠 파일은 VERSION_FILES에 적은 것뿐이다. CHANGELOG 초안은 이전 버전 tag 뒤의 commit 이름을 `[종류]`별로 모은 것이다.
-"""
 import json
 import re
 import subprocess
@@ -22,7 +13,7 @@ PY_VERSION = re.compile(r"""^__version__\s*=\s*["']([^"']+)["']""", re.M)
 
 
 def json_span(text):
-    """맨 위의 version 자리. 안쪽 객체의 version은 고르지 않는다."""
+    """JSON의 맨 바깥 version이 적힌 자리를 반환한다."""
     try:
         if not isinstance(json.loads(text).get("version"), str):
             return None
@@ -35,7 +26,7 @@ def json_span(text):
 
 
 def version_span(name, text):
-    """파일에서 버전이 적힌 자리 (시작, 끝). 없으면 None."""
+    """파일에서 버전이 적힌 자리를 (시작, 끝)으로 반환한다. 없으면 None을 반환한다."""
     if name.endswith(".json"):
         return json_span(text)
     if name.endswith(".toml"):
@@ -75,7 +66,7 @@ def with_section(text, section):
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     if len(args) != 1 or not re.fullmatch(r"\d[\w.+-]*", args[0]):
-        sys.exit(__doc__)
+        sys.exit("사용: python3 release.py <버전> [--write | --check]")
     version, check = args[0], "--check" in sys.argv
     root = Path(git(Path.cwd(), "rev-parse", "--show-toplevel"))
     changes, wrong = {}, []

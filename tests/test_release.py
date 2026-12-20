@@ -1,4 +1,3 @@
-"""release.py가 정한 파일의 버전만 바꾸고, 이전 tag 뒤의 commit으로 CHANGELOG 초안을 쓰는지 확인한다."""
 import json
 import re
 import subprocess

@@ -1,4 +1,3 @@
-"""git_guard.py가 물어야 할 명령은 묻고, 나머지는 그대로 통과시키는지 확인한다."""
 import json
 import subprocess
 import sys
