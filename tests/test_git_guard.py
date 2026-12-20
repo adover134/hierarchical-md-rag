@@ -57,6 +57,8 @@ from git_guard import RELEASE_PREFIX as P, check  # noqa: E402
     "nohup git push &",
     "timeout 30 git push",
     "git status & git push",
+    "git branch core_release_v1.0.0",
+    "git switch -c core_release_v1.0.0",
     # 풀 수 없게 감싼 명령: 이유를 모른 채로 묻는다
     "$(echo git) push",
     "`echo git` push",

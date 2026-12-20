@@ -58,6 +58,11 @@ def git_args(words):
     return words[i:]
 
 
+def is_release(name):
+    # core_release_v1.0.0은 모듈의 release branch다
+    return name.startswith(RELEASE_PREFIX) or re.search(r"_release_v?\d", name) is not None
+
+
 def reason(args):
     if not args:
         return None
@@ -71,11 +76,11 @@ def reason(args):
     if sub == "branch":
         if any(a in ("-d", "-D", "--delete") for a in rest):
             return "git branch 삭제"
-        if any(a.startswith(RELEASE_PREFIX) for a in rest if not a.startswith("-")):
+        if any(is_release(a) for a in rest if not a.startswith("-")):
             return "release branch 생성"
         return None
     if sub in ("checkout", "switch"):
-        if any(a in ("-b", "-B", "-c", "-C") for a in rest) and any(a.startswith(RELEASE_PREFIX) for a in rest):
+        if any(a in ("-b", "-B", "-c", "-C") for a in rest) and any(is_release(a) for a in rest):
             return "release branch 생성"
         options = rest[:rest.index("--")] if "--" in rest else rest
         if any(FORCE.fullmatch(a) or a == "--discard-changes" for a in options):
