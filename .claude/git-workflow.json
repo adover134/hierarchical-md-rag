@@ -1,6 +1,6 @@
 {
   "setup-release": {
-    "version": "0.27.0",
+    "version": "0.31.1",
     "args": {
       "work": "multi-agent",
       "prefix": "release_multi_agent/",
@@ -19,7 +19,7 @@
     }
   },
   "setup-commit-rules": {
-    "version": "0.27.0",
+    "version": "0.31.1",
     "args": {
       "kinds": [
         "채점결과",
