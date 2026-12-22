@@ -26,6 +26,7 @@
 ## 버전, branch, 채점 기록
 
 - `main`은 `two_stage` 경로만, `multi-agent`는 전부를 담는 별개의 branch다. 작업은 `multi-agent`에서 한다.
+- 프로젝트의 시작(README를 처음 만든 commit)은 tag `v0.0.0`이다. release branch는 만들지 않는다.
 - 버전을 확정하면 그 commit에 tag `v<버전>`을 붙이고, 같은 commit에서 `release_multi_agent/<버전>` branch를 만든다(예: `release_multi_agent/1.4.2`). 이전 버전은 모두 이 이름의 branch가 있다.
 - 채점 폴더(`eval_resources/claude_judge/<회차>`)의 파일은 정보마다 한 곳에만 둔다: `items.json`(채점 입력), `mapping.json`, `prompt.md`(보낸 system prompt), `meta.json`(시점, 이유, 직전 공식 채점과의 차이, 붙인 전처리 폴더, 호출 기록), `results.json`(점수), `report.html`.
 - 채점 폴더에 쓸 때 이메일과 전화번호를 가린다(`***@도메인`, `043-***-****`). `scripts/claude_judge.py`의 `write_json`이 하므로, 채점 폴더의 JSON은 이 함수로만 쓴다. 담당자 이름은 가리지 못한다.
