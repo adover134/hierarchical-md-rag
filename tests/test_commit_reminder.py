@@ -39,7 +39,7 @@ class Repo:
         assert self.hook("UserPromptSubmit") is None
 
     def edit(self, name, text):
-        """Claude가 Edit, Write로 고친 것을 흉내 낸다."""
+        """Claude가 Edit, Write로 고침."""
         self.write(name, text)
         assert self.hook("PostToolUse", tool_name="Write", tool_input={"file_path": str(self.root / name)}) is None
 

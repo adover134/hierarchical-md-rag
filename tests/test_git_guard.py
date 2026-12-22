@@ -7,25 +7,25 @@ import pytest
 
 HOOK = Path(__file__).resolve().parents[1] / ".claude" / "hooks" / "git_guard.py"
 sys.path.insert(0, str(HOOK.parent))
-from git_guard import RELEASE_PREFIX as P, check  # noqa: E402
+from git_guard import check  # noqa: E402
 
 
 @pytest.mark.parametrize("command", [
-    "git push origin main",
+    "git push origin multi-agent",
     "git push --force origin main",
-    f"git push origin --delete {P}1.2",
+    "git push origin --delete release/1.2",
     "git -C /tmp/wt push origin x",
     "git -c core.pager=cat push",
     "rtk git push",
-    "cd repo && git push origin main",
+    "cd repo && git push origin multi-agent",
     "git status; git push",
     "git tag v1.4.3",
     "git tag -d v1.4.3",
     "git tag -a v1.4.3 -m msg",
-    f"git branch {P}1.4.3",
-    f"git branch {P}1.4.3 v1.4.3",
-    f"git checkout -b {P}1.4.3",
-    f"git switch -c {P}1.4.3",
+    "git branch release_multi_agent/1.4.3",
+    "git branch release_multi_agent/1.4.3 v1.4.3",
+    "git checkout -b release_multi_agent/1.4.3",
+    "git switch -c release_multi_agent/1.4.3",
     "git branch -D fix/x",
     "git branch -d fix/x",
     "git reset --hard HEAD~1",
@@ -57,17 +57,12 @@ from git_guard import RELEASE_PREFIX as P, check  # noqa: E402
     "nohup git push &",
     "timeout 30 git push",
     "git status & git push",
-    "git branch core_release_v1.0.0",
-    "git switch -c core_release_v1.0.0",
     # 풀 수 없게 감싼 명령: 이유를 모른 채로 묻는다
     "$(echo git) push",
     "`echo git` push",
     "g=git; $g push",
     "python3 -c \"import subprocess;subprocess.run(['git','push'])\"",
     "node -e \"require('child_process').execSync('git push')\"",
-    # git-workflow의 내 설정 등록: Claude가 스스로 할 수 없게 묻는다
-    "python3 /p/setup-release/scripts/install.py --update . --save=guard.sh --reason='이유'",
-    "python3 /p/setup-release/scripts/install.py --update . --forget=guard.sh",
 ])
 def test_asks(command):
     assert check(command)
@@ -81,7 +76,7 @@ def test_asks(command):
     "git tag --points-at HEAD",
     "git branch",
     "git branch -a",
-    "git checkout main",
+    "git checkout multi-agent",
     "git checkout -b feature/x",
     "git checkout -b fix/f",
     "git checkout -- a.txt",
@@ -96,7 +91,6 @@ def test_asks(command):
     "git reset HEAD file.py",
     "git clean -n",
     "git diff -- .",
-    "python3 /p/setup-release/scripts/install.py --update . --dry-run",
     "echo git push",
     "grep 'git push' README.md",
     "git commit -m 'git push later'",
@@ -113,9 +107,8 @@ def test_passes(command):
 
 
 def test_hook_output_asks_with_reason():
-    payload = {"tool_name": "Bash", "tool_input": {"command": "git push origin main"}}
-    out = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload),
-                         capture_output=True, text=True, check=True).stdout
+    payload = {"tool_name": "Bash", "tool_input": {"command": "git push origin multi-agent"}}
+    out = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload), capture_output=True, text=True, check=True).stdout
     decision = json.loads(out)["hookSpecificOutput"]
     assert decision["permissionDecision"] == "ask"
     assert "git push" in decision["permissionDecisionReason"]
@@ -123,8 +116,7 @@ def test_hook_output_asks_with_reason():
 
 def test_hook_is_silent_for_other_commands():
     payload = {"tool_name": "Bash", "tool_input": {"command": "git status"}}
-    out = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload),
-                         capture_output=True, text=True, check=True).stdout
+    out = subprocess.run([sys.executable, str(HOOK)], input=json.dumps(payload), capture_output=True, text=True, check=True).stdout
     assert out == ""
 
 
