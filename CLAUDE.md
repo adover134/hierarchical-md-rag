@@ -23,18 +23,23 @@
 - 루브릭 버전의 큰 번호는 프로젝트 버전이 바뀔 때만 올린다. 같은 프로젝트 버전 안의 변경은 소수점 뒤를 올린다(`v6.1`, `v6.2`, `v6.3`).
 - 새로 채점해 보고할 때는 07의 "점수를 갱신할 때" 순서를 따른다. 일부 문항만 채점한 값은 "현재 결과"에 섞지 않는다.
 
-## 버전, branch, 채점 기록
+## 버전과 branch
 
 - `main`은 `two_stage` 경로만, `multi-agent`는 전부를 담는 별개의 branch다. 작업은 `multi-agent`에서 한다.
 - 프로젝트의 시작(README를 처음 만든 commit)은 tag `v0.0.0`이다. release branch는 만들지 않는다.
 - 버전을 확정하면 그 commit에 tag `v<버전>`을 붙이고, 같은 commit에서 `release_multi_agent/<버전>` branch를 만든다(예: `release_multi_agent/1.4.2`). 이전 버전은 모두 이 이름의 branch가 있다.
+- 버전 확정은 사용자가 `/release-version <버전>`을 부를 때만 한다(절차는 `.claude/skills/release-version/SKILL.md`).
+- push, tag, release branch 생성, branch 삭제, 변경을 버리는 명령(`reset --hard`, `clean -f`, `restore .`, `stash drop` 등)은 `.claude/hooks/git_guard.py`가 실행 전에 사용자에게 묻는다. 변경을 버리는 명령이면 묻기 전에 지금 파일이나 지울 stash를 `refs/restore/<시각>`에 저장한다(`git for-each-ref refs/restore`로 찾는다).
+
+## 채점 기록
+
 - 채점 폴더(`eval_resources/claude_judge/<회차>`)의 파일은 정보마다 한 곳에만 둔다: `items.json`(채점 입력), `mapping.json`, `prompt.md`(보낸 system prompt), `meta.json`(시점, 이유, 직전 공식 채점과의 차이, 붙인 전처리 폴더, 호출 기록), `results.json`(점수), `report.html`.
 - 채점 폴더에 쓸 때 이메일과 전화번호를 가린다(`***@도메인`, `043-***-****`). `scripts/claude_judge.py`의 `write_json`이 하므로, 채점 폴더의 JSON은 이 함수로만 쓴다. 담당자 이름은 가리지 못한다.
 - 사람이 보는 채점 기록은 `report.html` 하나다(팀 보고서 형식, 채점 기록 → 점수 → 질문별 상세 → prompt → 맨 밑에 시간과 비용). `scripts/judge_grade.py`가 채점 뒤에 만든다(`--why`로 이유 한 줄).
 - 원본 검증·질문 단계의 결과는 채점 폴더에 복사하지 않는다. `attach`는 meta.json에 폴더 이름만 적고, 채점할 때 붙인다.
 - 색인은 버전 단위다(`eval_resources/claude_judge/index/`). 각 버전은 직전 버전의 마지막 공식 채점(초기 상태)에서 시작해 그 버전의 마지막 채점까지만 적는다.
-- 버전 확정은 사용자가 `/release-version <버전>`을 부를 때만 한다(절차는 `.claude/skills/release-version/SKILL.md`).
-- push, tag, release branch 생성, branch 삭제, 변경을 버리는 명령(`reset --hard`, `clean -f`, `restore .`, `stash drop` 등)은 `.claude/hooks/git_guard.py`가 실행 전에 사용자에게 묻는다. 변경을 버리는 명령이면 묻기 전에 지금 파일이나 지울 stash를 `refs/restore/<시각>`에 저장한다(`git for-each-ref refs/restore`로 찾는다).
+- 버전을 확정할 때 tag를 붙인 뒤 `python scripts/judge_index.py release --version v<버전>`으로 그 버전의 색인을 만들어 commit하고, release branch는 그 commit에서 만든다. release branch를 만든 뒤 `python scripts/judge_index.py prune --dry-run`의 목록을 보이고 승인을 받아 `prune`한다.
+- 채점기를 고치고 다시 채점했으면 commit이 둘이다. 점수에 영향을 주는 변경은 승인을 받기 전에는 commit하지 않는다.
 
 ## commit과 push
 
@@ -44,10 +49,11 @@
   1. 목적이 하나다: `[종류] 내용` 한 문장으로 쓸 수 있다.
   2. 확인했다: 관련 test를 통과했거나 결과를 직접 보았다.
   3. 그 상태로 동작한다: 여기서 멈추거나 이 commit만 되돌려도 깨지지 않는다.
-- 요청을 받으면 세부 작업 목록을 먼저 보인다. code와 그 test, 그 기능의 설명 문서는 한 commit에 넣는다. 채점기를 고치고 다시 채점했으면 commit이 둘이다.
+- 요청을 받으면 세부 작업 목록을 먼저 보인다. code와 그 test, 그 기능의 설명 문서는 한 commit에 넣는다. code를 고치고 그 결과를 새로 냈으면 commit이 둘이다.
 - 그 세부 작업에서 바꾼 파일만 이름을 지정해 넣는다(`git add -A`, `git commit -a`를 쓰지 않는다). 작업 전부터 바뀌어 있던 파일은 넣지 않고 알린다.
-- 덜 끝났거나, test가 실패하거나, 승인을 기다리는 변경(점수에 영향을 주는 변경 등)은 commit하지 않고 이유를 알린다.
-- commit 이름은 `[종류] 내용`이고 내용은 한국어로 쓴다. `.githooks/commit-msg`가 검사한다(clone마다 `git config core.hooksPath .githooks` 한 번). push하면 GitHub의 `commit-names` 검사가 같은 hook으로 한 번 더 본다. `--no-verify`로 건너뛰지 않는다.
+- 덜 끝났거나, test가 실패하거나, 승인을 기다리는 변경은 commit하지 않고 이유를 알린다.
+- commit 이름의 내용은 한국어로 쓴다.
+- commit 이름은 `[종류] 내용`이다. `.githooks/commit-msg`가 검사한다(clone마다 `git config core.hooksPath .githooks` 한 번). push하면 GitHub의 `commit-names` 검사가 같은 hook으로 한 번 더 본다. `--no-verify`로 건너뛰지 않는다.
 
 | 종류 | 쓰는 때 |
 |---|---|
